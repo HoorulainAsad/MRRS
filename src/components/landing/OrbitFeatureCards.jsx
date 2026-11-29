@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { Building2, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, MapPin } from 'lucide-react';
 
 const CAPABILITIES = [
@@ -41,14 +41,43 @@ const CAPABILITIES = [
   },
 ];
 
-const EASE = [0.22, 1, 0.36, 1];
+const COUNT = CAPABILITIES.length;
+
+function getRelativeOffset(index, activeIndex) {
+  let diff = index - activeIndex;
+  if (diff > COUNT / 2) diff -= COUNT;
+  if (diff < -COUNT / 2) diff += COUNT;
+  return diff;
+}
 
 export function OrbitFeatureCards() {
   const reduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const selectPrev = () => setActiveIndex((prev) => (prev - 1 + CAPABILITIES.length) % CAPABILITIES.length);
-  const selectNext = () => setActiveIndex((prev) => (prev + 1) % CAPABILITIES.length);
+  const selectCard = (targetIndex) => {
+    setActiveIndex(((targetIndex % COUNT) + COUNT) % COUNT);
+  };
+
+  const selectPrev = () => selectCard(activeIndex - 1);
+  const selectNext = () => selectCard(activeIndex + 1);
+
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % COUNT);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [reduceMotion]);
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      selectPrev();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      selectNext();
+    }
+  };
 
   return (
     <section
@@ -87,47 +116,56 @@ export function OrbitFeatureCards() {
           </p>
         </div>
 
-        {/* Desktop / Tablet Orbit-Style Interactive Carousel */}
-        <div className="mt-12 hidden md:block">
-          <div className="relative mx-auto h-[370px] max-w-5xl" style={{ perspective: 1400 }}>
-            {/* Subtle architectural orbit arc */}
+        {/* Desktop / Tablet Deliberate User-Controlled Card Stage */}
+        <div
+          className="mt-12 hidden md:block"
+          onKeyDown={handleKeyDown}
+        >
+          <div className="relative mx-auto h-[380px] max-w-5xl" style={{ perspective: 1400 }}>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[310px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-[999px] border border-dashed"
-              style={{ borderColor: 'rgba(32, 61, 48, 0.14)' }}
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[220px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-[999px] border border-dashed"
+              style={{ borderColor: 'rgba(183, 169, 143, 0.48)' }}
             />
 
             {CAPABILITIES.map((item, index) => {
               const Icon = item.icon;
-              // Compute circular offset: -1 (left), 0 (center), 1 (right), 2 (back)
-              let offset = index - activeIndex;
-              if (offset > 2) offset -= CAPABILITIES.length;
-              if (offset < -1) offset += CAPABILITIES.length;
+              const offset = getRelativeOffset(index, activeIndex);
+              const isFront = offset === 0;
 
-              const isCenter = offset === 0;
-              const isBack = offset === 2 || offset === -2;
+              let x = 0;
+              let y = -6;
+              let scale = 1.02;
+              let opacity = 1;
+              let zIndex = 30;
 
-              const xTranslate = offset === 0 ? 0 : offset === -1 ? -345 : offset === 1 ? 345 : 0;
-              const yTranslate = isCenter ? 0 : isBack ? -26 : 22;
-              const scale = isCenter ? 1 : isBack ? 0.82 : 0.88;
-              const rotateY = offset === -1 ? 10 : offset === 1 ? -10 : 0;
-              const opacity = isCenter ? 1 : isBack ? 0.35 : 0.84;
-              const zIndex = isCenter ? 30 : isBack ? 10 : 20;
+              if (offset === -1) {
+                x = -330;
+                y = 28;
+                scale = 0.86;
+                opacity = 0.68;
+                zIndex = 20;
+              } else if (offset === 1) {
+                x = 330;
+                y = 28;
+                scale = 0.86;
+                opacity = 0.68;
+                zIndex = 20;
+              } else if (Math.abs(offset) >= 2) {
+                x = offset < 0 ? -140 : 140;
+                y = 66;
+                scale = 0.7;
+                opacity = 0.22;
+                zIndex = 10;
+              }
 
               return (
-                <motion.button
+                <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveIndex(index)}
-                  aria-pressed={isCenter}
+                  onClick={() => selectCard(index)}
+                  aria-pressed={isFront}
                   aria-label={`${item.title}: ${item.description}`}
-                  initial={false}
-                  animate={
-                    reduceMotion
-                      ? { x: xTranslate, y: yTranslate, scale, opacity }
-                      : { x: xTranslate, y: yTranslate, scale, rotateY, opacity }
-                  }
-                  transition={{ duration: reduceMotion ? 0 : 0.55, ease: EASE }}
                   style={{
                     zIndex,
                     left: '50%',
@@ -136,29 +174,37 @@ export function OrbitFeatureCards() {
                     marginTop: -155,
                     width: 350,
                     height: 310,
-                    background: isCenter
-                      ? 'linear-gradient(155deg, rgba(255,255,255,0.96) 0%, rgba(247,248,244,0.92) 100%)'
-                      : 'rgba(247, 248, 244, 0.78)',
-                    borderColor: isCenter ? 'rgba(32, 61, 48, 0.22)' : 'rgba(255, 255, 255, 0.85)',
-                    boxShadow: isCenter
-                      ? '0 28px 60px -14px rgba(22, 43, 34, 0.18), 0 4px 16px -4px rgba(22, 43, 34, 0.08)'
-                      : '0 14px 32px -10px rgba(22, 43, 34, 0.1)',
+                    transform: `translate3d(${x}px, ${y}px, 0) scale(${scale})`,
+                    opacity,
+                    transition: reduceMotion
+                      ? 'none'
+                      : 'transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease, box-shadow 0.35s ease, border-color 0.35s ease',
+                    background: isFront
+                      ? 'linear-gradient(155deg, rgba(255,255,255,0.98) 0%, rgba(247,248,244,0.95) 100%)'
+                      : 'rgba(247, 248, 244, 0.88)',
+                    borderColor: isFront
+                      ? 'rgba(32, 61, 48, 0.28)'
+                      : 'rgba(255, 255, 255, 0.85)',
+                    boxShadow: isFront
+                      ? '0 24px 52px -14px rgba(22, 43, 34, 0.20), 0 4px 16px -4px rgba(22, 43, 34, 0.08)'
+                      : '0 12px 28px -10px rgba(22, 43, 34, 0.1)',
                   }}
-                  className="absolute flex flex-col justify-between rounded-3xl border p-7 text-left backdrop-blur-md focus-visible:outline-offset-4"
+                  className="orbit-feature-card absolute flex flex-col justify-between rounded-3xl border p-7 text-left backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-4"
+                  data-motion-index={index}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
                       <span
                         className="text-[11px] font-bold uppercase tracking-[0.16em]"
-                        style={{ color: isCenter ? 'var(--sf-forest)' : 'var(--sf-ink-muted)' }}
+                        style={{ color: isFront ? 'var(--sf-forest)' : 'var(--sf-ink-muted)' }}
                       >
                         {item.eyebrow}
                       </span>
                       <span
-                        className="grid h-10 w-10 place-items-center rounded-2xl"
+                        className="grid h-10 w-10 place-items-center rounded-2xl transition-colors"
                         style={{
-                          background: isCenter ? 'var(--sf-forest)' : 'var(--sf-sage-soft)',
-                          color: isCenter ? 'var(--sf-surface)' : 'var(--sf-forest)',
+                          background: isFront ? 'var(--sf-forest)' : 'var(--sf-sage-soft)',
+                          color: isFront ? 'var(--sf-surface)' : 'var(--sf-forest)',
                         }}
                       >
                         <Icon className="h-5 w-5" aria-hidden="true" />
@@ -178,20 +224,20 @@ export function OrbitFeatureCards() {
                     style={{ borderColor: 'rgba(32, 61, 48, 0.1)', color: 'var(--sf-forest)' }}
                   >
                     <span>{item.detail}</span>
-                    {!isCenter ? <span className="text-[11px] opacity-75">Focus</span> : null}
+                    {!isFront ? <span className="text-[11px] opacity-75">Select</span> : null}
                   </div>
-                </motion.button>
+                </button>
               );
             })}
           </div>
 
-          {/* Orbit controls */}
+          {/* Explicit Card Controls */}
           <div className="mt-6 flex items-center justify-center gap-3">
             <button
               type="button"
               onClick={selectPrev}
               aria-label="Previous capability card"
-              className="grid h-10 w-10 place-items-center rounded-full border bg-white/80 transition-colors hover:bg-white"
+              className="grid h-10 w-10 place-items-center rounded-full border bg-white/85 transition-colors hover:bg-white"
               style={{ borderColor: 'var(--sf-sage-line)', color: 'var(--sf-forest)' }}
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -207,7 +253,7 @@ export function OrbitFeatureCards() {
                     role="tab"
                     aria-selected={active}
                     aria-label={item.title}
-                    onClick={() => setActiveIndex(idx)}
+                    onClick={() => selectCard(idx)}
                     className="h-2.5 rounded-full transition-all"
                     style={{
                       width: active ? 28 : 10,
@@ -222,7 +268,7 @@ export function OrbitFeatureCards() {
               type="button"
               onClick={selectNext}
               aria-label="Next capability card"
-              className="grid h-10 w-10 place-items-center rounded-full border bg-white/80 transition-colors hover:bg-white"
+              className="grid h-10 w-10 place-items-center rounded-full border bg-white/85 transition-colors hover:bg-white"
               style={{ borderColor: 'var(--sf-sage-line)', color: 'var(--sf-forest)' }}
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -239,7 +285,7 @@ export function OrbitFeatureCards() {
                 key={item.id}
                 className="flex flex-col justify-between rounded-3xl border p-6"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.86)',
+                  background: 'rgba(255, 255, 255, 0.88)',
                   borderColor: 'var(--sf-sage-line)',
                   boxShadow: '0 12px 28px -10px rgba(22, 43, 34, 0.12)',
                 }}

@@ -1,14 +1,19 @@
 import {
+  Activity,
   BarChart3,
   Bell,
+  Boxes,
   Building2,
   CalendarCheck2,
   CalendarDays,
   ClipboardCheck,
   GitBranch,
+  KeyRound,
   LayoutDashboard,
   MapPin,
+  Settings,
   ShieldCheck,
+  UserCheck,
   UserRound,
   UsersRound,
 } from 'lucide-react';
@@ -25,14 +30,22 @@ export const ROLES = {
 };
 
 const ALL_ROLES = Object.values(ROLES);
-const APPROVER_ROLES = [
-  ROLES.PLATFORM_ADMIN,
+const COMPANY_ROLES = [
+  ROLES.COMPANY_ADMIN,
+  ROLES.HOD,
+  ROLES.MANAGER,
+  ROLES.TEAM_LEAD,
+  ROLES.EMPLOYEE,
+  ROLES.STUDENT,
+];
+const COMPANY_APPROVER_ROLES = [
   ROLES.COMPANY_ADMIN,
   ROLES.HOD,
   ROLES.MANAGER,
   ROLES.TEAM_LEAD,
 ];
-const ADMIN_ROLES = [ROLES.PLATFORM_ADMIN, ROLES.COMPANY_ADMIN];
+const COMPANY_ADMIN_ONLY = [ROLES.COMPANY_ADMIN];
+const SUPER_ADMIN_ONLY = [ROLES.PLATFORM_ADMIN];
 
 function sessionTarget(session) {
   return {
@@ -47,19 +60,61 @@ export const APP_ROUTES = [
   {
     path: '/app/dashboard',
     label: 'Dashboard',
-    description: 'Your workspace at a glance',
+    description: 'Platform or workspace overview',
     icon: LayoutDashboard,
     section: 'Overview',
     roles: ALL_ROLES,
     action: 'view',
   },
+  /* ── Super Admin Modules ── */
+  {
+    path: '/app/organizations',
+    label: 'Company Management',
+    description: 'Register, verify, and manage tenant organizations',
+    icon: Building2,
+    section: 'Administration',
+    roles: SUPER_ADMIN_ONLY,
+    action: 'view',
+    target: () => ({}),
+  },
+  {
+    path: '/app/local-admins',
+    label: 'Local Admin Management',
+    description: 'Invite, assign, and manage company administrators',
+    icon: UserCheck,
+    section: 'Administration',
+    roles: SUPER_ADMIN_ONLY,
+    action: 'manage_users',
+    target: () => ({}),
+  },
+  {
+    path: '/app/space-inventory',
+    label: 'Space Inventory',
+    description: 'Central platform catalog of spaces and facilities',
+    icon: Boxes,
+    section: 'Administration',
+    roles: SUPER_ADMIN_ONLY,
+    action: 'view',
+    target: () => ({}),
+  },
+  {
+    path: '/app/space-allocation',
+    label: 'Space Allocation',
+    description: 'Allocate central spaces to active companies',
+    icon: KeyRound,
+    section: 'Administration',
+    roles: SUPER_ADMIN_ONLY,
+    action: 'assign',
+    target: () => ({}),
+  },
+  /* ── Company Workspace Modules ── */
   {
     path: '/app/resources',
     label: 'Resources',
     description: 'Rooms, desks, and shared equipment',
     icon: Building2,
     section: 'Workspace',
-    roles: ALL_ROLES,
+    roles: COMPANY_ROLES,
     action: 'view',
   },
   {
@@ -68,7 +123,7 @@ export const APP_ROUTES = [
     description: 'Explore resource schedules and capacity',
     icon: CalendarDays,
     section: 'Workspace',
-    roles: ALL_ROLES,
+    roles: COMPANY_ROLES,
     action: 'view',
   },
   {
@@ -77,7 +132,7 @@ export const APP_ROUTES = [
     description: 'Reservation requests and confirmations',
     icon: CalendarCheck2,
     section: 'Workspace',
-    roles: ALL_ROLES,
+    roles: COMPANY_ROLES,
     action: 'view',
   },
   {
@@ -86,7 +141,7 @@ export const APP_ROUTES = [
     description: 'Arrival and resource check-in status',
     icon: MapPin,
     section: 'Workspace',
-    roles: ALL_ROLES,
+    roles: COMPANY_ROLES,
     action: 'view',
   },
   {
@@ -95,7 +150,7 @@ export const APP_ROUTES = [
     description: 'Requests awaiting an authorized review',
     icon: ClipboardCheck,
     section: 'Workspace',
-    roles: APPROVER_ROLES,
+    roles: COMPANY_APPROVER_ROLES,
     action: 'approve',
   },
   {
@@ -104,17 +159,67 @@ export const APP_ROUTES = [
     description: 'Workspace updates and reservation notices',
     icon: Bell,
     section: 'Overview',
-    roles: ALL_ROLES,
+    roles: COMPANY_ROLES,
     action: 'view',
   },
+  /* ── Insights (Shared path, role-scoped view) ── */
   {
     path: '/app/reports',
-    label: 'Reports',
-    description: 'Utilization and workspace insights',
+    label: 'Reports & Analytics',
+    description: 'Utilization, inventory, and allocation insights',
     icon: BarChart3,
     section: 'Insights',
-    roles: APPROVER_ROLES,
+    roles: [ROLES.PLATFORM_ADMIN, ...COMPANY_APPROVER_ROLES],
     action: 'view',
+  },
+  /* ── Super Admin Governance ── */
+  {
+    path: '/app/activity-logs',
+    label: 'Activity Logs',
+    description: 'Immutable platform audit trail',
+    icon: Activity,
+    section: 'Insights',
+    roles: SUPER_ADMIN_ONLY,
+    action: 'view',
+    target: () => ({}),
+  },
+  {
+    path: '/app/platform-settings',
+    label: 'Platform Settings',
+    description: 'Global SpaceFlow platform configuration',
+    icon: Settings,
+    section: 'Administration',
+    roles: SUPER_ADMIN_ONLY,
+    action: 'manage_users',
+    target: () => ({}),
+  },
+  /* ── Company Administration Modules ── */
+  {
+    path: '/app/users',
+    label: 'Users',
+    description: 'People, teams, and workspace access',
+    icon: UsersRound,
+    section: 'Administration',
+    roles: [ROLES.COMPANY_ADMIN, ROLES.HOD, ROLES.MANAGER],
+    action: 'manage_users',
+  },
+  {
+    path: '/app/roles',
+    label: 'Roles & access',
+    description: 'Role assignments and permission scopes',
+    icon: ShieldCheck,
+    section: 'Administration',
+    roles: COMPANY_ADMIN_ONLY,
+    action: 'manage_users',
+  },
+  {
+    path: '/app/workflows',
+    label: 'Workflows',
+    description: 'Reservation review and approval policies',
+    icon: GitBranch,
+    section: 'Administration',
+    roles: COMPANY_ADMIN_ONLY,
+    action: 'approve',
   },
   {
     path: '/app/profile',
@@ -125,46 +230,9 @@ export const APP_ROUTES = [
     roles: ALL_ROLES,
     action: 'view',
   },
-  {
-    path: '/app/organizations',
-    label: 'Organizations',
-    description: 'Platform organization administration',
-    icon: Building2,
-    section: 'Administration',
-    roles: [ROLES.PLATFORM_ADMIN],
-    action: 'view',
-    target: () => ({}),
-  },
-  {
-    path: '/app/users',
-    label: 'Users',
-    description: 'People, teams, and workspace access',
-    icon: UsersRound,
-    section: 'Administration',
-    roles: [ROLES.PLATFORM_ADMIN, ROLES.COMPANY_ADMIN, ROLES.HOD, ROLES.MANAGER],
-    action: 'manage_users',
-  },
-  {
-    path: '/app/roles',
-    label: 'Roles & access',
-    description: 'Role assignments and permission scopes',
-    icon: ShieldCheck,
-    section: 'Administration',
-    roles: ADMIN_ROLES,
-    action: 'manage_users',
-  },
-  {
-    path: '/app/workflows',
-    label: 'Workflows',
-    description: 'Reservation review and approval policies',
-    icon: GitBranch,
-    section: 'Administration',
-    roles: [ROLES.PLATFORM_ADMIN, ROLES.COMPANY_ADMIN],
-    action: 'approve',
-  },
 ];
 
-export const NAV_SECTIONS = ['Overview', 'Workspace', 'Insights', 'Administration', 'Account'];
+export const NAV_SECTIONS = ['Overview', 'Workspace', 'Administration', 'Insights', 'Account'];
 
 export function getPrimaryRole(session) {
   return session?.roleAssignments?.[0]?.roleName || 'Workspace member';

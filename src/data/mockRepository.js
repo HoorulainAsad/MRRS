@@ -1,4 +1,5 @@
 import { createSeedState } from './seed.js';
+import { COMPANY_METADATA, createPlatformSeedExtras } from './platformSeed.js';
 
 function clone(value) {
   return value === undefined
@@ -84,6 +85,21 @@ export function validateMockState(state) {
 export class MockRepository {
   constructor(initialState = createSeedState()) {
     const state = clone(initialState);
+    const extras = createPlatformSeedExtras();
+    state.companies = state.companies.map((company) => ({
+      status: 'active',
+      email: '',
+      phone: '',
+      address: '',
+      registeredAt: '2026-09-01T09:00:00.000Z',
+      ...(COMPANY_METADATA[company.id] || {}),
+      ...company,
+    }));
+    state.centralSpaces = state.centralSpaces || extras.centralSpaces;
+    state.spaceAllocations = state.spaceAllocations || extras.spaceAllocations;
+    state.adminAssignmentHistory = state.adminAssignmentHistory || extras.adminAssignmentHistory;
+    state.platformLogs = state.platformLogs || extras.platformLogs;
+    state.platformSettings = state.platformSettings || extras.platformSettings;
     validateMockState(state);
     this.state = state;
   }
@@ -182,6 +198,58 @@ export class MockRepository {
     return clone(this.state.roleAssignments);
   }
 
+  /* ── Platform-level reads (guarded by platformService) ── */
+  listCentralSpaces() {
+    return clone(this.state.centralSpaces);
+  }
+
+  listSpaceAllocations() {
+    return clone(this.state.spaceAllocations);
+  }
+
+  listAdminAssignmentHistory() {
+    return clone(this.state.adminAssignmentHistory);
+  }
+
+  listPlatformLogs() {
+    return clone(this.state.platformLogs);
+  }
+
+  getPlatformSettings() {
+    return clone(this.state.platformSettings);
+  }
+
+  listAllCompanyAdmins() {
+    const adminAssignments = this.state.roleAssignments.filter(
+      (assignment) => assignment.roleId === 'role-company-admin',
+    );
+    const adminUserIds = new Set(adminAssignments.map((a) => a.userId));
+    return clone(
+      this.state.users
+        .filter((user) => adminUserIds.has(user.id))
+        .map((user) => {
+          const safeUser = { ...user };
+          delete safeUser.demoPassword;
+          return {
+            ...safeUser,
+            status: safeUser.status || 'active',
+            assignments: adminAssignments.filter((a) => a.userId === user.id),
+          };
+        }),
+    );
+  }
+
+  listAllReservationsSnapshot() {
+    return clone(this.state.reservations.map((r) => ({
+      id: r.id,
+      companyId: r.companyId,
+      resourceId: r.resourceId,
+      status: r.status,
+      start: r.start,
+      end: r.end,
+    })));
+  }
+
   markNotificationRead(companyId, notificationId) {
     return this.transaction(companyId, (draft) => {
       const item = draft.notifications.find((n) => n.id === notificationId && n.companyId === companyId);
@@ -244,6 +312,18 @@ export class MockRepository {
     const result = mutator(draft);
     if (result && typeof result.then === 'function') {
       throw new Error('Mock transactions must be synchronous to preserve atomic commits.');
+    }
+    validateMockState(draft);
+    this.state = draft;
+    return clone(result);
+  }
+
+  platformTransaction(mutator) {
+    if (typeof mutator !== 'function') throw new Error('A platform transaction mutator is required.');
+    const draft = clone(this.state);
+    const result = mutator(draft);
+    if (result && typeof result.then === 'function') {
+      throw new Error('Platform transactions must be synchronous.');
     }
     validateMockState(draft);
     this.state = draft;

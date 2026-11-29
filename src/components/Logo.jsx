@@ -15,7 +15,7 @@ export function SpaceFlowMark({ className = '' }) {
   );
 }
 
-export function Logo({ compact = false, light = false, to = '/app/dashboard', className = '' }) {
+export function Logo({ compact = false, light = false, to = '/', className = '' }) {
   return (
     <Link
       to={to}
@@ -26,8 +26,8 @@ export function Logo({ compact = false, light = false, to = '/app/dashboard', cl
         <SpaceFlowMark className="h-7 w-7" />
       </span>
       {!compact ? (
-        <span className={`text-lg font-semibold tracking-[-0.03em] ${light ? 'text-ink-900' : 'text-white'}`}>
-          Space<span className={light ? 'text-sage-600' : 'text-sage-200'}>Flow</span>
+        <span className={`text-lg font-semibold tracking-[-0.03em] ${light ? 'text-white' : 'text-navy-900'}`}>
+          Space<span className={light ? 'text-sage-200' : 'text-sage-600'}>Flow</span>
         </span>
       ) : null}
     </Link>

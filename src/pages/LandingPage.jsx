@@ -1,17 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, DoorOpen } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SpaceFlowMark } from '../components/Logo';
-import { AuthGlassPortal } from '../components/auth/AuthGlassPortal';
 import { FloatingGlassNav } from '../components/landing/FloatingGlassNav';
 import { OrbitFeatureCards } from '../components/landing/OrbitFeatureCards';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { useSession } from '../hooks/useSession';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -51,120 +47,263 @@ function IntroLoader() {
 export function LandingPage() {
   const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { session } = useSession();
 
+  const initialScene = searchParams.get('scene') === 'door' ? 'door' : 'hero';
+
   const rootRef = useRef(null);
-  const journeyPinRef = useRef(null);
-  const journeyTriggerRef = useRef(null);
+  const activeTimelineRef = useRef(null);
+  const stageRef = useRef(initialScene);
+  const isTransitioningRef = useRef(false);
+  const touchStartYRef = useRef(null);
 
-  const [introDone, setIntroDone] = useState(Boolean(reduceMotion));
-  const [activeSection, setActiveSection] = useState('hero-arch');
+  const [introDone, setIntroDone] = useState(Boolean(reduceMotion) || initialScene === 'door');
+  const [stage, setStage] = useState(initialScene);
+  const [activeSection, setActiveSection] = useState(initialScene === 'door' ? 'door-entrance' : 'hero-arch');
   const [doorClickedOpen, setDoorClickedOpen] = useState(false);
-  const [doorInteractive, setDoorInteractive] = useState(false);
+
+  const updateStage = useCallback((nextStage) => {
+    stageRef.current = nextStage;
+    setStage(nextStage);
+    if (nextStage === 'hero') {
+      setActiveSection('hero-arch');
+    } else if (nextStage === 'door' || nextStage === 'door-opening') {
+      setActiveSection('door-entrance');
+    }
+  }, []);
 
   useEffect(() => {
-    if (reduceMotion) return undefined;
-    const timer = window.setTimeout(() => setIntroDone(true), 1250);
+    if (reduceMotion || initialScene === 'door') return undefined;
+    const timer = window.setTimeout(() => setIntroDone(true), 950);
     return () => window.clearTimeout(timer);
-  }, [reduceMotion]);
+  }, [reduceMotion, initialScene]);
+
+  // Apply initial visual state
+  useEffect(() => {
+    if (!rootRef.current) return;
+    if (initialScene === 'door' || reduceMotion) {
+      gsap.set('.hero-lounge-bg', { scale: 1.55, opacity: 0 });
+      gsap.set('.hero-room-reveal', { opacity: 1, scale: 1 });
+      gsap.set('.hero-copy-layer', { opacity: 0, y: -24 });
+      gsap.set('.hero-scroll-hint', { opacity: 0 });
+      gsap.set('.door-stage-wrapper', { opacity: 1 });
+    } else {
+      gsap.set('.hero-lounge-bg', { scale: 1, opacity: 1 });
+      gsap.set('.hero-room-reveal', { opacity: 0, scale: 1.08 });
+      gsap.set('.hero-copy-layer', { opacity: 0, y: 16 });
+      gsap.set('.hero-scroll-hint', { opacity: 0, y: 8 });
+      gsap.set('.door-stage-wrapper', { opacity: 0 });
+    }
+    gsap.set('.door-leaf-hinge', { rotateY: 0, opacity: 1 });
+    gsap.set('.door-camera-rig', { scale: 1 });
+    gsap.set('.door-dark-veil', { opacity: 0 });
+    gsap.set('.door-wall-copy', { opacity: 1, y: 0 });
+  }, [initialScene, reduceMotion]);
 
   useEffect(() => {
-    if (reduceMotion) return undefined;
+    if (!introDone || reduceMotion || initialScene === 'door' || stageRef.current !== 'hero') return undefined;
 
-    const ctx = gsap.context(() => {
-      // ── UNIFIED SEAMLESS ARCHITECTURAL JOURNEY (Hero Arch -> Door Entrance) ──
-      // Single pinned container eliminates white gaps/flashes between sections.
-      const journeyTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: journeyPinRef.current,
-          start: 'top top',
-          end: '+=240%',
-          pin: true,
-          scrub: 0.9,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const p = self.progress;
-            setDoorInteractive(p >= 0.44);
-            if (p < 0.44) {
-              setActiveSection('hero-arch');
-            } else {
-              setActiveSection('door-entrance');
-            }
-          },
-        },
-      });
+    const timeline = gsap.timeline({ delay: 0.45 });
+    activeTimelineRef.current = timeline;
 
-      journeyTriggerRef.current = journeyTl.scrollTrigger;
+    timeline
+      .to(
+        '.hero-lounge-bg',
+        { scale: 1.1, opacity: 0, duration: 1.2, ease: 'power3.inOut' },
+        0,
+      )
+      .to(
+        '.hero-room-reveal',
+        { opacity: 1, scale: 1, duration: 1.2, ease: 'power2.inOut' },
+        0.08,
+      )
+      .to('.hero-copy-layer', { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' }, 1.28)
+      .to('.hero-scroll-hint', { opacity: 1, y: 0, duration: 0.4, ease: 'power1.out' }, 1.5);
 
-      // 1) Hero Arch Reveal (0.00 -> 0.44)
-      journeyTl
-        .to('.hero-copy-layer', { opacity: 0, y: -24, duration: 0.14, ease: 'power2.out' }, 0)
-        .to('.hero-scroll-hint', { opacity: 0, y: 10, duration: 0.1, ease: 'power1.out' }, 0)
-        .to(
-          '.arch-camera-rig',
-          {
-            scale: 2.75,
-            transformOrigin: '50% 51%',
-            duration: 0.44,
-            ease: 'power2.inOut',
-          },
-          0.02,
-        )
-        // 2) Seamless direct crossfade into Door Room (0.40 -> 0.50) — zero white gap
-        .to('.door-stage-wrapper', { opacity: 1, duration: 0.12, ease: 'power1.inOut' }, 0.38)
-        // 3) Door Open + Camera Dolly Through Doorway (0.50 -> 0.98)
-        .to('.door-open-layer', { opacity: 1, duration: 0.16, ease: 'power2.inOut' }, 0.50)
-        .to('.door-wall-copy', { opacity: 0, y: -18, duration: 0.14, ease: 'power2.out' }, 0.54)
-        .to(
-          '.door-camera-rig',
-          {
-            scale: 2.85,
-            transformOrigin: '65.6% 49%',
-            duration: 0.36,
-            ease: 'power2.inOut',
-          },
-          0.60,
-        )
-        .to('.door-dark-veil', { opacity: 1, duration: 0.12, ease: 'power1.in' }, 0.88);
+    return () => timeline.kill();
+  }, [introDone, initialScene, reduceMotion]);
 
-      // ── Section active-tab tracking for Login & Capabilities ──
-      ScrollTrigger.create({
-        trigger: '#portal-login',
-        start: 'top 55%',
-        end: 'bottom 55%',
-        onEnter: () => setActiveSection('portal-login'),
-        onEnterBack: () => setActiveSection('portal-login'),
-      });
+  // HERO → DOOR: arch zooms forward (walk-in), inside room fades in
+  const triggerHeroToDoor = useCallback(() => {
+    if (isTransitioningRef.current || stageRef.current !== 'hero') return;
 
-      ScrollTrigger.create({
-        trigger: '#capabilities',
-        start: 'top 55%',
-        end: 'bottom bottom',
-        onEnter: () => setActiveSection('capabilities'),
-        onEnterBack: () => setActiveSection('capabilities'),
-      });
-    }, rootRef);
+    if (reduceMotion) {
+      gsap.set('.hero-lounge-bg', { scale: 1.55, opacity: 0 });
+      gsap.set('.hero-room-reveal', { opacity: 1, scale: 1 });
+      gsap.set('.hero-copy-layer', { opacity: 0 });
+      gsap.set('.hero-scroll-hint', { opacity: 0 });
+      gsap.set('.door-stage-wrapper', { opacity: 1 });
+      updateStage('door');
+      return;
+    }
 
-    return () => ctx.revert();
-  }, [reduceMotion]);
+    isTransitioningRef.current = true;
+    updateStage('expanding');
+    activeTimelineRef.current?.kill();
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        isTransitioningRef.current = false;
+        updateStage('door');
+      },
+    });
+    activeTimelineRef.current = tl;
+
+    tl.to('.hero-copy-layer', { opacity: 0, y: -20, duration: 0.3, ease: 'power2.out' }, 0)
+      .to('.hero-scroll-hint', { opacity: 0, y: 8, duration: 0.22, ease: 'power1.out' }, 0)
+      // Arch bg zooms forward — walls fly out of frame
+      .to('.hero-lounge-bg', { scale: 1.55, opacity: 0, duration: 1.1, ease: 'power3.inOut' }, 0.04)
+      // Interior room fades in simultaneously
+      .to('.hero-room-reveal', { opacity: 1, scale: 1, duration: 1.0, ease: 'power2.inOut' }, 0.12)
+      // Door stage appears
+      .to('.door-stage-wrapper', { opacity: 1, duration: 0.52, ease: 'power2.inOut' }, 1.05);
+  }, [reduceMotion, updateStage]);
+
+  // DOOR → HERO: reverse walk-in
+  const triggerDoorToHero = useCallback(() => {
+    if (isTransitioningRef.current || stageRef.current !== 'door') return;
+
+    if (reduceMotion) {
+      gsap.set('.door-stage-wrapper', { opacity: 0 });
+      gsap.set('.hero-lounge-bg', { scale: 1, opacity: 1 });
+      gsap.set('.hero-room-reveal', { opacity: 0, scale: 1.08 });
+      gsap.set('.hero-copy-layer', { opacity: 1, y: 0 });
+      gsap.set('.hero-scroll-hint', { opacity: 1 });
+      updateStage('hero');
+      return;
+    }
+
+    isTransitioningRef.current = true;
+    updateStage('expanding');
+    activeTimelineRef.current?.kill();
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        isTransitioningRef.current = false;
+        updateStage('hero');
+      },
+    });
+    activeTimelineRef.current = tl;
+
+    tl.to('.door-stage-wrapper', { opacity: 0, duration: 0.38, ease: 'power2.out' }, 0)
+      .to('.hero-room-reveal', { opacity: 0, scale: 1.08, duration: 0.8, ease: 'power2.inOut' }, 0.1)
+      .to('.hero-lounge-bg', { scale: 1, opacity: 1, duration: 0.9, ease: 'power3.inOut' }, 0.18)
+      .to('.hero-copy-layer', { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out' }, 0.72)
+      .to('.hero-scroll-hint', { opacity: 1, y: 0, duration: 0.28, ease: 'power1.out' }, 0.78);
+  }, [reduceMotion, updateStage]);
+
+  // Deterministic stage-based scroll, touch, and keyboard controller
+  useEffect(() => {
+    const handleWheel = (e) => {
+      if (isTransitioningRef.current || stageRef.current === 'door-opening') {
+        e.preventDefault();
+        return;
+      }
+      if (stageRef.current === 'hero') {
+        e.preventDefault();
+        if (e.deltaY > 10) triggerHeroToDoor();
+        return;
+      }
+      if (stageRef.current === 'door' && window.scrollY <= 2 && e.deltaY < -14) {
+        e.preventDefault();
+        triggerDoorToHero();
+      }
+    };
+
+    const handleTouchStart = (e) => {
+      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const handleTouchMove = (e) => {
+      if (isTransitioningRef.current || stageRef.current === 'hero' || stageRef.current === 'door-opening') {
+        e.preventDefault();
+      }
+    };
+
+    const handleTouchEnd = (e) => {
+      if (touchStartYRef.current === null || isTransitioningRef.current || stageRef.current === 'door-opening') return;
+      const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
+      const deltaY = touchStartYRef.current - endY;
+      touchStartYRef.current = null;
+      if (stageRef.current === 'hero' && deltaY > 32) {
+        triggerHeroToDoor();
+      } else if (stageRef.current === 'door' && window.scrollY <= 2 && deltaY < -40) {
+        triggerDoorToHero();
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (isTransitioningRef.current || stageRef.current === 'door-opening') return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (stageRef.current === 'hero' && ['ArrowDown', 'PageDown', 'Space'].includes(e.code)) {
+        e.preventDefault();
+        triggerHeroToDoor();
+      } else if (stageRef.current === 'door' && window.scrollY <= 2 && ['ArrowUp', 'PageUp'].includes(e.code)) {
+        e.preventDefault();
+        triggerDoorToHero();
+      }
+    };
+
+    const handleScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.45) {
+        setActiveSection('capabilities');
+      } else {
+        setActiveSection(stageRef.current === 'hero' ? 'hero-arch' : 'door-entrance');
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleScroll);
+      activeTimelineRef.current?.kill();
+    };
+  }, [triggerHeroToDoor, triggerDoorToHero]);
 
   const navigateToSection = (id) => {
-    if (!reduceMotion && journeyTriggerRef.current) {
-      const st = journeyTriggerRef.current;
-      if (id === 'hero-arch') {
-        window.scrollTo({ top: st.start, behavior: 'smooth' });
-        return;
-      }
-      if (id === 'door-entrance') {
-        const doorScrollY = st.start + (st.end - st.start) * 0.50;
-        window.scrollTo({ top: doorScrollY, behavior: 'smooth' });
-        return;
-      }
+    if (id === 'login') {
+      // Sign-in always starts at the second door so the door transition is
+      // never skipped by a navigation control.
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (stageRef.current === 'hero') triggerHeroToDoor();
+      return;
     }
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    if (id === 'hero-arch') {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (stageRef.current === 'door') triggerDoorToHero();
+      return;
+    }
+    if (id === 'door-entrance') {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (stageRef.current === 'hero') triggerHeroToDoor();
+      return;
+    }
+    if (id === 'capabilities') {
+      if (stageRef.current === 'hero') {
+        gsap.set('.hero-lounge-bg', { scale: 1.55, opacity: 0 });
+        gsap.set('.hero-room-reveal', { opacity: 1, scale: 1 });
+        gsap.set('.hero-copy-layer', { opacity: 0 });
+        gsap.set('.hero-scroll-hint', { opacity: 0 });
+        gsap.set('.door-stage-wrapper', { opacity: 1 });
+        updateStage('door');
+      }
+      document.getElementById('capabilities')?.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
   };
 
   const handleDoorClick = () => {
@@ -172,99 +311,114 @@ export function LandingPage() {
       navigate('/app/dashboard');
       return;
     }
-    if (!doorClickedOpen) {
-      setDoorClickedOpen(true);
-      window.setTimeout(() => {
-        navigateToSection('portal-login');
-      }, 650);
-    } else {
-      navigateToSection('portal-login');
+    if (isTransitioningRef.current || stageRef.current === 'door-opening') return;
+    if (reduceMotion) {
+      window.history.replaceState(null, '', '/?scene=door');
+      navigate('/login', { state: { fromDoor: true } });
+      return;
     }
+
+    isTransitioningRef.current = true;
+    updateStage('door-opening');
+    setDoorClickedOpen(true);
+    activeTimelineRef.current?.kill();
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        isTransitioningRef.current = false;
+        window.history.replaceState(null, '', '/?scene=door');
+        navigate('/login', { state: { fromDoor: true } });
+      },
+    });
+    activeTimelineRef.current = tl;
+
+    tl.to('.door-wall-copy', { opacity: 0, y: -14, duration: 0.35, ease: 'power2.out' }, 0)
+      .to('.door-leaf-hinge', { rotateY: -82, duration: 0.72, ease: 'power2.inOut' }, 0)
+      .to('.door-leaf-hinge', { opacity: 0, duration: 0.2, ease: 'power1.out' }, 0.56)
+      .to('.door-camera-rig', { scale: 3.15, transformOrigin: '65.6% 49%', duration: 0.85, ease: 'power2.in' }, 1.04)
+      .to('.door-dark-veil', { opacity: 1, duration: 0.45, ease: 'power1.in' }, 1.44);
   };
+
+  const isDoorInteractive = stage === 'door' || stage === 'door-opening';
 
   return (
     <div ref={rootRef} className="relative min-h-screen overflow-x-clip" style={{ background: 'var(--sf-canvas)' }}>
       <AnimatePresence>{!introDone ? <IntroLoader /> : null}</AnimatePresence>
 
-      {/* PHASE 7: Floating Glass Navigation */}
-      <FloatingGlassNav
-        activeSection={activeSection}
-        onNavigateSection={navigateToSection}
-        session={session}
-      />
+      <FloatingGlassNav activeSection={activeSection} onNavigateSection={navigateToSection} session={session} />
 
-      {/* ════════════════════════════════════════════════════════════════════════
-          UNIFIED ARCHITECTURAL JOURNEY (Hero Arch + Door Entrance)
-          Eliminates any white flash or gap between pinned scenes.
-         ════════════════════════════════════════════════════════════════════════ */}
+      {/* ══════════════════════════════════════════════════════════
+          ARCHITECTURAL OPENING — Full-Frame Arch → Walk-in → Door
+         ══════════════════════════════════════════════════════════ */}
       <div
         id="hero-arch"
-        ref={journeyPinRef}
-        className="relative h-screen w-full overflow-hidden"
-        style={{ background: 'var(--sf-plaster)' }}
+        className="arch-stage-vars relative h-screen w-full overflow-hidden"
+        style={{ background: '#EDE8DF' }}
       >
-        {/* ── STAGE 1: HERO ARCHITECTURAL ARCH ── */}
+        {/* ── STAGE 1: FULL-VIEWPORT ARCH LOUNGE IMAGE ── */}
         <section
           aria-label="SpaceFlow architectural lounge entrance"
-          className="landing-grain absolute inset-0 z-[1] flex items-center justify-center overflow-hidden"
+          className="landing-grain absolute inset-0 z-[1] overflow-hidden"
         >
-          <div className="arch-camera-rig arch-stage-frame">
-            {/* Outer Plaster Wall */}
+          {/*
+            LAYER A — Arch image: fills entire screen at start (scale 1).
+            On scroll: zooms forward (scale → 1.55) and fades out,
+            simulating the camera walking through the arch into the lounge.
+          */}
+          <div
+            className="hero-lounge-bg absolute inset-0"
+            style={{ willChange: 'transform, opacity', transformOrigin: '50% 48%' }}
+          >
             <img
-              src="/images/landing-architecture-bg.jpg"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-              style={{ zIndex: 0 }}
+              src="/images/hero-arch-lounge.jpg"
+              alt="Warm architectural arch entrance with sunlit wooden floor"
+              className="h-full w-full object-cover object-center"
+              style={{ display: 'block' }}
             />
-
-            {/* Semicircular Arch Opening with Symmetrical Architectural Depth */}
-            <div
-              className="absolute overflow-hidden"
-              style={{
-                left: '33.8%',
-                top: '19.4%',
-                width: '32.4%',
-                height: '64.7%',
-                borderRadius: '50% 50% 0 0 / 44.4% 44.4% 0 0',
-                zIndex: 1,
-              }}
-            >
-              <img
-                src="/images/workspace-hero.jpg"
-                alt="Sunlit SpaceFlow shared workspace lounge seen through an architectural arch"
-                className="arch-lounge-img h-full w-full object-cover"
-                style={{ imageRendering: 'high-quality' }}
-              />
-              {/* Symmetrical left, right, and top recessed arch jamb shadows */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  borderRadius: 'inherit',
-                  boxShadow:
-                    'inset 14px 0 26px -6px rgba(18, 26, 22, 0.40), inset -14px 0 26px -6px rgba(18, 26, 22, 0.40), inset 0 22px 36px -8px rgba(18, 26, 22, 0.44), inset 0 0 0 1.5px rgba(255, 255, 255, 0.30)',
-                }}
-              />
-            </div>
           </div>
 
-          {/* Hero Typography Overlay */}
+          {/*
+            LAYER B — Interior room: hidden at start (opacity 0).
+            Fades in as the arch zooms out, completing the walk-through.
+          */}
+          <div
+            className="hero-room-reveal absolute inset-0"
+            style={{ willChange: 'transform, opacity', transformOrigin: '50% 48%', opacity: 0 }}
+          >
+            <img
+              src="/images/workspace-hero.jpg"
+              alt="Sunlit SpaceFlow conference room interior"
+              className="h-full w-full object-cover object-center"
+              style={{ display: 'block' }}
+            />
+          </div>
+
+          {/* Warm depth vignette */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[3]"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 100%, rgba(18,26,22,0.26) 0%, transparent 60%), linear-gradient(to bottom, rgba(18,26,22,0.06) 0%, transparent 32%, transparent 62%, rgba(18,26,22,0.14) 100%)',
+            }}
+          />
+
+          {/* Hero frosted-glass copy */}
           <div className="hero-copy-layer pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center">
             <div
               className="max-w-2xl rounded-3xl px-6 py-7 sm:px-10 sm:py-9"
               style={{
-                background: 'linear-gradient(155deg, rgba(247, 248, 244, 0.80) 0%, rgba(232, 238, 228, 0.58) 100%)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                border: '1px solid rgba(255, 255, 255, 0.78)',
-                boxShadow: '0 24px 56px -14px rgba(22, 43, 34, 0.18)',
+                background: 'linear-gradient(155deg, rgba(247,248,244,0.86) 0%, rgba(232,238,228,0.65) 100%)',
+                backdropFilter: 'blur(18px)',
+                WebkitBackdropFilter: 'blur(18px)',
+                border: '1px solid rgba(255,255,255,0.82)',
+                boxShadow: '0 24px 56px -14px rgba(22,43,34,0.18)',
               }}
             >
               <span
                 className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em]"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.72)',
+                  background: 'rgba(255,255,255,0.72)',
                   borderColor: 'var(--sf-sage-line)',
                   color: 'var(--sf-forest)',
                 }}
@@ -287,15 +441,17 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Scroll Hint */}
-          <div
-            className="hero-scroll-hint pointer-events-none absolute bottom-7 left-1/2 z-10 -translate-x-1/2 text-center"
-            aria-hidden="true"
+          {/* Scroll hint */}
+          <button
+            type="button"
+            onClick={triggerHeroToDoor}
+            className="hero-scroll-hint absolute bottom-7 left-1/2 z-10 -translate-x-1/2 text-center"
+            aria-label="Scroll to enter architectural entrance"
           >
             <span
               className="rounded-full px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em]"
               style={{
-                background: 'rgba(247, 248, 244, 0.82)',
+                background: 'rgba(247,248,244,0.88)',
                 color: 'var(--sf-forest)',
                 backdropFilter: 'blur(8px)',
               }}
@@ -303,44 +459,46 @@ export function LandingPage() {
               Scroll to enter
             </span>
             <ChevronDown className="scroll-hint-chevron mx-auto mt-1.5 h-5 w-5" style={{ color: 'var(--sf-forest)' }} />
-          </div>
+          </button>
         </section>
 
-        {/* ── STAGE 2: ARCHITECTURAL DOOR ENTRANCE (crossfades seamlessly over Stage 1) ── */}
+        {/* ── STAGE 2: EMERALD DOOR ENTRANCE ── */}
         <section
           id="door-entrance"
           aria-label="Meeting room architectural entrance"
           className="door-stage-wrapper absolute inset-0 z-[15] flex items-center justify-center overflow-hidden"
           style={{
-            opacity: reduceMotion ? 1 : 0,
-            pointerEvents: reduceMotion || doorInteractive ? 'auto' : 'none',
-            position: reduceMotion ? 'relative' : 'absolute',
-            height: '100vh',
+            opacity: initialScene === 'door' || reduceMotion ? 1 : 0,
+            pointerEvents: isDoorInteractive ? 'auto' : 'none',
           }}
         >
           <div className="door-camera-rig door-stage-frame" style={{ perspective: 1200 }}>
             <img
-              src="/images/door-scene-closed.jpg"
-              alt="Architectural room with a closed forest-green and brass meeting room door"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-              style={{ imageRendering: 'high-quality' }}
-            />
-
-            <img
               src="/images/door-scene-open.png"
-              alt="Architectural room with the meeting room door open into the workspace"
-              className="door-open-layer pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
-              style={{ opacity: doorClickedOpen ? 1 : 0, imageRendering: 'high-quality' }}
+              alt="Architectural room with the emerald meeting room door open into a dark interior"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
             />
-
+            <img
+              src="/images/door-scene-closed.jpg"
+              alt="Architectural cream wall with closed emerald-green and brass meeting room door"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              style={{ opacity: doorClickedOpen ? 0 : 1, transition: 'opacity 0.08s linear' }}
+            />
+            <div className="door-leaf-hinge" aria-hidden="true">
+              <img src="/images/door-scene-closed.jpg" alt="" />
+            </div>
             <button
               type="button"
               onClick={handleDoorClick}
               className="door-hotspot"
-              aria-label={doorClickedOpen ? 'Step through the open meeting room door to sign in' : 'Click to open the meeting room door'}
+              aria-label={
+                doorClickedOpen
+                  ? 'Opening meeting room door to sign in'
+                  : 'Click the emerald door to open it and enter SpaceFlow'
+              }
             >
               <span className="sr-only">
-                {doorClickedOpen ? 'Enter workspace portal' : 'Open meeting room door'}
+                {doorClickedOpen ? 'Entering workspace portal' : 'Open meeting room door'}
               </span>
             </button>
           </div>
@@ -350,11 +508,11 @@ export function LandingPage() {
             <div
               className="pointer-events-auto max-w-md rounded-3xl p-6 sm:p-7"
               style={{
-                background: 'linear-gradient(145deg, rgba(247, 248, 244, 0.84) 0%, rgba(232, 238, 228, 0.64) 100%)',
+                background: 'linear-gradient(145deg, rgba(247,248,244,0.86) 0%, rgba(232,238,228,0.66) 100%)',
                 backdropFilter: 'blur(18px)',
                 WebkitBackdropFilter: 'blur(18px)',
-                border: '1px solid rgba(255, 255, 255, 0.78)',
-                boxShadow: '0 22px 48px -12px rgba(22, 43, 34, 0.16)',
+                border: '1px solid rgba(255,255,255,0.78)',
+                boxShadow: '0 22px 48px -12px rgba(22,43,34,0.16)',
               }}
             >
               <span
@@ -371,8 +529,8 @@ export function LandingPage() {
                 One door away from a calmer workday.
               </h2>
               <p className="mt-3 text-sm leading-6" style={{ color: 'var(--sf-ink-muted)' }}>
-                Click the door to open it, or continue scrolling to step inside and access your organization&apos;s
-                reservation portal.
+                Click the emerald door to step inside your organization&apos;s workspace portal, or scroll down to
+                explore SpaceFlow&apos;s capabilities.
               </p>
               <button
                 type="button"
@@ -380,37 +538,40 @@ export function LandingPage() {
                 className="forest-pill-button mt-5 inline-flex min-h-[42px] items-center gap-2 px-5 py-2.5 text-xs"
               >
                 <DoorOpen className="h-4 w-4" aria-hidden="true" />
-                <span>{doorClickedOpen ? 'Entering workspace…' : 'Open the door'}</span>
+                <span>{doorClickedOpen ? 'Opening door…' : 'Open the door'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById('capabilities')?.scrollIntoView({
+                  behavior: reduceMotion ? 'auto' : 'smooth',
+                  block: 'start',
+                })}
+                className="ml-3 inline-flex min-h-[42px] items-center rounded-full border border-[#203D30]/20 bg-white/55 px-4 py-2 text-xs font-semibold text-[#203D30] transition-colors hover:bg-white"
+              >
+                Explore more
               </button>
             </div>
           </div>
 
-          {/* Soft radial threshold vignette as camera enters the dark doorway */}
+          {/* Dark threshold veil */}
           <div
             aria-hidden="true"
             className="door-dark-veil pointer-events-none absolute inset-0 z-20 opacity-0"
             style={{
-              background: 'radial-gradient(circle at 65.6% 49%, rgba(20, 27, 23, 0.72) 0%, rgba(20, 27, 23, 0.94) 75%)',
+              background: 'radial-gradient(circle at 65.6% 49%, rgba(8,14,11,0.92) 0%, rgba(4,9,7,0.98) 72%)',
             }}
           />
         </section>
       </div>
 
-      {/* ════════════════════════════════════════════════════════════════════════
-          PHASE 4: CENTERED GLASSMORPHISM 2.0 LOGIN PORTAL
-         ════════════════════════════════════════════════════════════════════════ */}
-      <section id="portal-login" aria-label="Workspace sign-in portal" className="relative z-10">
-        <AuthGlassPortal skipEntrance />
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════════════════
-          PHASE 6: FOUR ORGANIZATION CAPABILITY CARDS (ORBIT PRESENTATION)
-         ════════════════════════════════════════════════════════════════════════ */}
+      {/* ══════════════════════════════════════════════════════════
+          CAPABILITY CARDS
+         ══════════════════════════════════════════════════════════ */}
       <OrbitFeatureCards />
 
-      {/* ════════════════════════════════════════════════════════════════════════
-          PHASE 8: FOOTER
-         ════════════════════════════════════════════════════════════════════════ */}
+      {/* ══════════════════════════════════════════════════════════
+          FOOTER
+         ══════════════════════════════════════════════════════════ */}
       <LandingFooter onNavigateSection={navigateToSection} />
     </div>
   );

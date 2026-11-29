@@ -16,8 +16,18 @@ import {
 import { useSession } from '../hooks/useSession';
 import { mockRepository } from '../data/mockRepository';
 import { Button } from '../components/ui/Button';
+import { isPlatformAdmin } from '../services/authorization';
+import { PlatformReportsView } from './superadmin/PlatformReportsView';
 
 export function ReportsPage() {
+  const { session } = useSession();
+  if (isPlatformAdmin(session)) {
+    return <PlatformReportsView />;
+  }
+  return <WorkspaceReportsPage />;
+}
+
+function WorkspaceReportsPage() {
   const { session } = useSession();
   const [activeTab, setActiveTab] = useState('utilization'); // 'utilization' | 'overrides' | 'consumables'
 

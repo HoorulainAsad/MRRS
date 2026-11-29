@@ -17,6 +17,11 @@ import { FoundationPage } from './pages/FoundationPage';
 import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
 import { NotFoundPage, UnauthorizedPage } from './pages/StatusPages';
+import { LocalAdminsPage } from './pages/superadmin/LocalAdminsPage';
+import { SpaceInventoryPage } from './pages/superadmin/SpaceInventoryPage';
+import { SpaceAllocationPage } from './pages/superadmin/SpaceAllocationPage';
+import { ActivityLogsPage } from './pages/superadmin/ActivityLogsPage';
+import { PlatformSettingsPage } from './pages/superadmin/PlatformSettingsPage';
 import {
   ProtectedRoute,
   PublicOnlyRoute,
@@ -35,6 +40,11 @@ const PAGE_COMPONENTS = {
   '/app/reports': ReportsPage,
   '/app/profile': ProfilePage,
   '/app/organizations': OrganizationsPage,
+  '/app/local-admins': LocalAdminsPage,
+  '/app/space-inventory': SpaceInventoryPage,
+  '/app/space-allocation': SpaceAllocationPage,
+  '/app/activity-logs': ActivityLogsPage,
+  '/app/platform-settings': PlatformSettingsPage,
   '/app/users': UsersPage,
   '/app/roles': RolesPage,
   '/app/workflows': WorkflowsPage,

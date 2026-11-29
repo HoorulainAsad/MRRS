@@ -1,211 +1,533 @@
-import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useMemo, useState } from 'react';
 import {
   Building2,
-  ShieldCheck,
   CheckCircle2,
-  Users,
-  Layers,
-  MapPin,
-  ExternalLink,
+  Edit3,
+  Eye,
+  PauseCircle,
   Plus,
+  Search,
+  ShieldCheck,
   X,
+  XCircle,
 } from 'lucide-react';
 import { useSession } from '../hooks/useSession';
-import { mockRepository } from '../data/mockRepository';
-import { Button } from '../components/ui/Button';
+import {
+  createPlatformCompany,
+  listPlatformCompanies,
+  setPlatformCompanyStatus,
+  updatePlatformCompany,
+} from '../services/platformService';
+
+const STATUS_BADGE = {
+  active: 'bg-[#eaf3ec] text-[#203D30]',
+  suspended: 'bg-[#fdf3e0] text-[#9a6715]',
+  inactive: 'bg-[#fdf0f0] text-[#a33b3b]',
+};
+
+const PAGE_SIZE = 6;
 
 export function OrganizationsPage() {
   const { session } = useSession();
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [newOrgName, setNewOrgName] = useState('');
-  const [newOrgType, setNewOrgType] = useState('enterprise');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('name');
+  const [page, setPage] = useState(1);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingCompany, setEditingCompany] = useState(null);
+  const [detailCompany, setDetailCompany] = useState(null);
+  const [feedback, setFeedback] = useState({ type: '', message: '' });
+
+  // Form fields
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [type, setType] = useState('enterprise');
 
   const companies = useMemo(() => {
-    return mockRepository.listCompanies();
-  }, []);
+    void refreshKey;
+    return listPlatformCompanies(session);
+  }, [session, refreshKey]);
 
-  const handleAddCompany = (e) => {
-    e.preventDefault();
-    if (!newOrgName.trim()) return;
-    alert(`Organization "${newOrgName}" successfully registered.`);
-    setIsAddModalOpen(false);
-    setNewOrgName('');
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return companies
+      .filter((c) => {
+        if (statusFilter !== 'all' && c.status !== statusFilter) return false;
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          (c.email || '').toLowerCase().includes(q) ||
+          (c.type || '').toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        if (sortBy === 'newest') return String(b.registeredAt).localeCompare(String(a.registeredAt));
+        if (sortBy === 'spaces') return b.allocatedSpaces.length - a.allocatedSpaces.length;
+        return a.name.localeCompare(b.name);
+      });
+  }, [companies, search, statusFilter, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const openCreate = () => {
+    setEditingCompany(null);
+    setName('');
+    setEmail('');
+    setPhone('');
+    setAddress('');
+    setType('enterprise');
+    setFeedback({ type: '', message: '' });
+    setFormOpen(true);
+  };
+
+  const openEdit = (company) => {
+    setEditingCompany(company);
+    setName(company.name);
+    setEmail(company.email || '');
+    setPhone(company.phone || '');
+    setAddress(company.address || '');
+    setType(company.type || 'enterprise');
+    setFeedback({ type: '', message: '' });
+    setFormOpen(true);
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setFeedback({ type: '', message: '' });
+    try {
+      if (editingCompany) {
+        updatePlatformCompany(session, editingCompany.id, { name, email, phone, address, type });
+        setFeedback({ type: 'success', message: `Updated ${name} successfully.` });
+      } else {
+        createPlatformCompany(session, { name, email, phone, address, type });
+        setFeedback({ type: 'success', message: `Registered ${name} successfully.` });
+      }
+      setRefreshKey((k) => k + 1);
+      setFormOpen(false);
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.message });
+    }
+  };
+
+  const handleStatusChange = (company, nextStatus) => {
+    if (nextStatus !== 'active') {
+      const ok = window.confirm(
+        `Change "${company.name}" status to ${nextStatus}? Historical records will be preserved.`,
+      );
+      if (!ok) return;
+    }
+    try {
+      setPlatformCompanyStatus(session, company.id, nextStatus);
+      setFeedback({ type: 'success', message: `${company.name} is now ${nextStatus}.` });
+      setRefreshKey((k) => k + 1);
+      if (detailCompany?.id === company.id) {
+        setDetailCompany((prev) => (prev ? { ...prev, status: nextStatus } : null));
+      }
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.message });
+    }
   };
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-6 pb-10">
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-50 px-2.5 py-1 text-xs font-semibold text-sage-800 ring-1 ring-inset ring-sage-200">
-              <ShieldCheck className="h-3.5 w-3.5 text-sage-600" />
-              Platform Super Admin
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8EEE4] px-2.5 py-1 text-[11px] font-semibold text-[#203D30]">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Company Management
+          </span>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl">
-            Multi-Tenant Organizations
+            Registered Companies
           </h1>
           <p className="mt-1 text-sm text-ink-500">
-            Platform governance and logical data boundary monitoring across registered university and corporate organizations.
+            Register, verify, edit, and govern tenant organizations across the SpaceFlow platform.
           </p>
         </div>
 
-        <Button
-          onClick={() => setIsAddModalOpen(true)}
-          className="gap-2 bg-sage-700 text-white hover:bg-sage-800 shadow-sm"
+        <button
+          type="button"
+          onClick={openCreate}
+          className="inline-flex items-center gap-2 rounded-xl bg-[#203D30] px-4 py-2.5 text-xs font-semibold text-white shadow-soft transition-colors hover:bg-[#2e6b45]"
         >
-          <Plus className="h-4 w-4" />
-          Register Organization
-        </Button>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Register Company
+        </button>
       </div>
 
-      {/* Tenant Isolation Banner */}
-      <div className="rounded-3xl border border-sage-200 bg-sage-50/60 p-6">
-        <div className="flex items-start gap-4">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sage-100 text-sage-800">
-            <ShieldCheck className="h-6 w-6" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-navy-900">
-              100% Logical Tenant Data Isolation Enforced
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-ink-600 max-w-3xl">
-              Each registered organization operates within its own private namespace. Departments, users, roles, reservations, and inventory records are partitioned by mandatory <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-sage-800 font-bold">company_id</code> scoping.
-            </p>
+      {feedback.message ? (
+        <div
+          role={feedback.type === 'error' ? 'alert' : 'status'}
+          className={`flex items-center justify-between rounded-xl border px-4 py-3 text-xs font-semibold ${
+            feedback.type === 'error'
+              ? 'border-[#D97777]/40 bg-[#fdf0f0] text-[#991b1b]'
+              : 'border-[#5aa66b]/40 bg-[#edf5ef] text-[#203D30]'
+          }`}
+        >
+          <span>{feedback.message}</span>
+          <button type="button" onClick={() => setFeedback({ type: '', message: '' })} aria-label="Dismiss message">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      ) : null}
+
+      {/* Search, Filter & Sort Toolbar */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            placeholder="Search companies by name, email, or type…"
+            aria-label="Search companies"
+            className="w-full rounded-xl border border-line bg-[#F7F8F4] py-2 pl-9 pr-3 text-sm text-navy-900 focus:border-[#2e6b45] focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={statusFilter}
+            onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+            aria-label="Filter by status"
+            className="rounded-xl border border-line bg-[#F7F8F4] px-3 py-2 text-xs font-semibold text-navy-900"
+          >
+            <option value="all">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="inactive">Inactive</option>
+          </select>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort companies"
+            className="rounded-xl border border-line bg-[#F7F8F4] px-3 py-2 text-xs font-semibold text-navy-900"
+          >
+            <option value="name">Sort: Name (A–Z)</option>
+            <option value="newest">Sort: Newest Registered</option>
+            <option value="spaces">Sort: Allocated Spaces</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Companies Table */}
+      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="border-b border-line bg-[#F7F8F4] text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
+              <tr>
+                <th className="px-5 py-3.5">Company</th>
+                <th className="px-5 py-3.5">Type</th>
+                <th className="px-5 py-3.5">Local Admins</th>
+                <th className="px-5 py-3.5">Allocated Spaces</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {paged.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-10 text-center text-sm text-ink-500">
+                    No companies match the current filter.
+                  </td>
+                </tr>
+              ) : (
+                paged.map((company) => (
+                  <tr key={company.id} className="hover:bg-[#F7F8F4]/60">
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#E8EEE4] font-bold text-[#203D30]">
+                          {company.name.charAt(0)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-navy-900">{company.name}</p>
+                          <p className="truncate text-xs text-ink-500">{company.email || '—'}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 text-xs capitalize text-ink-600">{company.type}</td>
+                    <td className="px-5 py-4 text-xs text-ink-600">
+                      {company.localAdmins.length > 0
+                        ? company.localAdmins.map((a) => a.name).join(', ')
+                        : 'Unassigned'}
+                    </td>
+                    <td className="px-5 py-4 text-xs font-semibold text-navy-900">
+                      {company.allocatedSpaces.length} space(s)
+                    </td>
+                    <td className="px-5 py-4">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+                          STATUS_BADGE[company.status] || STATUS_BADGE.inactive
+                        }`}
+                      >
+                        {company.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setDetailCompany(company)}
+                          className="rounded-lg border border-line p-1.5 text-ink-600 hover:bg-mist-50 hover:text-navy-900"
+                          title="View details"
+                          aria-label={`View ${company.name}`}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEdit(company)}
+                          className="rounded-lg border border-line p-1.5 text-ink-600 hover:bg-mist-50 hover:text-navy-900"
+                          title="Edit company"
+                          aria-label={`Edit ${company.name}`}
+                        >
+                          <Edit3 className="h-4 w-4" />
+                        </button>
+                        {company.status === 'active' ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleStatusChange(company, 'suspended')}
+                              className="rounded-lg border border-line p-1.5 text-[#9a6715] hover:bg-[#fdf3e0]"
+                              title="Suspend company"
+                              aria-label={`Suspend ${company.name}`}
+                            >
+                              <PauseCircle className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleStatusChange(company, 'inactive')}
+                              className="rounded-lg border border-line p-1.5 text-[#a33b3b] hover:bg-[#fdf0f0]"
+                              title="Deactivate company"
+                              aria-label={`Deactivate ${company.name}`}
+                            >
+                              <XCircle className="h-4 w-4" />
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(company, 'active')}
+                            className="rounded-lg border border-line p-1.5 text-[#203D30] hover:bg-[#eaf3ec]"
+                            title="Activate / Reactivate company"
+                            aria-label={`Activate ${company.name}`}
+                          >
+                            <CheckCircle2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex items-center justify-between border-t border-line px-5 py-3 text-xs text-ink-500">
+          <span>
+            Showing {paged.length} of {filtered.length} companies
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="rounded-lg border border-line px-3 py-1 font-semibold disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span>
+              Page {safePage} of {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="rounded-lg border border-line px-3 py-1 font-semibold disabled:opacity-40"
+            >
+              Next
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Organizations Grid */}
-      <div className="grid gap-6 md:grid-cols-2">
-        {companies.map((org) => {
-          const isCurrent = org.id === session?.companyId;
+      {/* Register / Edit Modal */}
+      {formOpen ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[#1a2535]/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-2xl border border-line bg-white p-6 shadow-modal">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-navy-900">
+                {editingCompany ? `Edit ${editingCompany.name}` : 'Register New Company'}
+              </h2>
+              <button type="button" onClick={() => setFormOpen(false)} aria-label="Close modal">
+                <X className="h-5 w-5 text-ink-500" />
+              </button>
+            </div>
 
-          return (
-            <motion.div
-              key={org.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`rounded-3xl border p-6 shadow-soft transition-all ${
-                isCurrent
-                  ? 'border-sage-300 bg-white ring-2 ring-sage-500/20'
-                  : 'border-line bg-white'
-              }`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3.5">
-                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-mist-100 text-navy-900 font-bold text-lg">
-                    {org.name.charAt(0)}
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-navy-900">{org.name}</h3>
-                    <p className="text-xs text-ink-500 capitalize">
-                      {org.type === 'education'
-                        ? 'Higher Education Institution'
-                        : 'Corporate Enterprise Tenant'}
-                    </p>
-                  </div>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-navy-900">Company Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[#2e6b45] focus:outline-none"
+                  placeholder="e.g., Horizon Architecture Studio"
+                />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-navy-900">Company Email *</label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[#2e6b45] focus:outline-none"
+                    placeholder="ops@company.com"
+                  />
                 </div>
-
-                {isCurrent && (
-                  <span className="rounded-full bg-sage-100 px-3 py-1 text-xs font-bold text-sage-800">
-                    Active Workspace
-                  </span>
-                )}
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-navy-900">Organization Type</label>
+                  <select
+                    value={type}
+                    onChange={(e) => setType(e.target.value)}
+                    className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[#2e6b45] focus:outline-none"
+                  >
+                    <option value="enterprise">Corporate Enterprise</option>
+                    <option value="education">Higher Education</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-navy-900">Contact Number</label>
+                  <input
+                    type="text"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[#2e6b45] focus:outline-none"
+                    placeholder="+1 (555) 010-2000"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-navy-900">Address</label>
+                  <input
+                    type="text"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[#2e6b45] focus:outline-none"
+                    placeholder="City, Street, Suite"
+                  />
+                </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-mist-50/60 p-4 text-xs">
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setFormOpen(false)}
+                  className="rounded-xl border border-line px-4 py-2 text-xs font-semibold text-ink-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[#203D30] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2e6b45]"
+                >
+                  {editingCompany ? 'Save Changes' : 'Register Company'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Details Modal */}
+      {detailCompany ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[#1a2535]/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-xl rounded-2xl border border-line bg-white p-6 shadow-modal">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#E8EEE4] text-[#203D30]">
+                  <Building2 className="h-5 w-5" />
+                </span>
                 <div>
-                  <span className="text-ink-400">Tenant Identifier:</span>
-                  <p className="font-mono text-navy-900 font-bold mt-0.5">{org.id}</p>
-                </div>
-                <div>
-                  <span className="text-ink-400">Status:</span>
-                  <p className="text-emerald-700 font-bold mt-0.5 flex items-center gap-1">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Operational
+                  <h2 className="text-lg font-bold text-navy-900">{detailCompany.name}</h2>
+                  <p className="text-xs text-ink-500 capitalize">
+                    {detailCompany.type} · Registered {new Date(detailCompany.registeredAt).toLocaleDateString()}
                   </p>
                 </div>
               </div>
+              <button type="button" onClick={() => setDetailCompany(null)} aria-label="Close details">
+                <X className="h-5 w-5 text-ink-500" />
+              </button>
+            </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-line pt-4 text-xs">
-                <span className="text-ink-500">Data Boundary: Isolated</span>
-                <button className="font-bold text-sage-700 hover:text-sage-900 flex items-center gap-1">
-                  Manage Tenant <ExternalLink className="h-3 w-3" />
-                </button>
+            <div className="mt-5 grid gap-3 rounded-xl bg-[#F7F8F4] p-4 text-xs sm:grid-cols-2">
+              <div>
+                <span className="font-semibold text-ink-500">Email:</span>{' '}
+                <span className="text-navy-900">{detailCompany.email || '—'}</span>
               </div>
-            </motion.div>
-          );
-        })}
-      </div>
+              <div>
+                <span className="font-semibold text-ink-500">Phone:</span>{' '}
+                <span className="text-navy-900">{detailCompany.phone || '—'}</span>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="font-semibold text-ink-500">Address:</span>{' '}
+                <span className="text-navy-900">{detailCompany.address || '—'}</span>
+              </div>
+            </div>
 
-      {/* Register Organization Modal */}
-      <AnimatePresence>
-        {isAddModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/40 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-line pb-4">
-                <h3 className="text-base font-bold text-navy-900">Register New Organization</h3>
-                <button
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="rounded-xl p-1 text-ink-400 hover:bg-mist-100 hover:text-navy-900"
-                >
-                  <X className="h-5 w-5" />
-                </button>
+            <div className="mt-5 space-y-4">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-ink-500">
+                  Assigned Local Admins ({detailCompany.localAdmins.length})
+                </h3>
+                {detailCompany.localAdmins.length === 0 ? (
+                  <p className="mt-1 text-xs text-ink-500">No Local Admin assigned yet.</p>
+                ) : (
+                  <ul className="mt-2 space-y-1.5 text-xs">
+                    {detailCompany.localAdmins.map((admin) => (
+                      <li key={admin.id} className="flex items-center justify-between rounded-lg border border-line px-3 py-2">
+                        <span className="font-semibold text-navy-900">{admin.name}</span>
+                        <span className="text-ink-500">{admin.email}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
-              <form onSubmit={handleAddCompany} className="mt-4 space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-navy-900">
-                    Organization Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newOrgName}
-                    onChange={(e) => setNewOrgName(e.target.value)}
-                    placeholder="e.g. Apex Global University"
-                    className="mt-1 w-full rounded-2xl border border-line bg-mist-50/50 px-4 py-2 text-xs font-medium text-navy-900 focus:border-sage-500 focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-navy-900">
-                    Organization Type
-                  </label>
-                  <select
-                    value={newOrgType}
-                    onChange={(e) => setNewOrgType(e.target.value)}
-                    className="mt-1 w-full rounded-2xl border border-line bg-mist-50/50 px-3 py-2 text-xs font-medium text-navy-900 focus:border-sage-500 focus:bg-white focus:outline-none"
-                  >
-                    <option value="enterprise">Corporate Enterprise</option>
-                    <option value="education">University / Academic Institution</option>
-                  </select>
-                </div>
-
-                <div className="flex justify-end gap-3 pt-3 border-t border-line">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => setIsAddModalOpen(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit" className="bg-sage-700 text-white hover:bg-sage-800">
-                    Create Workspace
-                  </Button>
-                </div>
-              </form>
-            </motion.div>
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-ink-500">
+                  Allocated Spaces ({detailCompany.allocatedSpaces.length})
+                </h3>
+                {detailCompany.allocatedSpaces.length === 0 ? (
+                  <p className="mt-1 text-xs text-ink-500">No spaces allocated to this company yet.</p>
+                ) : (
+                  <ul className="mt-2 grid gap-2 sm:grid-cols-2 text-xs">
+                    {detailCompany.allocatedSpaces.map((sp) => (
+                      <li key={sp.id} className="rounded-lg border border-line px-3 py-2">
+                        <p className="font-semibold text-navy-900">{sp.name}</p>
+                        <p className="text-ink-500">{sp.type} · Cap {sp.capacity}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      ) : null}
     </div>
   );
 }

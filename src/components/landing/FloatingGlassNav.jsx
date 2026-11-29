@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { SpaceFlowMark } from '../Logo';
 
 const NAV_TABS = [
   { id: 'hero-arch', label: 'The Space' },
   { id: 'door-entrance', label: 'Entrance' },
-  { id: 'portal-login', label: 'Sign In' },
   { id: 'capabilities', label: 'Capabilities' },
+  { id: 'login', label: 'Sign In' },
 ];
 
 export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSection, session }) {
   const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleTabClick = (id) => {
@@ -40,7 +41,7 @@ export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSectio
             <SpaceFlowMark className="h-5 w-5" />
           </span>
           <span className="text-base font-semibold tracking-[-0.03em]" style={{ color: 'var(--sf-ink)' }}>
-            Space<span style={{ color: 'var(--sf-sage)' }}>Flow</span>
+            Space<span style={{ color: 'var(--sf-forest)' }}>Flow</span>
           </span>
         </button>
 
@@ -87,13 +88,14 @@ export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSectio
           >
             Register Org
           </Link>
-          <Link
-            to={session ? '/app/dashboard' : '/login'}
+          <button
+            type="button"
+            onClick={() => (session ? navigate('/app/dashboard') : handleTabClick('door-entrance'))}
             className="forest-pill-button inline-flex min-h-[36px] items-center gap-1.5 px-4 py-1.5 text-xs"
           >
-            <span>{session ? 'Dashboard' : 'Portal'}</span>
+            <span>{session ? 'Dashboard' : 'Enter'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          </button>
         </div>
 
         {/* Mobile menu toggle */}
@@ -139,14 +141,14 @@ export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSectio
             >
               Register Org
             </Link>
-            <Link
-              to={session ? '/app/dashboard' : '/login'}
-              onClick={() => setMobileOpen(false)}
+            <button
+              type="button"
+              onClick={() => (session ? navigate('/app/dashboard') : handleTabClick('door-entrance'))}
               className="forest-pill-button flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-3 py-2 text-xs"
             >
-              <span>{session ? 'Dashboard' : 'Portal'}</span>
+              <span>{session ? 'Dashboard' : 'Enter'}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            </button>
           </div>
         </div>
       ) : null}

@@ -196,11 +196,176 @@
 }
 
 /* ---- Architectural Arch & Door Stage ---- */
-.arch-stage-frame {
-  position: relative;
-  width: max(100vw, calc(100vh * 1363 / 768));
-  height: max(100vh, calc(100vw * 768 / 1363));
-  flex-shrink: 0;
+.arch-wall-image {
+  transform-origin: 50% 52%;
+  will-change: transform, opacity;
+  filter: saturate(0.94) contrast(0.98);
+}
+
+.arch-wall-image img {
+  display: block;
+}
+
+.arch-interior-image {
+  transform-origin: 50% 45%;
+  will-change: transform, opacity;
+}
+
+.arch-stage-vars {
+  --arch-half-w: clamp(135px, 16.5vw, 245px);
+  --arch-h: clamp(360px, 68vh, 620px);
+  --arch-top: max(14vh, calc(50vh - var(--arch-h) * 0.46));
+}
+
+/* ---- Floating footer atmosphere ---- */
+.footer-float-orb {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+  opacity: 0.42;
+  filter: blur(1px);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.72), rgba(143, 179, 152, 0.18) 62%, transparent 72%);
+  animation: footer-orb-float 13s ease-in-out infinite;
+}
+
+.footer-float-orb-one {
+  width: 180px;
+  height: 180px;
+  left: 7%;
+  top: 12%;
+}
+
+.footer-float-orb-two {
+  width: 260px;
+  height: 260px;
+  right: 8%;
+  top: 38%;
+  opacity: 0.27;
+  animation-delay: -4s;
+  animation-duration: 17s;
+}
+
+.footer-float-orb-three {
+  width: 110px;
+  height: 110px;
+  left: 46%;
+  bottom: 10%;
+  opacity: 0.25;
+  animation-delay: -8s;
+  animation-duration: 11s;
+}
+
+@keyframes footer-orb-float {
+  0%, 100% { transform: translate3d(0, 12px, 0) scale(0.96); }
+  50% { transform: translate3d(18px, -18px, 0) scale(1.06); }
+}
+
+.arch-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.arch-panel-left {
+  left: 0;
+}
+
+.arch-panel-right {
+  right: 0;
+}
+
+.arch-cutout {
+  position: absolute;
+  top: var(--arch-top);
+  width: var(--arch-half-w);
+  height: calc(100% - var(--arch-top));
+  box-shadow: 0 0 0 120vmax var(--sf-plaster);
+}
+
+.arch-cutout-left {
+  right: 0;
+  border-top-left-radius: var(--arch-half-w) var(--arch-half-w);
+  box-shadow:
+    inset 14px 0 26px -10px rgba(22, 34, 28, 0.28),
+    inset 0 18px 30px -10px rgba(22, 34, 28, 0.26),
+    0 0 0 120vmax var(--sf-plaster);
+}
+
+.arch-cutout-right {
+  left: 0;
+  border-top-right-radius: var(--arch-half-w) var(--arch-half-w);
+  box-shadow:
+    inset -14px 0 26px -10px rgba(22, 34, 28, 0.28),
+    inset 0 18px 30px -10px rgba(22, 34, 28, 0.26),
+    0 0 0 120vmax var(--sf-plaster);
+}
+
+.arch-molding-inner,
+.arch-molding-outer {
+  position: absolute;
+  pointer-events: none;
+}
+
+.arch-molding-inner-left {
+  right: 0;
+  top: var(--arch-top);
+  width: var(--arch-half-w);
+  height: calc(100% - var(--arch-top));
+  border-top-left-radius: var(--arch-half-w) var(--arch-half-w);
+  border-top: 2px solid rgba(183, 169, 143, 0.65);
+  border-left: 2px solid rgba(183, 169, 143, 0.65);
+}
+
+.arch-molding-inner-right {
+  left: 0;
+  top: var(--arch-top);
+  width: var(--arch-half-w);
+  height: calc(100% - var(--arch-top));
+  border-top-right-radius: var(--arch-half-w) var(--arch-half-w);
+  border-top: 2px solid rgba(183, 169, 143, 0.65);
+  border-right: 2px solid rgba(183, 169, 143, 0.65);
+}
+
+.arch-molding-outer-left {
+  right: 0;
+  top: calc(var(--arch-top) - 12px);
+  width: calc(var(--arch-half-w) + 12px);
+  height: calc(100% - var(--arch-top) + 12px);
+  border-top-left-radius: calc(var(--arch-half-w) + 12px) calc(var(--arch-half-w) + 12px);
+  border-top: 1.5px solid rgba(183, 169, 143, 0.38);
+  border-left: 1.5px solid rgba(183, 169, 143, 0.38);
+}
+
+.arch-molding-outer-right {
+  left: 0;
+  top: calc(var(--arch-top) - 12px);
+  width: calc(var(--arch-half-w) + 12px);
+  height: calc(100% - var(--arch-top) + 12px);
+  border-top-right-radius: calc(var(--arch-half-w) + 12px) calc(var(--arch-half-w) + 12px);
+  border-top: 1.5px solid rgba(183, 169, 143, 0.38);
+  border-right: 1.5px solid rgba(183, 169, 143, 0.38);
+}
+
+.arch-baseboard {
+  position: absolute;
+  bottom: 0;
+  height: 16px;
+  background: linear-gradient(180deg, #8e9d89 0%, #6f806b 100%);
+  border-top: 1px solid rgba(183, 169, 143, 0.45);
+}
+
+.arch-baseboard-left {
+  left: 0;
+  right: calc(var(--arch-half-w) + 12px);
+}
+
+.arch-baseboard-right {
+  right: 0;
+  left: calc(var(--arch-half-w) + 12px);
 }
 
 .door-stage-frame {
@@ -208,6 +373,30 @@
   width: max(100vw, calc(100vh * 16 / 9));
   height: max(100vh, calc(100vw * 9 / 16));
   flex-shrink: 0;
+}
+
+.door-leaf-hinge {
+  position: absolute;
+  left: 58.1%;
+  top: 11.4%;
+  width: 15.1%;
+  height: 74.1%;
+  transform-origin: right center;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.door-leaf-hinge img {
+  position: absolute;
+  /* Counter-position so the cropped closed-door image aligns 1:1 with the full scene */
+  left: -384.7682%;
+  top: -15.3846%;
+  width: 662.2517%;
+  height: 134.9528%;
+  max-width: none;
+  object-fit: cover;
 }
 
 .door-hotspot {
@@ -302,6 +491,25 @@
   pointer-events: none;
   opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+/* Each capability card has its own quiet, continuous movement. Hovering a
+   specific card pauses only that card so the rest of the stage stays stable. */
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-feature-card {
+    animation: orbit-card-drift 5.8s ease-in-out infinite;
+  }
+
+  .orbit-feature-card[data-motion-index="1"] { animation-delay: -1.4s; }
+  .orbit-feature-card[data-motion-index="2"] { animation-delay: -2.8s; }
+  .orbit-feature-card[data-motion-index="3"] { animation-delay: -4.2s; }
+  .orbit-feature-card:hover,
+  .orbit-feature-card:focus-visible { animation-play-state: paused; }
+}
+
+@keyframes orbit-card-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
 }
 
 @keyframes hint-bob {

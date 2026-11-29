@@ -25,6 +25,8 @@ import { StatusBadge } from '../components/ui/Badge';
 import { useSession } from '../hooks/useSession';
 import { canAccessRoute, getRouteByPath } from '../routes/registry';
 import { DEMO_TODAY, getDashboardData } from '../services/dashboardService';
+import { isPlatformAdmin } from '../services/authorization';
+import { SuperAdminOverview } from './superadmin/SuperAdminOverview';
 
 const STAT_META = {
   occupancy: { icon: Building2, accent: 'bg-sage-100 text-sage-700' },
@@ -171,6 +173,14 @@ function PlatformOverview({ data }) {
 }
 
 export function DashboardPage() {
+  const { session } = useSession();
+  if (isPlatformAdmin(session)) {
+    return <SuperAdminOverview />;
+  }
+  return <WorkspaceDashboard />;
+}
+
+function WorkspaceDashboard() {
   const { session } = useSession();
   const reduceMotion = useReducedMotion();
   const [result, setResult] = useState({ key: null, data: null, error: '' });
