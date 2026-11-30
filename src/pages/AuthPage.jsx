@@ -10,7 +10,6 @@ export function AuthPage() {
   const location = useLocation();
   const { login } = useSession();
   const demoAccounts = useMemo(() => getDemoAccounts(), []);
-
   const [mode, setMode] = useState('signin');
   const [curtainMode, setCurtainMode] = useState('signin');
   const [leavingMode, setLeavingMode] = useState('');
@@ -132,9 +131,8 @@ export function AuthPage() {
           aria-label="Sign in"
           inert={mode !== 'signin'}
         >
-          <h1>Sign In</h1>
-          <p className="sub">Enter your account details to continue.</p>
-          <form onSubmit={handleLoginSubmit} noValidate>
+          <h1 className="welcome-heading">Welcome back</h1>
+          <form id="loginForm" onSubmit={handleLoginSubmit} noValidate>
             <label htmlFor="loginUsername">Username or Email</label>
             <input
               id="loginUsername"
@@ -158,11 +156,15 @@ export function AuthPage() {
               required
             />
             {loginError ? <p className="auth-feedback" role="alert">{loginError}</p> : null}
-            <button type="submit" className="btn" disabled={loginSubmitting || isTransitioning}>
-              {loginSubmitting ? 'Signing In…' : 'Sign In'}
+            <button
+              type="submit"
+              className="btn"
+              aria-label="Sign In"
+              disabled={loginSubmitting || isTransitioning}
+            >
+              {loginSubmitting ? 'Signing In…' : 'Log In'}
             </button>
             <p className="foot">
-              Need an account?{' '}
               <button type="button" className="link" onClick={() => setAuthMode('signup')}>
                 Create one
               </button>
@@ -235,8 +237,8 @@ export function AuthPage() {
           aria-hidden={mode !== 'signin'}
           inert={mode !== 'signin'}
         >
-          <button type="button" className="cbtn" onClick={() => setAuthMode('signup')}>
-            Create account
+          <button type="submit" form="loginForm" className="cbtn" disabled={loginSubmitting || isTransitioning}>
+            {loginSubmitting ? 'Signing In…' : 'Log In'}
           </button>
         </aside>
         <aside
@@ -253,7 +255,6 @@ export function AuthPage() {
 
       {demoAccounts.length > 0 ? (
         <div className="demo-accounts" aria-label="Demo workspace accounts">
-          <span>Demo workspace accounts (password: demo123):</span>
           {demoAccounts.slice(0, 3).map((account) => (
             <button key={account.id} type="button" onClick={() => fillDemoAccount(account)}>
               {account.role} · {account.name}

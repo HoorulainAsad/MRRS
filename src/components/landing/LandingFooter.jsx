@@ -18,7 +18,8 @@ export function LandingFooter({ onNavigateSection }) {
     <footer
       className="sf-footer relative isolate overflow-hidden"
       style={{
-        background: 'linear-gradient(180deg, #10251c 0%, #173728 58%, #203D30 100%)',
+        /* Starts with #E8EEE4 (matching the bottom of #capabilities) so NO dividing line appears — only the floating waves rise into deep forest */
+        background: 'linear-gradient(180deg, #E8EEE4 0%, #E8EEE4 18%, #163125 52%, #10251c 100%)',
         color: '#f7f8f4',
       }}
     >
@@ -38,16 +39,16 @@ export function LandingFooter({ onNavigateSection }) {
         >
           <defs>
             <linearGradient id="sf-sage-wave-1" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(143, 179, 152, 0.50)" />
-              <stop offset="100%" stopColor="rgba(116, 156, 126, 0.24)" />
+              <stop offset="0%" stopColor="rgba(143, 179, 152, 0.55)" />
+              <stop offset="100%" stopColor="rgba(32, 61, 48, 0.82)" />
             </linearGradient>
             <linearGradient id="sf-sage-wave-2" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(130, 168, 139, 0.38)" />
-              <stop offset="100%" stopColor="rgba(116, 156, 126, 0.20)" />
+              <stop offset="0%" stopColor="rgba(96, 134, 108, 0.45)" />
+              <stop offset="100%" stopColor="rgba(23, 55, 40, 0.90)" />
             </linearGradient>
             <linearGradient id="sf-sage-wave-3" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(165, 196, 172, 0.45)" />
-              <stop offset="100%" stopColor="rgba(143, 179, 152, 0.28)" />
+              <stop offset="0%" stopColor="rgba(32, 61, 48, 0.92)" />
+              <stop offset="100%" stopColor="rgba(16, 37, 28, 0.98)" />
             </linearGradient>
             <path
               id="wave"

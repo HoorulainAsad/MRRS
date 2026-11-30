@@ -1,9 +1,13 @@
 .sf-auth-page {
   --auth-paper: #f7f8f4;
+  --auth-plaster: #efece4;
+  --auth-navy: #26364a;
   --auth-ink: #1e2a24;
-  --auth-muted: #59675f;
-  --auth-accent: #5c6e63;
-  --auth-accent-deep: #4a5a50;
+  --auth-muted: #5c6860;
+  --auth-accent: #203d30;
+  --auth-accent-hover: #2e6b45;
+  --auth-accent-deep: #162b22;
+  --auth-brass: #b7a98f;
 
   min-height: 100vh;
   display: flex;
@@ -12,7 +16,7 @@
   justify-content: center;
   padding: 28px 20px;
   color: var(--auth-ink);
-  background: var(--auth-paper);
+  background: radial-gradient(circle at 18% 18%, var(--auth-plaster) 0%, var(--auth-paper) 54%, #e8eee4 100%);
   font-family: 'Archivo', 'Plus Jakarta Sans', sans-serif;
 }
 
@@ -63,10 +67,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
-  border: 1px solid #e4e8e1;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 24px 60px rgba(30, 42, 36, 0.1);
+  border: 1px solid #d5ddd0;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 28px 64px -16px rgba(22, 43, 34, 0.16);
 }
 
 .sf-auth-page .pane {
@@ -103,9 +107,14 @@
 
 .sf-auth-page .pane h1 {
   margin: 0 0 6px;
+  color: var(--auth-navy);
   font-family: 'Bricolage Grotesque', 'Archivo', sans-serif;
   font-size: 1.85rem;
   line-height: 1.2;
+}
+
+.sf-auth-page .pane .welcome-heading {
+  color: #80652f;
 }
 
 .sf-auth-page .sub {
@@ -152,6 +161,11 @@
   color: #fff;
   font: 600 0.94rem 'Archivo', sans-serif;
   cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.sf-auth-page .btn:hover:not(:disabled) {
+  background: var(--auth-accent-hover);
 }
 
 .sf-auth-page .btn:disabled {
@@ -205,7 +219,7 @@
   width: 200%;
   transform: translate3d(24.5%, 0, 0) skewX(6deg);
   transform-origin: 0 0;
-  background: linear-gradient(150deg, #718477, var(--auth-accent) 46%, var(--auth-accent-deep));
+  background: linear-gradient(150deg, var(--auth-accent-hover) 0%, var(--auth-accent) 48%, var(--auth-accent-deep) 100%);
   pointer-events: none;
   transition: transform 580ms cubic-bezier(0.65, 0, 0.35, 1);
 }

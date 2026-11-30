@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { Building2, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, MapPin } from 'lucide-react';
 
@@ -42,32 +42,69 @@ const CAPABILITIES = [
 ];
 
 const COUNT = CAPABILITIES.length;
-
-function getRelativeOffset(index, activeIndex) {
-  let diff = index - activeIndex;
-  if (diff > COUNT / 2) diff -= COUNT;
-  if (diff < -COUNT / 2) diff += COUNT;
-  return diff;
-}
+const STEP_ANGLE = (Math.PI * 2) / COUNT;
+const ORBIT_SPEED = 0.24;
 
 export function OrbitFeatureCards() {
   const reduceMotion = useReducedMotion();
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [orbitAngle, setOrbitAngle] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  const selectCard = (targetIndex) => {
-    setActiveIndex(((targetIndex % COUNT) + COUNT) % COUNT);
-  };
+  const angleRef = useRef(0);
+  const targetOffsetRef = useRef(0);
+  const lastTimeRef = useRef(null);
 
-  const selectPrev = () => selectCard(activeIndex - 1);
-  const selectNext = () => selectCard(activeIndex + 1);
-
+  // Continuous smooth orbital animation via requestAnimationFrame
   useEffect(() => {
     if (reduceMotion) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % COUNT);
-    }, 5200);
-    return () => window.clearInterval(timer);
-  }, [reduceMotion]);
+
+    let rafId;
+    const tick = (now) => {
+      if (lastTimeRef.current === null) {
+        lastTimeRef.current = now;
+      }
+      const dt = Math.min((now - lastTimeRef.current) / 1000, 0.05);
+      lastTimeRef.current = now;
+
+      if (!isPaused) {
+        angleRef.current += ORBIT_SPEED * dt;
+      }
+
+      if (Math.abs(targetOffsetRef.current) > 0.001) {
+        const step = targetOffsetRef.current * Math.min(1, dt * 8);
+        angleRef.current += step;
+        targetOffsetRef.current -= step;
+      }
+
+      setOrbitAngle(angleRef.current);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      lastTimeRef.current = null;
+    };
+  }, [isPaused, reduceMotion]);
+
+  const normalizedAngle = ((orbitAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const activeIndex = Math.round((Math.PI * 2 - normalizedAngle) / STEP_ANGLE) % COUNT;
+
+  const selectCard = (targetIndex) => {
+    const desiredAngle = -targetIndex * STEP_ANGLE;
+    let delta = (desiredAngle - (angleRef.current + targetOffsetRef.current)) % (Math.PI * 2);
+    if (delta > Math.PI) delta -= Math.PI * 2;
+    if (delta < -Math.PI) delta += Math.PI * 2;
+    targetOffsetRef.current += delta;
+    if (reduceMotion) {
+      angleRef.current = desiredAngle;
+      targetOffsetRef.current = 0;
+      setOrbitAngle(desiredAngle);
+    }
+  };
+
+  const selectPrev = () => selectCard((activeIndex - 1 + COUNT) % COUNT);
+  const selectNext = () => selectCard((activeIndex + 1) % COUNT);
 
   const handleKeyDown = (event) => {
     if (event.key === 'ArrowLeft') {
@@ -83,26 +120,26 @@ export function OrbitFeatureCards() {
     <section
       id="capabilities"
       aria-labelledby="capabilities-heading"
-      className="relative overflow-hidden py-20 sm:py-28"
+      className="relative overflow-hidden pt-16 pb-16 sm:pt-20 sm:pb-24"
       style={{
-        background: 'linear-gradient(180deg, var(--sf-canvas) 0%, var(--sf-sage-soft) 52%, var(--sf-plaster) 100%)',
+        /* 60% warm architectural plaster/off-white -> soft sage-stone at bottom to meet footer waves seamlessly */
+        background: 'linear-gradient(180deg, #EDE8DF 0%, #F7F8F4 42%, #E8EEE4 100%)',
         color: 'var(--sf-ink)',
       }}
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      {/* Subtle warm architectural glow behind the orbit */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(183, 169, 143, 0.22) 0%, rgba(232, 238, 228, 0.45) 55%, transparent 75%)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
         {/* Section header */}
         <div className="mx-auto max-w-2xl text-center">
-          <span
-            className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em]"
-            style={{
-              background: 'rgba(255, 255, 255, 0.72)',
-              borderColor: 'var(--sf-sage-line)',
-              color: 'var(--sf-forest)',
-            }}
-          >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--sf-forest)' }} />
-            Built for Organizations
-          </span>
           <h2
             id="capabilities-heading"
             className="mt-4 text-balance text-3xl font-bold tracking-[-0.035em] sm:text-4xl lg:text-[42px]"
@@ -116,48 +153,32 @@ export function OrbitFeatureCards() {
           </p>
         </div>
 
-        {/* Desktop / Tablet Deliberate User-Controlled Card Stage */}
+        {/* Desktop / Tablet Continuous Orbital Card Stage */}
         <div
-          className="mt-12 hidden md:block"
+          className="mt-8 hidden md:block"
           onKeyDown={handleKeyDown}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocus={() => setIsPaused(true)}
+          onBlur={() => setIsPaused(false)}
         >
-          <div className="relative mx-auto h-[380px] max-w-5xl" style={{ perspective: 1400 }}>
+          <div className="relative mx-auto h-[390px] max-w-5xl" style={{ perspective: 1400 }}>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[220px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-[999px] border border-dashed"
-              style={{ borderColor: 'rgba(183, 169, 143, 0.48)' }}
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[180px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-[999px] border border-dashed"
+              style={{ borderColor: 'rgba(183, 169, 143, 0.55)' }}
             />
 
             {CAPABILITIES.map((item, index) => {
               const Icon = item.icon;
-              const offset = getRelativeOffset(index, activeIndex);
-              const isFront = offset === 0;
-
-              let x = 0;
-              let y = -6;
-              let scale = 1.02;
-              let opacity = 1;
-              let zIndex = 30;
-
-              if (offset === -1) {
-                x = -330;
-                y = 28;
-                scale = 0.86;
-                opacity = 0.68;
-                zIndex = 20;
-              } else if (offset === 1) {
-                x = 330;
-                y = 28;
-                scale = 0.86;
-                opacity = 0.68;
-                zIndex = 20;
-              } else if (Math.abs(offset) >= 2) {
-                x = offset < 0 ? -140 : 140;
-                y = 66;
-                scale = 0.7;
-                opacity = 0.22;
-                zIndex = 10;
-              }
+              const theta = orbitAngle + index * STEP_ANGLE;
+              const x = Math.sin(theta) * 340;
+              const y = Math.cos(theta) * 58;
+              const depth = (Math.cos(theta) + 1) / 2;
+              const scale = 0.72 + depth * 0.3;
+              const opacity = 0.4 + depth * 0.6;
+              const zIndex = Math.round(10 + depth * 20);
+              const isFront = depth > 0.85;
 
               return (
                 <button
@@ -174,23 +195,20 @@ export function OrbitFeatureCards() {
                     marginTop: -155,
                     width: 350,
                     height: 310,
-                    transform: `translate3d(${x}px, ${y}px, 0) scale(${scale})`,
-                    opacity,
-                    transition: reduceMotion
-                      ? 'none'
-                      : 'transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease, box-shadow 0.35s ease, border-color 0.35s ease',
+                    transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`,
+                    opacity: opacity.toFixed(3),
+                    willChange: 'transform, opacity',
                     background: isFront
-                      ? 'linear-gradient(155deg, rgba(255,255,255,0.98) 0%, rgba(247,248,244,0.95) 100%)'
-                      : 'rgba(247, 248, 244, 0.88)',
+                      ? 'linear-gradient(155deg, rgba(255,255,255,0.98) 0%, rgba(247,248,244,0.96) 100%)'
+                      : 'rgba(255, 255, 255, 0.82)',
                     borderColor: isFront
                       ? 'rgba(32, 61, 48, 0.28)'
-                      : 'rgba(255, 255, 255, 0.85)',
+                      : 'rgba(213, 221, 208, 0.9)',
                     boxShadow: isFront
-                      ? '0 24px 52px -14px rgba(22, 43, 34, 0.20), 0 4px 16px -4px rgba(22, 43, 34, 0.08)'
-                      : '0 12px 28px -10px rgba(22, 43, 34, 0.1)',
+                      ? '0 24px 52px -14px rgba(22, 43, 34, 0.18), 0 4px 16px -4px rgba(22, 43, 34, 0.08)'
+                      : '0 12px 28px -10px rgba(22, 43, 34, 0.08)',
                   }}
-                  className="orbit-feature-card absolute flex flex-col justify-between rounded-3xl border p-7 text-left backdrop-blur-md focus-visible:outline-2 focus-visible:outline-offset-4"
-                  data-motion-index={index}
+                  className="absolute flex flex-col justify-between rounded-3xl border p-7 text-left backdrop-blur-md transition-[box-shadow,border-color] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
@@ -277,7 +295,7 @@ export function OrbitFeatureCards() {
         </div>
 
         {/* Mobile / Compact Card Stack */}
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 md:hidden">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 md:hidden">
           {CAPABILITIES.map((item) => {
             const Icon = item.icon;
             return (
@@ -285,9 +303,9 @@ export function OrbitFeatureCards() {
                 key={item.id}
                 className="flex flex-col justify-between rounded-3xl border p-6"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.88)',
+                  background: 'rgba(255, 255, 255, 0.9)',
                   borderColor: 'var(--sf-sage-line)',
-                  boxShadow: '0 12px 28px -10px rgba(22, 43, 34, 0.12)',
+                  boxShadow: '0 12px 28px -10px rgba(22, 43, 34, 0.1)',
                 }}
               >
                 <div>

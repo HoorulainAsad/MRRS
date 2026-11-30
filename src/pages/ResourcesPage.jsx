@@ -208,8 +208,8 @@ export function ResourcesPage() {
           <article key={room.id} className="overflow-hidden rounded-xl border border-[#e4e8f0] bg-white shadow-soft transition-shadow hover:shadow-card">
             {/* Image placeholder */}
             <div className="relative h-36 bg-gradient-to-br from-[#E8EEE4] to-[#D0DACE]">
-              {room.imageUrl ? (
-                <img src={room.imageUrl} alt={room.name} className="h-full w-full object-cover" />
+              {room.image ? (
+                <img src={room.image} alt={room.imageAlt || room.name} className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full items-center justify-center">
                   <Building2 className="h-10 w-10 text-[#9aafc0]/60" aria-hidden="true" />
