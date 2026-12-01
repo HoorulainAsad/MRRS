@@ -2,17 +2,33 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ChevronDown, ArrowRight } from 'lucide-react';
 
-/**
- * Exact arch inner-edge path in Image A's 1376×768 coordinate space:
- * - Horizontal span: 384..992 (27.9%..72.1%, centered at 688 / 50%)
- * - Top apex: 82 (10.7%), springline: 285 (37.1%) -> rx=304, ry=203
- * - Floor line: 694 (90.4%)
- */
 const ARCH_CUTOUT_PATH = 'M 384 694 L 384 285 A 304 203 0 0 1 992 285 L 992 694 Z';
+const ARCH_VIEWBOX = { width: 1376, height: 768 };
+const ARCH_OPENING = { x: 384, y: 82, width: 608, height: 612, radiusX: 304, radiusY: 203 };
+// Interior clip extends this far (viewBox units) beyond the cutout so no seam shows.
+const ARCH_BLEED = 18;
+// A wider feather lets the room tone carry into the upper inner arch on both sides.
+const ARCH_EDGE_FEATHER = 18;
+
+const FULL_STAGE_CLIP = {
+  left: 0,
+  top: 0,
+  width: '100%',
+  height: '100%',
+  borderTopLeftRadius: 0,
+  borderTopRightRadius: 0,
+  borderBottomRightRadius: 0,
+  borderBottomLeftRadius: 0,
+  clipPath: 'none',
+  WebkitClipPath: 'none',
+};
 
 export function ArchEntranceHero({ onExploreMore }) {
   const sectionRef = useRef(null);
   const bgRef = useRef(null);
+  const interiorClipRef = useRef(null);
+  const interiorImageRef = useRef(null);
+  const interiorToneRef = useRef(null);
   const frontRigRef = useRef(null);
   const leftDoorRef = useRef(null);
   const rightDoorRef = useRef(null);
@@ -24,18 +40,52 @@ export function ArchEntranceHero({ onExploreMore }) {
   const scrollHintRef = useRef(null);
 
   const timelineRef = useRef(null);
-  const stageRef = useRef('lounge'); // 'lounge' | 'animating' | 'room'
+  const stageRef = useRef('lounge');
   const touchStartYRef = useRef(null);
   const [stage, setStage] = useState('lounge');
 
   const rawId = useId().replace(/:/g, '');
   const leftMaskId = `arch-mask-left-${rawId}`;
   const rightMaskId = `arch-mask-right-${rawId}`;
+  const leftFeatherId = `arch-feather-left-${rawId}`;
+  const rightFeatherId = `arch-feather-right-${rawId}`;
 
-  // Initialize visual state + 0.8s soft fade-in on page load
+  const getArchClipGeometry = useCallback(() => {
+    const section = sectionRef.current;
+    if (!section) return FULL_STAGE_CLIP;
+
+    const { width, height } = section.getBoundingClientRect();
+    const scale = Math.max(width / ARCH_VIEWBOX.width, height / ARCH_VIEWBOX.height);
+    const offsetX = (width - ARCH_VIEWBOX.width * scale) / 2;
+    const offsetY = (height - ARCH_VIEWBOX.height * scale) / 2;
+
+    const b = ARCH_BLEED * scale;
+    const rx = ARCH_OPENING.radiusX * scale + b;
+    const ry = ARCH_OPENING.radiusY * scale + b;
+    const widthPx = ARCH_OPENING.width * scale + b * 2;
+    const heightPx = ARCH_OPENING.height * scale + b * 2;
+    const horizontalRadius = `${rx}px ${ry}px`;
+
+    const path = `path('M 0 ${heightPx} L 0 ${ry} A ${rx} ${ry} 0 0 1 ${widthPx} ${ry} L ${widthPx} ${heightPx} Z')`;
+
+    return {
+      left: offsetX + ARCH_OPENING.x * scale - b,
+      top: offsetY + ARCH_OPENING.y * scale - b,
+      width: widthPx,
+      height: heightPx,
+      borderTopLeftRadius: horizontalRadius,
+      borderTopRightRadius: horizontalRadius,
+      borderBottomRightRadius: 0,
+      borderBottomLeftRadius: 0,
+      clipPath: path,
+      WebkitClipPath: path,
+    };
+  }, []);
+
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return undefined;
+    let removeResizeListener = () => {};
 
     const reduceMotion =
       typeof window !== 'undefined' &&
@@ -49,7 +99,10 @@ export function ArchEntranceHero({ onExploreMore }) {
         gsap.set([leftDoorRef.current, rightDoorRef.current], { opacity: 0 });
         gsap.set(introCopyRef.current, { opacity: 0 });
         gsap.set(scrollHintRef.current, { opacity: 0 });
-        gsap.set(bgRef.current, { scale: 1, filter: 'blur(0px)', opacity: 0 });
+        gsap.set(interiorImageRef.current, { scale: 1, filter: 'blur(0px)' });
+        gsap.set(interiorToneRef.current, { opacity: 0.08 });
+        gsap.set(bgRef.current, { opacity: 0 });
+        gsap.set(interiorClipRef.current, FULL_STAGE_CLIP);
         gsap.set(roomScrimRef.current, { opacity: 0 });
         gsap.set([headingRef.current, subtextRef.current, ctaRef.current], { opacity: 0, y: 0 });
 
@@ -64,16 +117,15 @@ export function ArchEntranceHero({ onExploreMore }) {
         return;
       }
 
-      // Initial state on page load:
-      // Image A at normal size, Image B zoomed (1.15) and blurred (2px) behind the arch
-      gsap.set(bgRef.current, { scale: 1.15, filter: 'blur(2px)' });
+      gsap.set(interiorImageRef.current, { scale: 1.15, filter: 'blur(2px)' });
+      gsap.set(interiorToneRef.current, { opacity: 0.2 });
+      gsap.set(interiorClipRef.current, getArchClipGeometry());
       gsap.set(frontRigRef.current, { scale: 1, transformOrigin: '50% 48%' });
       gsap.set(leftDoorRef.current, { xPercent: 0 });
       gsap.set(rightDoorRef.current, { xPercent: 0 });
       gsap.set(roomScrimRef.current, { opacity: 0 });
       gsap.set([headingRef.current, subtextRef.current, ctaRef.current], { opacity: 0, y: 30 });
 
-      // Soft 0.8s fade-in on page load
       gsap.fromTo(section, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.out' });
       gsap.fromTo(
         introCopyRef.current,
@@ -86,7 +138,6 @@ export function ArchEntranceHero({ onExploreMore }) {
         { opacity: 1, y: 0, duration: 0.8, delay: 0.22, ease: 'power2.out' },
       );
 
-      // Build the smooth, un-rushed 1.65s animator timeline (paused at 0)
       const tl = gsap.timeline({
         paused: true,
         onComplete: () => {
@@ -99,28 +150,41 @@ export function ArchEntranceHero({ onExploreMore }) {
         },
       });
 
-      // 0% -> 40% (0.00s -> 0.65s): walk toward the arch
       tl.to(introCopyRef.current, { opacity: 0, y: -18, duration: 0.28, ease: 'power2.out' }, 0)
         .to(scrollHintRef.current, { opacity: 0, duration: 0.2, ease: 'power1.out' }, 0)
         .to(frontRigRef.current, { scale: 1.75, duration: 0.65, ease: 'power2.inOut' }, 0)
-        .to(bgRef.current, { scale: 1, filter: 'blur(0px)', duration: 0.65, ease: 'power2.inOut' }, 0)
-        // Doors part immediately after the approach, with no pause between scroll phases.
-        .to(leftDoorRef.current, { xPercent: -100, duration: 0.45, ease: 'power2.inOut' }, 0.65)
-        .to(rightDoorRef.current, { xPercent: 100, duration: 0.45, ease: 'power2.inOut' }, 0.65)
-        .to(bgRef.current, { scale: 1.05, duration: 0.45, ease: 'power1.inOut' }, 0.65)
-        .to(roomScrimRef.current, { opacity: 1, duration: 0.25, ease: 'power2.out' }, 1.05)
-        .to(headingRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 1.12)
-        .to(subtextRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 1.27)
-        .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 1.42);
+        .to(interiorClipRef.current, { ...FULL_STAGE_CLIP, duration: 0.65, ease: 'power2.inOut' }, 0)
+        .to(interiorImageRef.current, { scale: 1, filter: 'blur(0px)', duration: 0.65, ease: 'power2.inOut' }, 0)
+        .to(interiorToneRef.current, { opacity: 0.06, duration: 0.65, ease: 'power2.inOut' }, 0)
+        .to(leftDoorRef.current, { xPercent: -100, duration: 0.45, ease: 'power2.inOut' }, 0.48)
+        .to(rightDoorRef.current, { xPercent: 100, duration: 0.45, ease: 'power2.inOut' }, 0.48)
+        .to(interiorImageRef.current, { scale: 1.05, duration: 0.45, ease: 'power1.inOut' }, 0.48)
+        .to(roomScrimRef.current, { opacity: 1, duration: 0.25, ease: 'power2.out' }, 0.88)
+        .to(headingRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 0.95)
+        .to(subtextRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 1.10)
+        .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 1.25);
 
       timelineRef.current = tl;
+
+      const handleResize = () => {
+        if (stageRef.current === 'lounge') {
+          gsap.set(interiorClipRef.current, getArchClipGeometry());
+          timelineRef.current?.invalidate();
+        } else if (stageRef.current === 'room') {
+          gsap.set(interiorClipRef.current, FULL_STAGE_CLIP);
+        }
+      };
+
+      window.addEventListener('resize', handleResize);
+      removeResizeListener = () => window.removeEventListener('resize', handleResize);
     }, sectionRef);
 
     return () => {
+      removeResizeListener();
       timelineRef.current?.kill();
       ctx.revert();
     };
-  }, []);
+  }, [getArchClipGeometry]);
 
   const enterRoom = useCallback(() => {
     if (stageRef.current !== 'lounge' || !timelineRef.current) return;
@@ -136,7 +200,6 @@ export function ArchEntranceHero({ onExploreMore }) {
     timelineRef.current.timeScale(1.15).reverse();
   }, []);
 
-  // One scroll down -> smooth walk into meeting room; one scroll up at top -> smooth return to lounge
   useEffect(() => {
     const reduceMotion =
       typeof window !== 'undefined' &&
@@ -216,7 +279,7 @@ export function ArchEntranceHero({ onExploreMore }) {
     };
   }, [enterRoom, returnToLounge]);
 
-  const renderArchSvg = (maskId) => (
+  const renderArchSvg = (maskId, featherId) => (
     <svg
       viewBox="0 0 1376 768"
       preserveAspectRatio="xMidYMid slice"
@@ -224,9 +287,20 @@ export function ArchEntranceHero({ onExploreMore }) {
       aria-hidden="true"
     >
       <defs>
+        <filter
+          id={featherId}
+          x="-48"
+          y="-48"
+          width="1472"
+          height="864"
+          filterUnits="userSpaceOnUse"
+          colorInterpolationFilters="sRGB"
+        >
+          <feGaussianBlur stdDeviation={ARCH_EDGE_FEATHER} />
+        </filter>
         <mask id={maskId}>
           <rect x="0" y="0" width="1376" height="768" fill="white" />
-          <path d={ARCH_CUTOUT_PATH} fill="black" />
+          <path d={ARCH_CUTOUT_PATH} fill="black" filter={`url(#${featherId})`} />
         </mask>
       </defs>
       <image
@@ -245,23 +319,34 @@ export function ArchEntranceHero({ onExploreMore }) {
       id="hero-arch"
       ref={sectionRef}
       aria-label="SpaceFlow architectural lounge entrance"
-      className="relative h-screen w-screen overflow-hidden"
-      style={{ background: '#EDE8DF' }}
+      className="relative isolate block m-0 h-[100svh] min-h-screen w-full overflow-hidden border-0 p-0"
+      style={{
+        height: '100svh',
+        minHeight: '100vh',
+        width: '100%',
+        margin: 0,
+        padding: 0,
+        border: 0,
+        display: 'block',
+        background: '#EDE8DF',
+      }}
     >
-      {/* BACK LAYER: Image B (meeting room), visible through the arch from frame 1 */}
-      <div
-        ref={bgRef}
-        className="absolute inset-0 z-[1]"
-        style={{ willChange: 'transform, filter', transformOrigin: '50% 50%' }}
-      >
-        <img
-          src="/images/workspace-hero.jpg"
-          alt="Sunlit meeting room with green wall, long white table, green chairs, plants, and glass windows"
-          className="block h-full w-full object-cover object-center"
-        />
+      <div ref={bgRef} className="absolute inset-0 z-[1]" style={{ background: 'transparent' }}>
+        <div ref={interiorClipRef} className="arch-interior-clip">
+          <img
+            ref={interiorImageRef}
+            src="/images/workspace-hero.jpg"
+            alt="Sunlit meeting room with green wall, long white table, green chairs, plants, and glass windows"
+            className="block h-full w-full object-cover object-center"
+          />
+          <div
+            ref={interiorToneRef}
+            aria-hidden="true"
+            className="arch-interior-tone"
+          />
+        </div>
       </div>
 
-      {/* FRONT LAYER: Image A (lounge) with arch cut-out, split at vertical center into sliding halves */}
       <div
         ref={frontRigRef}
         className="pointer-events-none absolute inset-0 z-[2]"
@@ -272,7 +357,7 @@ export function ArchEntranceHero({ onExploreMore }) {
           className="absolute top-0 left-0 h-full w-1/2 overflow-hidden"
           style={{ willChange: 'transform' }}
         >
-          <div className="absolute top-0 left-0 h-full w-[200%]">{renderArchSvg(leftMaskId)}</div>
+          <div className="absolute top-0 left-0 h-full w-[200%]">{renderArchSvg(leftMaskId, leftFeatherId)}</div>
         </div>
 
         <div
@@ -280,11 +365,10 @@ export function ArchEntranceHero({ onExploreMore }) {
           className="absolute top-0 right-0 h-full w-1/2 overflow-hidden"
           style={{ willChange: 'transform' }}
         >
-          <div className="absolute top-0 left-[-100%] h-full w-[200%]">{renderArchSvg(rightMaskId)}</div>
+          <div className="absolute top-0 left-[-100%] h-full w-[200%]">{renderArchSvg(rightMaskId, rightFeatherId)}</div>
         </div>
       </div>
 
-      {/* INITIAL HERO COPY (visible on load over the arch, fades out on scroll) */}
       <div
         ref={introCopyRef}
         className="pointer-events-none absolute inset-0 z-[3] flex flex-col items-center justify-center px-6 text-center"
@@ -326,7 +410,6 @@ export function ArchEntranceHero({ onExploreMore }) {
         </div>
       </div>
 
-      {/* Balanced radial scrim for readability inside the meeting room */}
       <div
         ref={roomScrimRef}
         aria-hidden="true"
@@ -339,7 +422,6 @@ export function ArchEntranceHero({ onExploreMore }) {
         }}
       />
 
-      {/* Inside-the-room centered copy & Explore More CTA (revealed ONLY on Image B) */}
       <div className="pointer-events-none absolute inset-0 z-[4] flex flex-col items-center justify-center px-6 text-center">
         <div className="mx-auto max-w-3xl">
           <h1
@@ -377,7 +459,6 @@ export function ArchEntranceHero({ onExploreMore }) {
         </div>
       </div>
 
-      {/* Scroll hint at the bottom on initial load */}
       <button
         ref={scrollHintRef}
         type="button"

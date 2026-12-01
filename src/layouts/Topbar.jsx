@@ -7,6 +7,7 @@ import { useSession } from '../hooks/useSession';
 import { getAccessibleRoutes, getPrimaryRole, getRouteByPath } from '../routes/registry';
 import { getVisibleResources } from '../services/dashboardService';
 import { getDemoAccounts } from '../services/sessionService';
+import { isPlatformAdmin } from '../services/authorization';
 
 function getInitials(name = '') {
   return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
@@ -146,11 +147,12 @@ export function Topbar({ onOpenMobile, triggerRef }) {
   };
 
   const roleName = getPrimaryRole(session);
+  const platformAdmin = isPlatformAdmin(session);
 
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-30 flex h-[64px] items-center gap-3 border-b border-[#e4e8f0] bg-white px-3 shadow-sm sm:gap-4 sm:px-5 lg:px-6"
+      className={`sticky top-0 z-30 flex h-[64px] items-center gap-3 border-b border-[#e4e8f0] bg-white px-3 shadow-sm sm:gap-4 sm:px-5 lg:px-6 ${platformAdmin ? 'superadmin-topbar' : ''}`}
     >
       {/* Mobile hamburger */}
       <button
@@ -165,7 +167,7 @@ export function Topbar({ onOpenMobile, triggerRef }) {
 
       {/* Page breadcrumb */}
       <div className="hidden min-w-0 lg:block">
-        <p className="text-xs font-medium text-[#637068]">{session.company?.name || 'SpaceFlow'}</p>
+        <p className="text-xs font-medium text-[#637068]">{platformAdmin ? 'SpaceFlow Platform' : (session.company?.name || 'SpaceFlow')}</p>
         <p className="truncate text-sm font-semibold text-[#26364A]">{currentRoute?.label || 'Dashboard'}</p>
       </div>
 
@@ -209,7 +211,7 @@ export function Topbar({ onOpenMobile, triggerRef }) {
           onFocus={() => setSearchActive(true)}
           onChange={(event) => { setQuery(event.target.value); setActiveResult(0); setSearchActive(true); }}
           onKeyDown={handleSearchKeyDown}
-          className="h-10 w-full rounded-lg border border-[#e4e8f0] bg-[#F7F8F4] pl-9 pr-16 text-sm text-[#1e2a24] outline-none placeholder:text-[#637068] focus:border-[#203D30] focus:bg-white focus:ring-2 focus:ring-[#203D30]/10"
+          className="h-11 w-full rounded-lg border border-[#E5E8E5] bg-[#F3F5F3] pl-10 pr-16 text-sm text-[#1e2a24] outline-none placeholder:text-[#69756F] focus:border-[#203D30] focus:bg-white focus:ring-2 focus:ring-[#203D30]/10"
         />
         <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-[#e4e8f0] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#637068] sm:block">
           ⌘K

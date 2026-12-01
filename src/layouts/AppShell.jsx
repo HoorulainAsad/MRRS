@@ -4,12 +4,14 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
 import { DesktopSidebar, MobileSidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { isPlatformAdmin } from '../services/authorization';
+import '../styles/superAdmin.css';
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileDialogRef = useRef(null);
   const mobileTriggerRef = useRef(null);
-  const { logout } = useSession();
+  const { session, logout } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
   const reduceMotion = useReducedMotion();
@@ -57,7 +59,7 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-screen" style={{ background: '#F7F8F4' }}>
+    <div className={`min-h-screen ${isPlatformAdmin(session) ? 'superadmin-shell' : ''}`} style={{ background: '#F8F9FA' }}>
       <a
         href="#main-content"
         className="fixed left-4 top-3 z-[100] -translate-y-20 rounded-lg bg-white px-4 py-2 font-semibold text-[#26364A] shadow-lg transition-transform focus:translate-y-0"

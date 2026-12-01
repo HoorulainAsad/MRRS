@@ -211,6 +211,43 @@
   will-change: transform, opacity;
 }
 
+/* One geometry owner for the room image: its opening matches ARCH_CUTOUT_PATH
+   in ArchEntranceHero.jsx, then expands to the full stage during entry. */
+.arch-interior-clip {
+  position: absolute;
+  left: calc(50% - 39.5833333vh);
+  top: 10.6770833vh;
+  width: 79.1666667vh;
+  height: 79.6875vh;
+  overflow: hidden;
+  border-radius: 50% 50% 0 0 / 33.1699346% 33.1699346% 0 0;
+  /* clip-path matches the SVG arch arc exactly, eliminating subpixel gaps
+     between the arch frame (Image A) and the interior meeting room (Image B). */
+  clip-path: path('M 0 612 L 0 203 A 304 203 0 0 1 608 203 L 608 612 Z');
+  -webkit-clip-path: path('M 0 612 L 0 203 A 304 203 0 0 1 608 203 L 608 612 Z');
+  transform: translateZ(0);
+  will-change: left, top, width, height, border-radius, clip-path;
+}
+
+.arch-interior-clip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (min-aspect-ratio: 43 / 24) {
+  .arch-interior-clip {
+    left: 27.9069767vw;
+    top: calc(50% - 21.9476744vw);
+    width: 44.1860465vw;
+    height: 44.4767442vw;
+    clip-path: path('M 0 612 L 0 203 A 304 203 0 0 1 608 203 L 608 612 Z');
+    -webkit-clip-path: path('M 0 612 L 0 203 A 304 203 0 0 1 608 203 L 608 612 Z');
+  }
+}
+
 .arch-stage-vars {
   --arch-half-w: clamp(135px, 16.5vw, 245px);
   --arch-h: clamp(360px, 68vh, 620px);

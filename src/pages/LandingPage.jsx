@@ -57,24 +57,6 @@ export function LandingPage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navigateToSection = useCallback(
-    (id) => {
-      const behavior = reduceMotion ? 'auto' : 'smooth';
-      if (id === 'login') {
-        navigate(session ? '/app/dashboard' : '/login');
-        return;
-      }
-      if (id === 'hero-arch') {
-        window.scrollTo({ top: 0, behavior });
-        return;
-      }
-      if (id === 'door-entrance' || id === 'capabilities') {
-        document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' });
-      }
-    },
-    [navigate, reduceMotion, session],
-  );
-
   const handleDoorClick = () => {
     if (session) {
       navigate('/app/dashboard');
@@ -106,6 +88,30 @@ export function LandingPage() {
       .to('.door-camera-rig', { scale: 3.15, transformOrigin: '65.6% 49%', duration: 0.85, ease: 'power2.in' }, 1.04)
       .to('.door-dark-veil', { opacity: 1, duration: 0.45, ease: 'power1.in' }, 1.44);
   };
+
+  const navigateToSection = useCallback(
+    (id) => {
+      const behavior = reduceMotion ? 'auto' : 'smooth';
+      if (id === 'login') {
+        if (session) {
+          navigate('/app/dashboard');
+          return;
+        }
+
+        document.getElementById('door-entrance')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        window.setTimeout(() => handleDoorClick(), reduceMotion ? 0 : 80);
+        return;
+      }
+      if (id === 'hero-arch') {
+        window.scrollTo({ top: 0, behavior });
+        return;
+      }
+      if (id === 'door-entrance' || id === 'capabilities') {
+        document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' });
+      }
+    },
+    [navigate, reduceMotion, session],
+  );
 
   return (
     <div className="relative min-h-screen overflow-x-clip" style={{ background: 'var(--sf-canvas)' }}>

@@ -69,7 +69,7 @@ export const APP_ROUTES = [
   /* ── Super Admin Modules ── */
   {
     path: '/app/organizations',
-    label: 'Company Management',
+    label: 'Organizations',
     description: 'Register, verify, and manage tenant organizations',
     icon: Building2,
     section: 'Administration',
@@ -79,7 +79,7 @@ export const APP_ROUTES = [
   },
   {
     path: '/app/local-admins',
-    label: 'Local Admin Management',
+    label: 'Local Admins',
     description: 'Invite, assign, and manage company administrators',
     icon: UserCheck,
     section: 'Administration',
@@ -99,7 +99,7 @@ export const APP_ROUTES = [
   },
   {
     path: '/app/space-allocation',
-    label: 'Space Allocation',
+    label: 'Assignments',
     description: 'Allocate central spaces to active companies',
     icon: KeyRound,
     section: 'Administration',
@@ -175,7 +175,7 @@ export const APP_ROUTES = [
   /* ── Super Admin Governance ── */
   {
     path: '/app/activity-logs',
-    label: 'Activity Logs',
+    label: 'Audit Log',
     description: 'Immutable platform audit trail',
     icon: Activity,
     section: 'Insights',

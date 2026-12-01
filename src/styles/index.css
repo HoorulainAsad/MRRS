@@ -94,15 +94,23 @@
 }
 
 html {
+  margin: 0;
+  padding: 0;
   min-width: 360px;
+  min-height: 100%;
   background: var(--canvas);
 }
 
 body {
   margin: 0;
   min-width: 360px;
-  min-height: 100vh;
+  min-height: 100%;
   background: var(--canvas);
+}
+
+#root {
+  margin: 0;
+  min-height: 100%;
 }
 
 /* ── Sidebar scroll ── */
@@ -237,4 +245,100 @@ button:disabled {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+/* SpaceFlow landing-page viewport reset.
+   Import this AFTER the Tailwind import and other global styles. */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 360px;
+  min-height: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+html,
+body {
+  background: #EDE8DF;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Prevent inline/replaced-element baseline gaps and keep the hero flush. */
+#hero-arch {
+  display: block;
+  position: relative;
+  top: 0;
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+  border-block: 0 !important;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#hero-arch > svg,
+#hero-arch img {
+  vertical-align: top;
+}
+
+/* Keep the floating navigation intentionally inset from the viewport.
+   Its top-4 position is a design choice, not the hero's page gap. */
+
+/* ARCH: exact inner image alignment */
+#hero-arch .arch-interior-clip {
+  position: absolute;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-sizing: border-box;
+  display: block;
+  max-width: none;
+  max-height: none;
+}
+
+#hero-arch .arch-interior-clip > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  object-fit: cover;
+  object-position: center;
+  vertical-align: top;
+}
+
+#hero-arch .arch-interior-tone {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(237, 232, 223, 0) 38%,
+    rgba(237, 232, 223, 0.72) 100%
+  );
+  mix-blend-mode: soft-light;
+  filter: blur(10px);
+  opacity: 0;
+  will-change: opacity;
 }

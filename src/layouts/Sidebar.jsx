@@ -5,11 +5,12 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { useSession } from '../hooks/useSession';
 import { getAccessibleRoutes, getPrimaryRole, NAV_SECTIONS } from '../routes/registry';
+import { isPlatformAdmin } from '../services/authorization';
 
 const sections = NAV_SECTIONS.filter((s) => s !== 'Account');
 const SPRING = { type: 'spring', stiffness: 300, damping: 30 };
 
-function DockNavItem({ route, isExpanded, isActive, onClick, reduceMotion }) {
+function DockNavItem({ route, isExpanded, isActive, onClick, reduceMotion, isSuperAdmin }) {
   const Icon = route.icon;
   const [hovered, setHovered] = useState(false);
 
@@ -26,8 +27,8 @@ function DockNavItem({ route, isExpanded, isActive, onClick, reduceMotion }) {
         className={`relative z-10 flex h-10 items-center rounded-2xl font-medium transition-colors duration-200 ${
           isExpanded ? 'w-full px-3' : 'mx-auto w-10 justify-center'
         } ${
-          isActive
-            ? 'text-[#203D30] font-semibold'
+            isActive
+            ? `${isSuperAdmin ? 'text-[#172536]' : 'text-[#203D30]'} font-semibold`
             : 'text-white/75 hover:text-white'
         }`}
         style={{ fontSize: '13px' }}
@@ -36,7 +37,7 @@ function DockNavItem({ route, isExpanded, isActive, onClick, reduceMotion }) {
           <motion.div
             layoutId="activeIndicator"
             transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }}
-            className="absolute inset-0 -z-10 rounded-2xl bg-[#E8EEE4] shadow-sm"
+            className={`absolute inset-0 -z-10 rounded-2xl shadow-sm ${isSuperAdmin ? 'bg-[#F3C98E]' : 'bg-[#E8EEE4]'}`}
           />
         )}
 
@@ -86,6 +87,7 @@ export function DesktopSidebar({ onLogout }) {
   const accessibleRoutes = getAccessibleRoutes(session);
   const roleName = getPrimaryRole(session);
   const userName = session?.user?.name || 'User';
+  const isSuperAdmin = isPlatformAdmin(session);
 
   return (
     <div className="sticky top-0 hidden h-screen shrink-0 p-3 pr-0 lg:flex lg:items-stretch">
@@ -98,7 +100,7 @@ export function DesktopSidebar({ onLogout }) {
         }}
         transition={reduceMotion ? { duration: 0 } : SPRING}
         aria-label="Desktop sidebar"
-        className="flex h-full flex-col border border-white/15 bg-[#203D30]/95 py-3 shadow-[0_20px_50px_-14px_rgba(22,43,34,0.32)] backdrop-blur-xl"
+        className={`flex h-full flex-col border border-white/15 bg-[#203D30]/95 py-3 shadow-[0_20px_50px_-14px_rgba(22,43,34,0.32)] backdrop-blur-xl ${isSuperAdmin ? 'superadmin-sidebar' : ''}`}
         style={{ paddingLeft: isExpanded ? 12 : 10, paddingRight: isExpanded ? 12 : 10 }}
       >
         {/* Brand / Header */}
@@ -112,7 +114,7 @@ export function DesktopSidebar({ onLogout }) {
             <button
               type="button"
               onClick={() => setIsExpanded(false)}
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+              className="sidebar-toggle-top grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white/60 transition-colors hover:bg-white/10 hover:text-white"
               aria-label="Collapse sidebar"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -151,6 +153,7 @@ export function DesktopSidebar({ onLogout }) {
                       isExpanded={isExpanded}
                       isActive={location.pathname === route.path}
                       reduceMotion={reduceMotion}
+                      isSuperAdmin={isSuperAdmin}
                     />
                   ))}
                 </ul>
@@ -194,7 +197,7 @@ export function DesktopSidebar({ onLogout }) {
               <button
                 type="button"
                 onClick={() => setIsExpanded(true)}
-                className="grid h-9 w-10 place-items-center rounded-xl text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                className="sidebar-toggle-bottom grid h-10 w-10 place-items-center rounded-xl text-white/60 transition-colors hover:bg-white/10 hover:text-white"
                 aria-label="Expand sidebar"
                 title="Expand sidebar"
               >

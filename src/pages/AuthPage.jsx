@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
 import { getDemoAccounts } from '../services/sessionService';
@@ -131,9 +131,11 @@ export function AuthPage() {
           aria-label="Sign in"
           inert={mode !== 'signin'}
         >
-          <h1 className="welcome-heading">Welcome back</h1>
+          <p className="auth-eyebrow">SPACEFLOW / WORKSPACE ACCESS</p>
+          <h1 className="welcome-heading">Welcome back.</h1>
+          <p className="auth-intro">Your workspace is ready when you are.</p>
           <form id="loginForm" onSubmit={handleLoginSubmit} noValidate>
-            <label htmlFor="loginUsername">Username or Email</label>
+            <label htmlFor="loginUsername">Username or email</label>
             <input
               id="loginUsername"
               name="username"
@@ -164,12 +166,13 @@ export function AuthPage() {
             >
               {loginSubmitting ? 'Signing In…' : 'Log In'}
             </button>
-            <p className="foot">
-              <button type="button" className="link" onClick={() => setAuthMode('signup')}>
-                Create one
-              </button>
-            </p>
           </form>
+          <p className="mobile-auth-switch">
+            New to SpaceFlow?{' '}
+            <button type="button" className="link" onClick={() => setAuthMode('signup')}>
+              Create account
+            </button>
+          </p>
         </section>
 
         <section
@@ -178,7 +181,8 @@ export function AuthPage() {
           aria-label="Create account"
           inert={mode !== 'signup'}
         >
-          <h1>Create Account</h1>
+          <p className="auth-eyebrow">SPACEFLOW / NEW WORKSPACE</p>
+          <h1>Create your space.</h1>
           <p className="sub">Create your account in a few quick steps.</p>
           <form onSubmit={handleRegisterSubmit} noValidate>
             <label htmlFor="registerName">Full Name</label>
@@ -218,16 +222,16 @@ export function AuthPage() {
             <button type="submit" className="btn" disabled={isTransitioning}>
               Create Account
             </button>
-            <p className="foot">
-              Already registered?{' '}
-              <button type="button" className="link" onClick={() => setAuthMode('signin')}>
-                Sign in
-              </button>
-            </p>
             <p className="organization-link">
               Need a company workspace? <Link to="/register-organization">Register an organization</Link>
             </p>
           </form>
+          <p className="mobile-auth-switch">
+            Already registered?{' '}
+            <button type="button" className="link" onClick={() => setAuthMode('signin')}>
+              Sign in
+            </button>
+          </p>
         </section>
 
         <div className="curtain" aria-hidden="true" />
@@ -237,8 +241,12 @@ export function AuthPage() {
           aria-hidden={mode !== 'signin'}
           inert={mode !== 'signin'}
         >
-          <button type="submit" form="loginForm" className="cbtn" disabled={loginSubmitting || isTransitioning}>
-            {loginSubmitting ? 'Signing In…' : 'Log In'}
+          <p className="cp-kicker">A calmer way to work</p>
+          <h2 className="ctitle">Step into your space.</h2>
+          <p className="ccopy">Reserve the room, desk, or quiet corner your best work needs.</p>
+          <button type="button" className="cbtn" onClick={() => setAuthMode('signup')}>
+            Create account
+            <ArrowRight aria-hidden="true" />
           </button>
         </aside>
         <aside
@@ -247,8 +255,12 @@ export function AuthPage() {
           aria-hidden={mode !== 'signup'}
           inert={mode !== 'signup'}
         >
+          <p className="cp-kicker">Already part of the team?</p>
+          <h2 className="ctitle">Welcome back.</h2>
+          <p className="ccopy">Sign in to return to the spaces and resources your organization has set aside for you.</p>
           <button type="button" className="cbtn" onClick={() => setAuthMode('signin')}>
             Back to sign in
+            <ArrowRight aria-hidden="true" />
           </button>
         </aside>
       </main>
