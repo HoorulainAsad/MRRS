@@ -104,12 +104,6 @@ export function SuperAdminOverview() {
         </div>
       </div>
 
-      <div className="platform-guide" aria-label="Super admin workflow guide">
-        <div className="platform-guide-card"><strong>1. Register organizations</strong><span>Create or review a tenant and its operating status.</span></div>
-        <div className="platform-guide-card"><strong>2. Assign ownership</strong><span>Invite a Local Admin so each company has a clear operator.</span></div>
-        <div className="platform-guide-card"><strong>3. Allocate capacity</strong><span>Connect central spaces to active tenants, then monitor the audit trail.</span></div>
-      </div>
-
       {/* Primary KPI Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -267,8 +261,9 @@ export function SuperAdminOverview() {
       </div>
 
       {/* Recent Registrations, Allocations & Activity Timeline */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-[#E8EBE7] bg-white p-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] lg:col-span-4">
+      <section className="platform-activity-board overflow-hidden rounded-2xl border border-[#E8EBE7] bg-white shadow-[0_8px_24px_-14px_rgba(22,43,34,0.28)]" aria-label="Recent platform updates">
+        <div className="grid divide-y divide-[#E3E9E1] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        <section className="p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-navy-900">Recent Companies</h2>
             <Link to="/app/organizations" className="text-xs font-semibold text-[#2e6b45] hover:underline">
@@ -290,7 +285,7 @@ export function SuperAdminOverview() {
           </ul>
         </section>
 
-        <section className="rounded-xl border border-[#E8EBE7] bg-white p-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] lg:col-span-4">
+        <section className="p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-navy-900">Recent Allocations</h2>
             <Link to="/app/space-allocation" className="text-xs font-semibold text-[#2e6b45] hover:underline">
@@ -318,7 +313,7 @@ export function SuperAdminOverview() {
           </ul>
         </section>
 
-        <section className="rounded-xl border border-[#E8EBE7] bg-white p-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] lg:col-span-4">
+        <section className="p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-navy-900">Platform Activity</h2>
             <Link to="/app/activity-logs" className="text-xs font-semibold text-[#2e6b45] hover:underline">
@@ -345,7 +340,8 @@ export function SuperAdminOverview() {
             ))}
           </ul>
         </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

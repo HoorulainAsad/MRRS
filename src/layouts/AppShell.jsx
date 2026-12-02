@@ -59,7 +59,7 @@ export function AppShell() {
   };
 
   return (
-    <div className={`min-h-screen ${isPlatformAdmin(session) ? 'superadmin-shell' : ''}`} style={{ background: '#F8F9FA' }}>
+    <div className={`min-h-screen ${isPlatformAdmin(session) ? 'superadmin-shell' : ''}`} style={{ background: '#F7F8F4' }}>
       <a
         href="#main-content"
         className="fixed left-4 top-3 z-[100] -translate-y-20 rounded-lg bg-white px-4 py-2 font-semibold text-[#26364A] shadow-lg transition-transform focus:translate-y-0"

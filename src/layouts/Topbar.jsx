@@ -152,7 +152,7 @@ export function Topbar({ onOpenMobile, triggerRef }) {
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-30 flex h-[64px] items-center gap-3 border-b border-[#e4e8f0] bg-white px-3 shadow-sm sm:gap-4 sm:px-5 lg:px-6 ${platformAdmin ? 'superadmin-topbar' : ''}`}
+      className={`sf-topbar sticky top-0 z-30 flex h-[68px] items-center gap-3 border-b border-[#e4e8f0] bg-white px-3 sm:gap-4 sm:px-5 lg:px-6 ${platformAdmin ? 'superadmin-topbar' : ''}`}
     >
       {/* Mobile hamburger */}
       <button

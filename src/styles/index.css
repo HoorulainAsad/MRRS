@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", "Avenir Next", "Segoe UI", sans-serif;
+  --font-sans: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
 
   /* ── Original sage palette (kept for legacy pages) ── */
   --color-sage-50: #f5f7f1;
@@ -76,7 +76,7 @@
 }
 
 :root {
-  font-family: var(--font-sans);
+  font-family: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
   color: var(--color-ink-900);
   background: var(--color-warm-canvas);
   font-synthesis: none;
@@ -87,6 +87,20 @@
   --surface: var(--color-surface);
   --line: var(--color-line);
   --focus-ring: #2e6b45;
+  --sf-canvas: #f7f8f4;
+  --sf-surface: #ffffff;
+  --sf-surface-raised: #fbfcfa;
+  --sf-forest: #2e6b45;
+  --sf-navy: #26364a;
+  --sf-ink-muted: #66736c;
+  --sf-border: #e3e9e1;
+  --sf-radius-sm: 10px;
+  --sf-radius-md: 16px;
+  --sf-radius-lg: 22px;
+  --sf-shadow-card: 0 8px 24px -14px rgb(22 43 34 / 0.28), 0 1px 3px rgb(22 43 34 / 0.05);
+  --sf-shadow-hover: 0 18px 38px -18px rgb(22 43 34 / 0.32), 0 4px 10px rgb(22 43 34 / 0.07);
+  --sf-accent: #b6ef39;
+  --sf-accent-ink: #1d3b2a;
 }
 
 * {
@@ -106,6 +120,40 @@ body {
   min-width: 360px;
   min-height: 100%;
   background: var(--canvas);
+  color: var(--color-ink-900);
+  line-height: 1.5;
+  letter-spacing: -0.008em;
+}
+
+/* Admin surfaces: quieter canvas, stronger type hierarchy, and deliberate
+   accent contrast against the sage system. */
+main h1,
+main h2,
+main h3 {
+  letter-spacing: -0.035em;
+}
+
+main h1 {
+  color: var(--sf-navy);
+  font-weight: 800;
+}
+
+main button:not(.sf-orbit-toggle):not(.sf-icon-button) {
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+main button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+main button:not(:disabled):active {
+  transform: translateY(0);
+}
+
+/* Give the common admin canvas a more intentional edge-to-edge frame while
+   leaving the existing sidebar untouched. */
+main {
+  background: #f5f7f5;
 }
 
 #root {
@@ -134,6 +182,378 @@ button:not(:disabled),
 
 button:disabled {
   cursor: not-allowed;
+}
+
+/* Shared application polish. These selectors intentionally target the
+   primitives used by the dashboard pages without changing page composition. */
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl {
+  background-clip: padding-box;
+}
+
+input,
+select,
+textarea {
+  border-color: var(--sf-border);
+  color: var(--color-ink-900);
+  background: var(--sf-surface);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8a958e;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: #c8d6c8;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--sf-forest);
+  box-shadow: 0 0 0 4px rgb(46 107 69 / 0.12);
+  outline: none;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+thead th {
+  color: var(--sf-ink-muted);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+tbody tr {
+  transition: background 140ms ease;
+}
+
+tbody tr:hover {
+  background: #f7faf6;
+}
+
+.sf-card {
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-lg);
+  background: var(--sf-surface);
+  box-shadow: var(--sf-shadow-card);
+}
+
+.sf-card-interactive {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.sf-card-interactive:hover {
+  border-color: #cbdccb;
+  box-shadow: var(--sf-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.sf-eyebrow {
+  color: var(--sf-forest);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.sf-muted {
+  color: var(--sf-ink-muted);
+}
+
+.sf-divider {
+  height: 1px;
+  background: var(--sf-border);
+}
+
+.sf-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.7rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sf-status::before {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: currentColor;
+  content: "";
+}
+
+.sf-status-success { color: #347a48; background: #edf7ef; }
+.sf-status-pending { color: #9a6a20; background: #fff6e5; }
+.sf-status-danger { color: #a34f4f; background: #fff0f0; }
+.sf-status-neutral { color: #607083; background: #eff3f6; }
+
+.sf-icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  color: #627068;
+  background: transparent;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+
+.sf-icon-button:hover {
+  border-color: var(--sf-border);
+  color: var(--sf-navy);
+  background: #f5f8f4;
+}
+
+.sf-focus-ring:focus-visible {
+  outline: 3px solid rgb(46 107 69 / 0.28);
+  outline-offset: 3px;
+}
+
+/* Landing footer system: quiet architectural base, strong hierarchy, and a
+   compact mobile stack. The hooks are deliberately component-agnostic so the
+   footer can evolve without coupling layout to utility classes. */
+.sf-footer {
+  position: relative;
+  overflow: hidden;
+  color: #eaf2eb;
+  background: #162b22;
+}
+
+.sf-footer::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 0%, rgb(109 160 118 / 0.16), transparent 34%),
+    linear-gradient(135deg, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(45deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+  background-size: auto, 34px 34px, 34px 34px;
+  content: "";
+}
+
+.sf-footer-inner {
+  position: relative;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 4.5rem 1.5rem 1.5rem;
+}
+
+.sf-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1.65fr) repeat(3, minmax(8rem, 1fr));
+  gap: 3rem;
+}
+
+.sf-footer-brand {
+  max-width: 24rem;
+}
+
+.sf-footer-brand p,
+.sf-footer-link {
+  color: rgb(224 237 226 / 0.68);
+}
+
+.sf-footer-brand p {
+  margin-top: 1.15rem;
+  max-width: 22rem;
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
+.sf-footer-heading {
+  margin-bottom: 1.05rem;
+  color: #eaf2eb;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sf-footer-links {
+  display: grid;
+  gap: 0.72rem;
+}
+
+.sf-footer-link {
+  width: fit-content;
+  font-size: 0.82rem;
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+.sf-footer-link:hover {
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.sf-footer-rule {
+  position: relative;
+  height: 1px;
+  margin-top: 4rem;
+  background: rgb(225 239 227 / 0.16);
+}
+
+.sf-footer-bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.2rem;
+  color: rgb(224 237 226 / 0.52);
+  font-size: 0.72rem;
+}
+
+.sf-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.sf-footer-legal a:hover { color: #ffffff; }
+
+@media (max-width: 820px) {
+  .sf-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+  }
+
+  .sf-footer-brand { grid-column: 1 / -1; }
+}
+
+@media (max-width: 520px) {
+  .sf-footer-inner { padding: 3.5rem 1.25rem 1.25rem; }
+
+  .sf-footer-grid { gap: 2rem 1rem; }
+
+  .sf-footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Compact footer inspired by the supplied editorial reference. */
+.sf-compact-footer {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  padding: 28px 4vw 0;
+  color: #f1f4ed;
+  background: #253829;
+}
+
+.sf-compact-footer-top {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 3.2fr 1fr;
+  gap: 3.5vw;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.sf-compact-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: max-content;
+  color: #f1f4ed;
+  font-size: 12px;
+  line-height: 1.15;
+}
+
+.sf-compact-mark > span:first-child {
+  width: 24px;
+  height: 24px;
+}
+
+.sf-compact-mark .spaceflow-dot-mark {
+  width: 24px;
+  height: 24px;
+}
+
+.sf-compact-mark > span:last-child {
+  font-size: 12px;
+}
+
+.sf-compact-brand-note {
+  display: block;
+  max-width: 90px;
+  margin: 4px 0 0 33px;
+  color: rgb(241 244 237 / 0.54);
+  font-size: 8px;
+}
+
+.sf-compact-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.sf-compact-links nav { display: grid; align-content: start; gap: 6px; }
+.sf-compact-links h2 { margin: 0 0 6px; color: #f1f4ed; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; }
+.sf-compact-links a { width: max-content; color: rgb(241 244 237 / 0.72); font-size: 10px; line-height: 1.15; transition: color 150ms ease; }
+.sf-compact-links a:hover { color: #b6ef39; }
+
+.sf-compact-note { max-width: 175px; margin: 0; color: rgb(241 244 237 / 0.62); font-size: 10px; line-height: 1.45; }
+.sf-compact-note a { display: inline-flex; align-items: center; gap: 3px; margin-top: 5px; color: #f1f4ed; }
+.sf-compact-note svg { width: 8px; height: 8px; }
+.sf-compact-word { position: absolute; bottom: -0.18em; left: 50%; color: #f1f4ed; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(8rem, 18vw, 18rem); font-weight: 400; letter-spacing: -0.095em; line-height: 0.68; text-align: center; transform: translateX(-50%); white-space: nowrap; }
+.sf-compact-footer-bottom { position: absolute; right: 4vw; bottom: 10px; left: 4vw; z-index: 2; display: flex; justify-content: space-between; color: rgb(241 244 237 / 0.52); font-size: 9px; }
+
+@media (max-width: 700px) {
+  .sf-compact-footer { height: 330px; padding-top: 22px; }
+  .sf-compact-footer-top { grid-template-columns: 1fr; gap: 18px; }
+  .sf-compact-links { gap: 10px; }
+  .sf-compact-note { display: none; }
+  .sf-compact-word { bottom: 0.02em; font-size: 31vw; }
+}
+
+.sf-orbit-section { display: grid; grid-template-columns: minmax(230px, 0.8fr) minmax(420px, 1.2fr); align-items: center; gap: 4rem; max-width: 1180px; min-height: 650px; margin: 0 auto; padding: 6rem 2rem; }
+.sf-orbit-intro h2 { max-width: 430px; margin: 0.8rem 0 1rem; color: var(--sf-navy); font-size: clamp(2.25rem, 4vw, 4.2rem); letter-spacing: -0.06em; line-height: 0.98; }
+.sf-orbit-intro p { max-width: 360px; color: var(--sf-ink-muted); font-size: 1rem; line-height: 1.7; }
+.sf-orbit-toggle { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 1.3rem; border: 1px solid #cddacd; border-radius: 999px; padding: 0.7rem 1rem; color: var(--sf-navy); background: #fff; font-size: 0.78rem; font-weight: 700; box-shadow: var(--sf-shadow-card); }
+.sf-orbit-toggle:hover { border-color: var(--sf-forest); color: var(--sf-forest); }
+.sf-orbit-toggle svg { width: 0.9rem; height: 0.9rem; }
+.sf-orbit-stage { position: relative; width: min(100%, 630px); aspect-ratio: 1; margin: 0 auto; animation: sf-orbit-spin 24s linear infinite; }
+.sf-orbit-stage.is-paused { animation-play-state: paused; }
+.sf-orbit-ring { position: absolute; inset: 14%; border: 1px solid #cfdccf; border-radius: 50%; box-shadow: 0 0 0 42px rgb(232 238 228 / 0.28), 0 0 0 43px #dfe8df; }
+.sf-orbit-card { position: absolute; display: flex; flex-direction: column; justify-content: space-between; width: 205px; min-height: 190px; padding: 1.2rem; border: 1px solid rgb(255 255 255 / 0.8); border-radius: 22px; box-shadow: var(--sf-shadow-hover); animation: sf-orbit-counter-spin 24s linear infinite; }
+.sf-orbit-stage.is-paused .sf-orbit-card { animation-play-state: paused; }
+.sf-orbit-card-1 { top: 0; left: 50%; margin-left: -102.5px; }
+.sf-orbit-card-2 { right: 0; bottom: 12%; }
+.sf-orbit-card-3 { bottom: 12%; left: 0; }
+.sf-orbit-card-mint { background: #dfeee3; }
+.sf-orbit-card-cream { background: #f4e9d8; }
+.sf-orbit-card-blue { background: #dfe8ef; }
+.sf-orbit-icon { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 12px; color: #203d30; background: rgb(255 255 255 / 0.62); }
+.sf-orbit-icon svg { width: 1rem; height: 1rem; }
+.sf-orbit-index { color: rgb(32 61 48 / 0.46); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; }
+.sf-orbit-card h3 { margin: 0.7rem 0 0.3rem; color: #203d30; font-size: 1.1rem; letter-spacing: -0.03em; }
+.sf-orbit-card p { margin: 0; color: rgb(32 61 48 / 0.7); font-size: 0.78rem; line-height: 1.5; }
+@keyframes sf-orbit-spin { to { transform: rotate(360deg); } }
+@keyframes sf-orbit-counter-spin { to { transform: rotate(-360deg); } }
+@media (max-width: 800px) { .sf-orbit-section { grid-template-columns: 1fr; gap: 2rem; padding: 4rem 1.25rem; } .sf-orbit-stage { width: min(100%, 560px); } }
+@media (max-width: 520px) { .sf-orbit-stage { min-height: 520px; } .sf-orbit-card { width: 160px; min-height: 170px; padding: 0.9rem; } .sf-orbit-card-2 { right: -3%; } .sf-orbit-card-3 { left: -3%; } }
+
+@media (max-width: 767px) {
+  .sf-card { border-radius: var(--sf-radius-md); }
+
+  table { min-width: 680px; }
+
+  .sf-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 :focus-visible {

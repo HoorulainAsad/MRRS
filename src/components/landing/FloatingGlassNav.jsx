@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
 import { SpaceFlowMark } from '../Logo';
 
 const NAV_TABS = [
@@ -11,9 +10,8 @@ const NAV_TABS = [
   { id: 'login', label: 'Sign In' },
 ];
 
-export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSection, session }) {
+export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSection }) {
   const reduceMotion = useReducedMotion();
-  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleTabClick = (id) => {
@@ -79,25 +77,6 @@ export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSectio
           })}
         </div>
 
-        {/* Action links */}
-        <div className="hidden items-center gap-2 md:flex">
-          <Link
-            to="/register-organization"
-            className="min-h-[36px] rounded-full px-3.5 py-2 text-xs font-semibold transition-colors hover:bg-white/60"
-            style={{ color: 'var(--sf-ink)' }}
-          >
-            Register Org
-          </Link>
-          <button
-            type="button"
-            onClick={() => (session ? navigate('/app/dashboard') : handleTabClick('door-entrance'))}
-            className="forest-pill-button inline-flex min-h-[36px] items-center gap-1.5 px-4 py-1.5 text-xs"
-          >
-            <span>{session ? 'Dashboard' : 'Enter'}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
-
         {/* Mobile menu toggle */}
         <button
           type="button"
@@ -132,24 +111,6 @@ export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSectio
               </button>
             );
           })}
-          <div className="mt-1 grid grid-cols-2 gap-2 border-t border-black/5 pt-2">
-            <Link
-              to="/register-organization"
-              onClick={() => setMobileOpen(false)}
-              className="flex min-h-[44px] items-center justify-center rounded-2xl bg-white/65 px-3 py-2 text-xs font-semibold"
-              style={{ color: 'var(--sf-ink)' }}
-            >
-              Register Org
-            </Link>
-            <button
-              type="button"
-              onClick={() => (session ? navigate('/app/dashboard') : handleTabClick('door-entrance'))}
-              className="forest-pill-button flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-3 py-2 text-xs"
-            >
-              <span>{session ? 'Dashboard' : 'Enter'}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
         </div>
       ) : null}
     </header>

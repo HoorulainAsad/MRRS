@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArchEntranceHero } from '../components/landing/ArchEntranceHero';
 import { FloatingGlassNav } from '../components/landing/FloatingGlassNav';
 import { OrbitFeatureCards } from '../components/landing/OrbitFeatureCards';
-import { LandingFooter } from '../components/landing/LandingFooter';
+import { LandingFooterCompact as LandingFooter } from '../components/landing/LandingFooterCompact';
 import { useSession } from '../hooks/useSession';
 
 export function LandingPage() {
@@ -115,7 +115,7 @@ export function LandingPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip" style={{ background: 'var(--sf-canvas)' }}>
-      <FloatingGlassNav activeSection={activeSection} onNavigateSection={navigateToSection} session={session} />
+      <FloatingGlassNav activeSection={activeSection} onNavigateSection={navigateToSection} />
 
       {/* ══════════════════════════════════════════════════════════
           STAGE 1: SCROLL-DRIVEN ARCH LOUNGE -> MEETING ROOM
@@ -133,9 +133,9 @@ export function LandingPage() {
         {/* Top & bottom architectural gradient feathers for seamless section blending */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-20"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-28"
           style={{
-            background: 'linear-gradient(180deg, rgba(14, 24, 19, 0.42) 0%, transparent 100%)',
+            background: 'linear-gradient(180deg, rgba(14, 24, 19, 0.34) 0%, rgba(14, 24, 19, 0.12) 45%, transparent 100%)',
           }}
         />
         <div

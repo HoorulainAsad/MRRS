@@ -254,7 +254,7 @@ function WorkspaceDashboard() {
 
   return (
     <motion.div initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="pb-28 sm:pb-24">
-      <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <header className="workspace-dashboard-header flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-sage-700"><span className="h-1.5 w-1.5 rounded-full bg-sage-500" />Your workspace, in sync</p>
           <h1 className="mt-3 text-balance text-3xl font-bold tracking-[-0.04em] text-navy-900 sm:text-[36px]">Make room for your best work.</h1>

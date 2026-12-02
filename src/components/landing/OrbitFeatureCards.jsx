@@ -1,43 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { Building2, CalendarDays, ChevronLeft, ChevronRight, ClipboardCheck, MapPin } from 'lucide-react';
 
 const CAPABILITIES = [
   {
-    id: 'org-resources',
-    eyebrow: '01 · Resource Catalog',
-    title: 'Organization-Owned Spaces',
-    description:
-      'Local administrators configure and maintain their own meeting rooms, shared desks, and bookable assets within their organization.',
-    detail: 'Structured by floor, capacity, and resource type.',
-    icon: Building2,
+    id: 'availability',
+    eyebrow: 'Availability',
+    title: 'Find the right space',
+    description: 'Check room and desk availability before choosing a time.',
+    preview: 'availability',
   },
   {
-    id: 'role-approvals',
-    eyebrow: '02 · Governance',
-    title: 'Role-Scoped Approvals',
-    description:
-      'Route reservation requests through authorized department heads, managers, and local administrators with clear audit visibility.',
-    detail: 'Supports instant booking or multi-step review.',
-    icon: ClipboardCheck,
+    id: 'booking',
+    eyebrow: 'Room booking',
+    title: 'Book with confidence',
+    description: "Match capacity, location, and timing to your team's needs.",
+    preview: 'booking',
   },
   {
-    id: 'live-availability',
-    eyebrow: '03 · Scheduling',
-    title: 'Conflict-Free Availability',
-    description:
-      'Check live room calendars, seat capacities, and time windows before submitting a reservation across your organization.',
-    detail: 'Prevents overlapping bookings automatically.',
-    icon: CalendarDays,
+    id: 'approvals',
+    eyebrow: 'Approvals',
+    title: 'Keep approvals moving',
+    description: 'Route requests to the right people and track each decision.',
+    preview: 'approvals',
   },
   {
-    id: 'arrival-checkin',
-    eyebrow: '04 · Occupancy',
-    title: 'Arrival & Check-In Tracking',
-    description:
-      'Confirm room arrival when a session begins so local teams keep workspace occupancy and schedules accurate throughout the day.',
-    detail: 'Built-in check-in status for active reservations.',
-    icon: MapPin,
+    id: 'scheduling',
+    eyebrow: 'Team schedule',
+    title: 'Stay in sync',
+    description: 'See reservations and shared-space schedules in one clear view.',
+    preview: 'schedule',
+  },
+  {
+    id: 'utilization',
+    eyebrow: 'Workspace insights',
+    title: 'Make better use of space',
+    description: 'Use utilization insights to spot demand and plan capacity.',
+    preview: 'utilization',
   },
 ];
 
@@ -45,14 +43,97 @@ const COUNT = CAPABILITIES.length;
 const STEP_ANGLE = (Math.PI * 2) / COUNT;
 const ORBIT_SPEED = 0.24;
 
+function CardPreview({ type }) {
+  if (type === 'availability') {
+    return (
+      <div className="mt-4 rounded-2xl bg-white/55 p-3" aria-hidden="true">
+        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#203d30]/55">Open time slots</p>
+        <div className="mt-2 flex gap-1.5">
+          {['9:30', '11:00', '1:30'].map((time, index) => (
+            <span
+              key={time}
+              className={`rounded-lg px-2 py-1.5 text-[10px] font-bold ${index === 1 ? 'bg-[#203d30] text-white' : 'bg-white/75 text-[#203d30]'}`}
+            >
+              {time}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'booking') {
+    return (
+      <div className="mt-4 rounded-2xl bg-white/60 p-3" aria-hidden="true">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#203d30]/55">Meeting room</span>
+          <span className="rounded-full bg-white/80 px-2 py-1 text-[9px] font-bold text-[#203d30]">6 seats</span>
+        </div>
+        <p className="mt-2 text-xs font-bold text-[#203d30]">Focus room · Room 02</p>
+        <p className="mt-1 text-[10px] font-medium text-[#203d30]/65">Today · 10:30–11:30</p>
+      </div>
+    );
+  }
+
+  if (type === 'approvals') {
+    return (
+      <div className="mt-4 rounded-2xl bg-white/60 p-3" aria-hidden="true">
+        <div className="flex items-center justify-between">
+          <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#203d30]/55">Review queue</span>
+          <span className="text-sm font-extrabold text-[#203d30]">02</span>
+        </div>
+        <div className="mt-2 flex items-center justify-between border-t border-[#203d30]/10 pt-2">
+          <span className="text-[10px] font-semibold text-[#203d30]">Team planning</span>
+          <span className="rounded-full bg-[#f4e9d8] px-2 py-1 text-[9px] font-bold text-[#725729]">Pending</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'schedule') {
+    return (
+      <div className="mt-4 space-y-1.5" aria-hidden="true">
+        <div className="flex items-center gap-2 rounded-xl bg-white/60 px-3 py-2">
+          <span className="text-[9px] font-bold text-[#203d30]/55">09:00</span>
+          <span className="h-4 w-0.5 rounded-full bg-[#2e6b45]" />
+          <span className="text-[10px] font-bold text-[#203d30]">Weekly team sync</span>
+        </div>
+        <div className="flex items-center gap-2 rounded-xl bg-white/45 px-3 py-2">
+          <span className="text-[9px] font-bold text-[#203d30]/55">11:30</span>
+          <span className="h-4 w-0.5 rounded-full bg-[#587b9b]" />
+          <span className="text-[10px] font-bold text-[#203d30]">Project review</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 rounded-2xl bg-white/55 px-3 pb-2 pt-3" aria-hidden="true">
+      <div className="flex h-10 items-end justify-between gap-2">
+        {[42, 68, 52, 88, 62].map((height, index) => (
+          <span
+            key={height}
+            className={`w-full rounded-t-md ${index === 3 ? 'bg-[#203d30]' : 'bg-[#6b8d73]/50'}`}
+            style={{ height: `${height}%` }}
+          />
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-[8px] font-semibold text-[#203d30]/55">
+        <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span>
+      </div>
+    </div>
+  );
+}
+
 export function OrbitFeatureCards() {
   const reduceMotion = useReducedMotion();
   const [orbitAngle, setOrbitAngle] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [pausedCardId, setPausedCardId] = useState(null);
 
   const angleRef = useRef(0);
   const targetOffsetRef = useRef(0);
   const lastTimeRef = useRef(null);
+  const isPaused = pausedCardId !== null;
 
   // Continuous smooth orbital animation via requestAnimationFrame
   useEffect(() => {
@@ -89,6 +170,9 @@ export function OrbitFeatureCards() {
 
   const normalizedAngle = ((orbitAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
   const activeIndex = Math.round((Math.PI * 2 - normalizedAngle) / STEP_ANGLE) % COUNT;
+  const orbitRadius = typeof window === 'undefined'
+    ? 300
+    : Math.min(340, Math.max(160, window.innerWidth * 0.27));
 
   const selectCard = (targetIndex) => {
     const desiredAngle = -targetIndex * STEP_ANGLE;
@@ -119,15 +203,13 @@ export function OrbitFeatureCards() {
   return (
     <section
       id="capabilities"
-      aria-labelledby="capabilities-heading"
+      aria-labelledby="capabilities-title"
       className="relative overflow-hidden pt-16 pb-16 sm:pt-20 sm:pb-24"
       style={{
-        /* 60% warm architectural plaster/off-white -> soft sage-stone at bottom to meet footer waves seamlessly */
         background: 'linear-gradient(180deg, #EDE8DF 0%, #F7F8F4 42%, #E8EEE4 100%)',
         color: 'var(--sf-ink)',
       }}
     >
-      {/* Subtle warm architectural glow behind the orbit */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 blur-3xl"
@@ -138,118 +220,95 @@ export function OrbitFeatureCards() {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
-        {/* Section header */}
         <div className="mx-auto max-w-2xl text-center">
+          <span className="sf-eyebrow">A better way to work</span>
           <h2
-            id="capabilities-heading"
-            className="mt-4 text-balance text-3xl font-bold tracking-[-0.035em] sm:text-4xl lg:text-[42px]"
-            style={{ color: 'var(--sf-navy)' }}
+            id="capabilities-title"
+            className="mt-4 text-balance text-3xl font-bold tracking-[-0.035em] text-navy-900 sm:text-4xl lg:text-[42px]"
           >
-            One calm system for your rooms, desks, and approvals.
+            Everything in its right place.
           </h2>
-          <p className="mt-4 text-sm leading-6 sm:text-base sm:leading-7" style={{ color: 'var(--sf-ink-muted)' }}>
-            SpaceFlow gives organizations and their authorized local administrators complete control over how their own
-            meeting rooms and shared workspace assets are scheduled.
+          <p className="mt-4 text-sm leading-6 text-ink-500 sm:text-base sm:leading-7">
+            SpaceFlow brings your workspace into focus, so the day can move with less friction.
           </p>
+          <span className="mt-4 hidden items-center gap-2 text-xs font-semibold text-sage-700 md:inline-flex">
+            Click a card to pause; move away to resume
+          </span>
         </div>
 
-        {/* Desktop / Tablet Continuous Orbital Card Stage */}
         <div
           className="mt-8 hidden md:block"
           onKeyDown={handleKeyDown}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocus={() => setIsPaused(true)}
-          onBlur={() => setIsPaused(false)}
         >
           <div className="relative mx-auto h-[390px] max-w-5xl" style={{ perspective: 1400 }}>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[180px] w-[780px] -translate-x-1/2 -translate-y-1/2 rounded-[999px] border border-dashed"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[180px] w-[min(780px,90%)] -translate-x-1/2 -translate-y-1/2 rounded-[999px] border border-dashed"
               style={{ borderColor: 'rgba(183, 169, 143, 0.55)' }}
             />
 
             {CAPABILITIES.map((item, index) => {
-              const Icon = item.icon;
               const theta = orbitAngle + index * STEP_ANGLE;
-              const x = Math.sin(theta) * 340;
+              const x = Math.sin(theta) * orbitRadius;
               const y = Math.cos(theta) * 58;
               const depth = (Math.cos(theta) + 1) / 2;
               const scale = 0.72 + depth * 0.3;
               const opacity = 0.4 + depth * 0.6;
               const zIndex = Math.round(10 + depth * 20);
-              const isFront = depth > 0.85;
+              const isFront = index === activeIndex;
 
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => selectCard(index)}
+                  onClick={() => {
+                    setPausedCardId(item.id);
+                    selectCard(index);
+                  }}
+                  onMouseLeave={() => setPausedCardId((current) => current === item.id ? null : current)}
+                  onBlur={() => setPausedCardId((current) => current === item.id ? null : current)}
                   aria-pressed={isFront}
                   aria-label={`${item.title}: ${item.description}`}
                   style={{
                     zIndex,
                     left: '50%',
                     top: '50%',
-                    marginLeft: -175,
-                    marginTop: -155,
-                    width: 350,
-                    height: 310,
-                    transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`,
+                    width: 'min(340px, 34vw)',
+                    height: 278,
+                    transform: `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`,
                     opacity: opacity.toFixed(3),
                     willChange: 'transform, opacity',
-                    background: isFront
-                      ? 'linear-gradient(155deg, rgba(255,255,255,0.98) 0%, rgba(247,248,244,0.96) 100%)'
-                      : 'rgba(255, 255, 255, 0.82)',
+                    background: '#ffffff',
                     borderColor: isFront
-                      ? 'rgba(32, 61, 48, 0.28)'
+                      ? 'rgba(32, 61, 48, 0.34)'
                       : 'rgba(213, 221, 208, 0.9)',
                     boxShadow: isFront
                       ? '0 24px 52px -14px rgba(22, 43, 34, 0.18), 0 4px 16px -4px rgba(22, 43, 34, 0.08)'
                       : '0 12px 28px -10px rgba(22, 43, 34, 0.08)',
                   }}
-                  className="absolute flex flex-col justify-between rounded-3xl border p-7 text-left backdrop-blur-md transition-[box-shadow,border-color] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4"
+                  className="absolute flex flex-col items-start rounded-3xl border p-6 text-left transition-[box-shadow,border-color] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 sm:p-7"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span
-                        className="text-[11px] font-bold uppercase tracking-[0.16em]"
-                        style={{ color: isFront ? 'var(--sf-forest)' : 'var(--sf-ink-muted)' }}
-                      >
-                        {item.eyebrow}
-                      </span>
-                      <span
-                        className="grid h-10 w-10 place-items-center rounded-2xl transition-colors"
-                        style={{
-                          background: isFront ? 'var(--sf-forest)' : 'var(--sf-sage-soft)',
-                          color: isFront ? 'var(--sf-surface)' : 'var(--sf-forest)',
-                        }}
-                      >
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                    </div>
-
-                    <h3 className="mt-5 text-xl font-bold tracking-[-0.02em]" style={{ color: 'var(--sf-navy)' }}>
+                  <div className="flex w-full items-center justify-between gap-3">
+                    <span className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#203d30]/65">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#2e6b45]" />
+                      {item.eyebrow}
+                    </span>
+                    <span className="text-[10px] font-bold tracking-[0.08em] text-[#203d30]/45">SPACEFLOW</span>
+                  </div>
+                  <CardPreview type={item.preview} />
+                  <div className="mt-auto">
+                    <h3 className="mt-4 text-xl font-bold tracking-[-0.03em] text-[#203d30]">
                       {item.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-6" style={{ color: 'var(--sf-ink-muted)' }}>
+                    <p className="mt-2 text-sm leading-6 text-[#203d30]/75">
                       {item.description}
                     </p>
-                  </div>
-
-                  <div
-                    className="flex items-center justify-between border-t pt-4 text-xs font-semibold"
-                    style={{ borderColor: 'rgba(32, 61, 48, 0.1)', color: 'var(--sf-forest)' }}
-                  >
-                    <span>{item.detail}</span>
-                    {!isFront ? <span className="text-[11px] opacity-75">Select</span> : null}
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Explicit Card Controls */}
           <div className="mt-6 flex items-center justify-center gap-3">
             <button
               type="button"
@@ -258,7 +317,7 @@ export function OrbitFeatureCards() {
               className="grid h-10 w-10 place-items-center rounded-full border bg-white/85 transition-colors hover:bg-white"
               style={{ borderColor: 'var(--sf-sage-line)', color: 'var(--sf-forest)' }}
             >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rotate-45 border-b-2 border-l-2 border-current" aria-hidden="true" />
             </button>
 
             <div className="flex items-center gap-2" role="tablist" aria-label="Capability cards">
@@ -289,46 +348,33 @@ export function OrbitFeatureCards() {
               className="grid h-10 w-10 place-items-center rounded-full border bg-white/85 transition-colors hover:bg-white"
               style={{ borderColor: 'var(--sf-sage-line)', color: 'var(--sf-forest)' }}
             >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 -rotate-45 border-r-2 border-t-2 border-current" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Mobile / Compact Card Stack */}
         <div className="mt-8 grid gap-4 sm:grid-cols-2 md:hidden">
           {CAPABILITIES.map((item) => {
-            const Icon = item.icon;
             return (
               <article
                 key={item.id}
                 className="flex flex-col justify-between rounded-3xl border p-6"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.9)',
-                  borderColor: 'var(--sf-sage-line)',
+                  background: '#ffffff',
+                  borderColor: 'rgba(213, 221, 208, 0.9)',
                   boxShadow: '0 12px 28px -10px rgba(22, 43, 34, 0.1)',
                 }}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--sf-forest)' }}>
-                      {item.eyebrow}
-                    </span>
-                    <span
-                      className="grid h-9 w-9 place-items-center rounded-xl"
-                      style={{ background: 'var(--sf-sage-soft)', color: 'var(--sf-forest)' }}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold tracking-[-0.02em]" style={{ color: 'var(--sf-navy)' }}>
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6" style={{ color: 'var(--sf-ink-muted)' }}>
-                    {item.description}
-                  </p>
-                </div>
-                <p className="mt-4 border-t pt-3 text-xs font-semibold" style={{ borderColor: 'rgba(32, 61, 48, 0.08)', color: 'var(--sf-forest)' }}>
-                  {item.detail}
+                <span className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#203d30]/65">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2e6b45]" />
+                  {item.eyebrow}
+                </span>
+                <CardPreview type={item.preview} />
+                <h3 className="mt-4 text-lg font-bold tracking-[-0.02em] text-[#203d30]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-[#203d30]/75">
+                  {item.description}
                 </p>
               </article>
             );

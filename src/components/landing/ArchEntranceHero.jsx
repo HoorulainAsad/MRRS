@@ -384,19 +384,8 @@ export function ArchEntranceHero({ onExploreMore }) {
             boxShadow: '0 24px 56px -14px rgba(22,43,34,0.18)',
           }}
         >
-          <span
-            className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em]"
-            style={{
-              background: 'rgba(255,255,255,0.76)',
-              borderColor: 'var(--sf-sage-line)',
-              color: 'var(--sf-forest)',
-            }}
-          >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--sf-forest)' }} />
-            SpaceFlow · Workspace Scheduling
-          </span>
           <h2
-            className="mt-5 text-balance font-bold leading-[1.04] tracking-[-0.04em]"
+            className="text-balance font-bold leading-[1.04] tracking-[-0.04em]"
             style={{ fontSize: 'clamp(2rem, 4.8vw, 3.6rem)', color: 'var(--sf-navy)' }}
           >
             Make room for your best work.
