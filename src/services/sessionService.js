@@ -4,9 +4,10 @@ const DEMO_PASSWORD = 'demo123';
 const LOGIN_LATENCY_MS = 30;
 
 export function getDemoAccounts() {
-  const companies = new Map(mockRepository.listCompanies().map((company) => [company.id, company]));
-  return mockRepository.listCompanies().flatMap((company) =>
-    mockRepository.listUsers(company.id).map((user) => {
+  const demoCompanies = mockRepository.listCompanies({ includeDemoAccounts: true });
+  const companies = new Map(demoCompanies.map((company) => [company.id, company]));
+  return demoCompanies.flatMap((company) =>
+    mockRepository.listUsers(company.id, { includeDemoAccounts: true }).map((user) => {
       const bundle = mockRepository.getSessionBundle(user.id);
       const primaryRole = bundle?.roles[0];
       return {

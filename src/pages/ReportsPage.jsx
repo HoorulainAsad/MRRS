@@ -82,6 +82,12 @@ function WorkspaceReportsPage() {
   const spaceUtilization = useMemo(() => {
     return resources.filter((r) => r.kind === 'reusable');
   }, [resources]);
+  const utilizationValues = spaceUtilization
+    .map((space) => Number(space.utilization))
+    .filter((value) => Number.isFinite(value));
+  const averageUtilization = utilizationValues.length
+    ? Math.round(utilizationValues.reduce((total, value) => total + value, 0) / utilizationValues.length)
+    : null;
 
   const handleExportCSV = () => {
     alert('Export generated: spaceflow-report-analytics.csv has been prepared for download.');
@@ -120,28 +126,34 @@ function WorkspaceReportsPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">
-            Average Utilization
+          Average Utilization
           </span>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-navy-900">58.4%</p>
-          <p className="mt-1 text-xs text-sage-700 font-semibold">Across 25 workspace assets</p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-navy-900">
+          {averageUtilization === null ? '—' : `${averageUtilization}%`}
+          </p>
+          <p className="mt-1 text-xs font-semibold text-sage-700">
+          {spaceUtilization.length
+            ? `Across ${spaceUtilization.length} workspace spaces`
+            : 'No workspace spaces to report yet'}
+          </p>
         </div>
 
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">
-            Monthly Bookings
+            Reservations
           </span>
           <p className="mt-2 text-3xl font-bold tracking-tight text-navy-900">
             {reservations.length}
           </p>
-          <p className="mt-1 text-xs text-ink-500">Confirmed & completed requests</p>
+          <p className="mt-1 text-xs text-ink-500">Reservations recorded for this workspace</p>
         </div>
 
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">
-            Turnaround Time
+            Approval Turnaround
           </span>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-navy-900">1.8 hrs</p>
-          <p className="mt-1 text-xs text-sage-700 font-semibold">Average approval speed</p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-navy-900">—</p>
+          <p className="mt-1 text-xs font-semibold text-ink-500">No approval timing data recorded yet</p>
         </div>
 
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
@@ -151,7 +163,9 @@ function WorkspaceReportsPage() {
           <p className="mt-2 text-3xl font-bold tracking-tight text-navy-900">
             {overrideLogs.length}
           </p>
-          <p className="mt-1 text-xs text-amber-700 font-semibold">With mandatory justification</p>
+          <p className="mt-1 text-xs font-semibold text-amber-700">
+            {overrideLogs.length ? 'Justification recorded for each override' : 'No overrides recorded yet'}
+          </p>
         </div>
       </div>
 
@@ -190,7 +204,7 @@ function WorkspaceReportsPage() {
 
           <div className="divide-y divide-line">
             {spaceUtilization.map((space) => {
-              const util = space.utilization || Math.floor(Math.random() * 40 + 40);
+              const util = Number.isFinite(Number(space.utilization)) ? Number(space.utilization) : 0;
               return (
                 <div
                   key={space.id}
@@ -225,6 +239,11 @@ function WorkspaceReportsPage() {
                 </div>
               );
             })}
+            {!spaceUtilization.length && (
+              <p className="px-6 py-10 text-center text-sm text-ink-500">
+                No meeting rooms or shared spaces have been added to this workspace yet.
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -268,7 +287,7 @@ function WorkspaceReportsPage() {
                       {log.reason}
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800 ring-1 ring-amber-200">
                         <ShieldAlert className="h-3 w-3" />
                         Authorized
                       </span>
@@ -322,7 +341,7 @@ function WorkspaceReportsPage() {
                     <p className="text-sm font-bold text-navy-900">
                       {item.totalStock} {item.unit}
                     </p>
-                    <p className="text-[11px] text-ink-400">
+                    <p className="text-xs text-ink-400">
                       Threshold: {item.threshold} {item.unit}
                     </p>
                   </div>
@@ -330,7 +349,7 @@ function WorkspaceReportsPage() {
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-bold ${
                       (item.totalStock || 0) <= (item.threshold || 2)
-                        ? 'bg-rose-100 text-rose-700'
+                        ? 'bg-[var(--error-soft)] text-[var(--error)]'
                         : 'bg-sage-100 text-sage-800'
                     }`}
                   >
@@ -339,6 +358,11 @@ function WorkspaceReportsPage() {
                 </div>
               </div>
             ))}
+            {!consumableStats.length && (
+              <p className="px-6 py-10 text-center text-sm text-ink-500">
+                No consumable inventory has been added to this workspace yet.
+              </p>
+            )}
           </div>
         </div>
       )}

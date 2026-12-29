@@ -49,14 +49,24 @@ function formatRange(value, view) {
   return `${startLabel} – ${endLabel}`;
 }
 
-function eventTone(event, index) {
-  if (event.isOwn) return 'border-sage-700 bg-sage-700 text-white shadow-sm';
-  const tones = [
-    'border-[#dce6df] bg-[#e8f0ea] text-sage-900',
-    'border-[#e1e5e5] bg-[#edf0ef] text-[#52615c]',
-    'border-[#e6e4dc] bg-[#f0eee7] text-[#66665d]',
-  ];
-  return tones[index % tones.length];
+function eventTone(event) {
+  const status = String(event.status || '').toLowerCase();
+  if (status === 'pending' || status === 'review') {
+    return 'border-[var(--warning)]/35 bg-[var(--warning-soft)] text-[var(--warning)]';
+  }
+  if (status === 'rejected') {
+    return 'border-[var(--error)]/30 bg-[var(--error-soft)] text-[var(--error)] line-through';
+  }
+  if (status === 'cancelled') {
+    return 'border-[var(--border)] bg-[var(--surface-secondary)] text-[var(--text-muted)] line-through';
+  }
+  if (event.isOwn) {
+    return 'border-[var(--brand-deep)] bg-[var(--brand-primary)] text-[var(--action-primary-text)] shadow-sm';
+  }
+  if (status === 'approved') {
+    return 'border-[var(--success)]/30 bg-[var(--success-soft)] text-[var(--success)]';
+  }
+  return 'border-[var(--brand-primary)]/25 bg-[var(--brand-pale)] text-[var(--text-primary)]';
 }
 
 function arrangeEvents(events) {
@@ -134,10 +144,20 @@ function EventDetail({ event, onClose }) {
         exit={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
       >
         <div className="flex items-start justify-between gap-4">
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${event.isOwn ? 'bg-sage-100 text-sage-800' : 'bg-mist-100 text-ink-600'}`}>
-            {event.isOwn ? 'Your booking' : 'Reserved'}
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+              event.status === 'pending'
+                ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                : event.status === 'rejected'
+                  ? 'bg-[var(--error-soft)] text-[var(--error)]'
+                  : event.isOwn
+                    ? 'bg-[var(--brand-soft)] text-[var(--brand-deep)]'
+                    : 'bg-[var(--brand-pale)] text-[var(--text-primary)]'
+            }`}
+          >
+            {event.isOwn ? `Your booking · ${event.status || 'confirmed'}` : (event.status || 'Reserved')}
           </span>
-          <button ref={closeRef} type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-xl text-ink-500 hover:bg-mist-100" aria-label="Close booking details">
+          <button ref={closeRef} type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--brand-pale)]" aria-label="Close booking details">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
@@ -177,7 +197,7 @@ function WeekView({ events, weekDate, referenceDate, reduceMotion, onEventSelect
             const isToday = day === referenceDate;
             return (
               <div key={day} className={`border-l border-line px-3 py-3 text-center ${isToday ? 'bg-sage-50' : ''}`}>
-                <p className={`text-[10px] font-bold uppercase tracking-[0.14em] ${isToday ? 'text-sage-700' : 'text-ink-500'}`}>{WEEKDAYS[(date.getUTCDay() + 6) % 7]}</p>
+                <p className={`text-xs font-bold uppercase tracking-[0.14em] ${isToday ? 'text-sage-700' : 'text-ink-500'}`}>{WEEKDAYS[(date.getUTCDay() + 6) % 7]}</p>
                 <p className={`mx-auto mt-1 grid h-7 w-7 place-items-center rounded-full text-sm font-bold ${isToday ? 'bg-sage-700 text-white' : 'text-navy-900'}`}>{date.getUTCDate()}</p>
               </div>
             );
@@ -187,7 +207,7 @@ function WeekView({ events, weekDate, referenceDate, reduceMotion, onEventSelect
         <div className="relative grid h-[440px] grid-cols-[62px_repeat(5,minmax(0,1fr))]">
           <div className="relative">
             {TIME_LABELS.map((time, index) => (
-              <span key={time} className="absolute right-3 -translate-y-1/2 text-[10px] font-medium text-ink-500" style={{ top: `${index * 20}%` }}>{time}</span>
+              <span key={time} className="absolute right-3 -translate-y-1/2 text-xs font-medium text-ink-500" style={{ top: `${index * 20}%` }}>{time}</span>
             ))}
           </div>
           {days.map((day) => {
@@ -226,8 +246,8 @@ function WeekView({ events, weekDate, referenceDate, reduceMotion, onEventSelect
                       transition={{ delay: reduceMotion ? 0 : index * 0.025 }}
                       aria-label={`${event.resourceName}, ${event.startTime} to ${event.endTime}, ${event.isOwn ? 'your booking' : 'reserved'}`}
                     >
-                      <span className="block truncate text-[10px] font-bold">{event.startTime}</span>
-                      <span className="mt-0.5 block truncate text-[11px] font-semibold leading-4">{event.resourceName}</span>
+                      <span className="block truncate text-xs font-bold">{event.startTime}</span>
+                      <span className="mt-0.5 block truncate text-xs font-semibold leading-4">{event.resourceName}</span>
                     </motion.button>
                   );
                 })}
@@ -253,7 +273,7 @@ function MonthView({ events, monthDate, referenceDate, onDaySelect, onEventSelec
 
   return (
     <div className="grid grid-cols-7 border-t border-line">
-      {MONTH_WEEKDAYS.map((day, index) => <div key={`${day}-${index}`} className="border-b border-r border-line bg-mist-50/70 px-2 py-3 text-center text-[10px] font-bold uppercase tracking-wider text-ink-500 last:border-r-0">{day}</div>)}
+      {MONTH_WEEKDAYS.map((day, index) => <div key={`${day}-${index}`} className="border-b border-r border-line bg-mist-50/70 px-2 py-3 text-center text-xs font-bold uppercase tracking-wider text-ink-500 last:border-r-0">{day}</div>)}
       {cells.map((day, index) => {
         if (!day) return <div key={`empty-${index}`} className="min-h-24 border-b border-r border-line bg-mist-50/30 last:border-r-0" />;
         const dayEvents = events.filter((event) => event.date === day).slice(0, 2);
@@ -274,7 +294,7 @@ function MonthView({ events, monthDate, referenceDate, onDaySelect, onEventSelec
                   {event.startTime} {event.resourceName}
                 </motion.button>
               ))}
-              {extra > 0 ? <button type="button" onClick={() => onDaySelect(day)} className="text-[10px] font-semibold text-sage-700 hover:underline">+{extra} more</button> : null}
+              {extra > 0 ? <button type="button" onClick={() => onDaySelect(day)} className="text-xs font-semibold text-sage-700 hover:underline">+{extra} more</button> : null}
             </div>
           </div>
         );
@@ -294,7 +314,7 @@ export function WeeklyCalendar({ events = [], weekDate, referenceDate, resources
 
   return (
     <>
-      <section className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft" aria-labelledby="weekly-calendar-title">
+      <section className="sf-card-3d overflow-hidden rounded-3xl" aria-labelledby="weekly-calendar-title">
         <div className="flex flex-col gap-4 border-b border-line px-5 py-5 sm:px-6 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -322,11 +342,27 @@ export function WeeklyCalendar({ events = [], weekDate, referenceDate, resources
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-5 py-3 text-[11px] font-medium text-ink-500 sm:px-6">
-          <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-sage-700" />Your booking</span>
-          <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-[#dfe9e2]" />Reserved</span>
-          <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm border border-line bg-white" />Available</span>
-          <span className="ml-auto flex items-center gap-1.5 text-[10px] text-ink-500"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Availability updated just now</span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--border)] bg-[var(--background)]/40 px-5 py-3 text-xs font-medium text-[var(--text-secondary)] sm:px-6">
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-[4px] bg-[var(--brand-primary)]" aria-hidden="true" />
+            Your booking
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-[4px] border border-[var(--brand-primary)]/30 bg-[var(--brand-pale)]" aria-hidden="true" />
+            Confirmed
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-[4px] border border-[var(--warning)]/40 bg-[var(--warning-soft)]" aria-hidden="true" />
+            Pending approval
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-[4px] border border-[var(--success)]/35 bg-[var(--success-soft)]" aria-hidden="true" />
+            Approved
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-[4px] border border-[var(--border)] bg-[var(--surface)]" aria-hidden="true" />
+            Available
+          </span>
         </div>
 
         {view === 'week' ? (

@@ -15,12 +15,12 @@ import { Link } from 'react-router-dom';
 import { useSession } from '../../hooks/useSession';
 import { getPlatformOverview } from '../../services/platformService';
 
-function StatCard({ label, value, subtext, icon: Icon, tone = 'forest', progress = null }) {
+function StatCard({ label, value, subtext, icon: Icon, tone = 'brand', progress = null }) {
   const iconStyles = {
-    forest: 'bg-[#EAF3EC] text-[#2E6B45]',
-    navy: 'bg-[#EDF0F4] text-[#26364A]',
-    amber: 'bg-[#FDF3E0] text-[#9A6715]',
-    red: 'bg-[#FDF0F0] text-[#A33B3B]',
+    brand: 'bg-[var(--brand-pale)] text-[var(--brand-primary)]',
+    success: 'bg-[var(--success-soft)] text-[var(--success)]',
+    amber: 'bg-[var(--warning-soft)] text-[var(--warning)]',
+    red: 'bg-[var(--error-soft)] text-[var(--error)]',
   };
 
   return (
@@ -28,32 +28,32 @@ function StatCard({ label, value, subtext, icon: Icon, tone = 'forest', progress
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="platform-stat-card min-h-[164px] rounded-xl border border-[#E8EBE7] bg-white p-6 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_20px_-8px_rgba(30,42,36,0.16)]"
+      className="platform-stat-card flex min-w-0 flex-col justify-between rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-soft"
     >
-      <div className="flex h-full items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold text-[#69756F]">{label}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-[var(--text-muted)]">{label}</p>
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.12, duration: 0.35 }}
-            className="mt-4 text-[32px] font-bold leading-none tracking-tight text-[#26364A]"
+            className="mt-3 text-[32px] font-bold leading-none tracking-tight text-[var(--text-primary)]"
           >
             {value}
           </motion.p>
         </div>
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${iconStyles[tone]}`}>
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[12px] ${iconStyles[tone] || iconStyles.brand}`}>
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
       </div>
-      {subtext ? <p className="mt-4 text-xs font-medium text-[#69756F]">{subtext}</p> : null}
+      {subtext ? <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">{subtext}</p> : null}
       {progress !== null ? (
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#EEF1ED]" aria-label={`${progress}% allocated`}>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-secondary)]" aria-label={`${progress}% allocated`}>
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             transition={{ delay: 0.2, duration: 0.7, ease: 'easeOut' }}
-            className="h-full rounded-full bg-[#5AA66B]"
+            className="h-full rounded-full bg-[var(--brand-primary)]"
           />
         </div>
       ) : null}
@@ -74,29 +74,26 @@ export function SuperAdminOverview() {
   return (
     <div className="superadmin-page space-y-8 pb-12">
       {/* Header */}
-      <div className="superadmin-hero flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-        <div>
-          <p className="platform-eyebrow text-xs font-bold uppercase tracking-[0.16em]">
-            Platform control center
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl">
-            Run the SpaceFlow platform.
+      <div className="superadmin-hero flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(1.75rem,2.5vw,2.25rem)] font-semibold tracking-tight">
+            Platform administration
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6">
-            Govern organizations, onboard their administrators, allocate central spaces, and keep every tenant boundary auditable.
+          <p className="mt-2 max-w-2xl text-base leading-relaxed">
+            Manage tenant organizations, local administrators, and central space allocations.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 flex-wrap gap-3">
           <Link
             to="/app/organizations"
-            className="hero-secondary-action inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-colors"
+            className="hero-secondary-action inline-flex min-h-11 items-center gap-2 rounded-[11px] border px-5 py-2.5 text-[15px] font-semibold transition-colors"
           >
-            <Building2 className="h-4 w-4 text-[#2e6b45]" aria-hidden="true" />
+            <Building2 className="h-4 w-4" aria-hidden="true" />
             Manage Companies
           </Link>
           <Link
             to="/app/space-allocation"
-            className="hero-primary-action inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors"
+            className="hero-primary-action inline-flex min-h-11 items-center gap-2 rounded-[11px] px-5 py-2.5 text-[15px] font-semibold transition-colors"
           >
             <KeyRound className="h-4 w-4" aria-hidden="true" />
             Allocate Spaces
@@ -111,21 +108,21 @@ export function SuperAdminOverview() {
           value={stats.totalCompanies}
           subtext={`${stats.activeCompanies} active · ${stats.suspendedOrInactiveCompanies} suspended/inactive`}
           icon={Building2}
-          tone="navy"
+          tone="brand"
         />
         <StatCard
           label="Local Admins"
           value={stats.totalLocalAdmins}
           subtext="Company-scoped administrators"
           icon={UserCheck}
-          tone="forest"
+          tone="success"
         />
         <StatCard
           label="Central Space Inventory"
           value={stats.totalSpaces}
           subtext={`${stats.allocatedSpaces} allocated · ${stats.unallocatedSpaces} unallocated`}
           icon={Boxes}
-          tone="forest"
+          tone="brand"
           progress={allocationRate}
         />
         <StatCard
@@ -139,7 +136,7 @@ export function SuperAdminOverview() {
 
       {/* Inventory Allocation Bar + Company-wise Distribution */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="platform-section rounded-xl border border-[#E8EBE7] bg-white p-7 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] transition-shadow hover:shadow-[0_10px_20px_-8px_rgba(30,42,36,0.12)] lg:col-span-8">
+        <section className="platform-section rounded-xl border border-[var(--surface-secondary)] bg-white p-7 shadow-[0_4px_6px_-1px_rgb(var(--text-primary-rgb) / 0.05)] transition-shadow hover:shadow-[0_10px_20px_-8px_rgb(var(--text-primary-rgb) / 0.12)] lg:col-span-8">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="text-base font-bold text-navy-900">Company Space Distribution</h2>
@@ -159,12 +156,12 @@ export function SuperAdminOverview() {
                 <div key={company.id} className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div className="relative flex items-center gap-2">
-                      <span className="font-semibold text-[#26364A]">{company.name}</span>
+                      <span className="font-semibold text-[var(--text-primary)]">{company.name}</span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                        className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${
                           company.status === 'active'
-                            ? 'bg-[#EAF3EC] text-[#1F7A3C]'
-                            : 'bg-[#FDF3E0] text-[#9A6715]'
+                            ? 'bg-[var(--surface-secondary)] text-[var(--text-primary)]'
+                            : 'bg-[var(--brand-accent-soft)] text-[var(--brand-accent-dark)]'
                         }`}
                       >
                         {company.status}
@@ -172,29 +169,29 @@ export function SuperAdminOverview() {
                       <button
                         type="button"
                         onClick={() => setOpenCompanyMenu(openCompanyMenu === company.id ? null : company.id)}
-                        className="grid h-7 w-7 place-items-center rounded-lg text-[#69756F] hover:bg-[#F3F5F2] hover:text-[#26364A]"
+                        className="grid h-7 w-7 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--surface-secondary)] hover:text-[var(--text-primary)]"
                         aria-label={`Actions for ${company.name}`}
                         aria-expanded={openCompanyMenu === company.id}
                       >
                         <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                       </button>
                       {openCompanyMenu === company.id ? (
-                        <div className="absolute left-0 top-8 z-20 w-36 rounded-lg border border-[#E4E8E1] bg-white p-1 shadow-lift">
-                          <button type="button" className="w-full rounded-md px-3 py-2 text-left text-xs font-semibold text-[#26364A] hover:bg-[#F7F8F4]">View Details</button>
-                          <Link to="/app/organizations" className="block rounded-md px-3 py-2 text-xs font-semibold text-[#26364A] hover:bg-[#F7F8F4]">Edit Company</Link>
+                        <div className="absolute left-0 top-8 z-20 w-36 rounded-lg border border-[var(--border)] bg-white p-1 shadow-lift">
+                          <button type="button" className="w-full rounded-md px-3 py-2 text-left text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--background)]">View Details</button>
+                          <Link to="/app/organizations" className="block rounded-md px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--background)]">Edit Company</Link>
                         </div>
                       ) : null}
                     </div>
-                    <span className="text-[12px] text-[#69756F]">
-                      <strong className="font-bold text-[#26364A]">{company.allocatedCount}</strong> spaces · <strong className="font-bold text-[#26364A]">{company.totalCapacity}</strong> seats · <strong className="font-bold text-[#26364A]">{company.adminCount}</strong> admin(s)
+                    <span className="text-[12px] text-[var(--text-muted)]">
+                      <strong className="font-bold text-[var(--text-primary)]">{company.allocatedCount}</strong> spaces · <strong className="font-bold text-[var(--text-primary)]">{company.totalCapacity}</strong> seats · <strong className="font-bold text-[var(--text-primary)]">{company.adminCount}</strong> admin(s)
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#EEF1ED]">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-secondary)]">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.max(pct, company.allocatedCount > 0 ? 6 : 0)}%` }}
                       transition={{ duration: 0.65, ease: 'easeOut' }}
-                      className="h-full rounded-full bg-[#2E6B45] transition-colors hover:bg-[#5AA66B]"
+                      className="h-full rounded-full bg-[var(--text-primary)] transition-colors hover:bg-[var(--text-primary)]"
                     />
                   </div>
                 </div>
@@ -204,11 +201,11 @@ export function SuperAdminOverview() {
         </section>
 
         {/* Central Inventory Breakdown */}
-        <section className="platform-section rounded-xl border border-[#E8EBE7] bg-white p-7 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.05)] transition-shadow hover:shadow-[0_10px_20px_-8px_rgba(30,42,36,0.12)] lg:col-span-4">
+        <section className="platform-section rounded-xl border border-[var(--surface-secondary)] bg-white p-7 shadow-[0_4px_6px_-1px_rgb(var(--text-primary-rgb) / 0.05)] transition-shadow hover:shadow-[0_10px_20px_-8px_rgb(var(--text-primary-rgb) / 0.12)] lg:col-span-4">
           <h2 className="text-base font-bold text-navy-900">Inventory Breakdown</h2>
           <p className="text-xs text-ink-500">Central spaces by status &amp; category</p>
 
-          <div className="mt-5 rounded-xl bg-[#F7F8F4] p-4">
+          <div className="mt-5 rounded-xl bg-[var(--background)] p-4">
             <div className="flex items-center justify-between text-xs font-semibold text-navy-900">
               <span>Allocation Utilization</span>
               <span>{allocationRate}%</span>
@@ -218,42 +215,42 @@ export function SuperAdminOverview() {
                 initial={{ width: 0 }}
                 animate={{ width: `${stats.totalSpaces ? (stats.allocatedSpaces / stats.totalSpaces) * 100 : 0}%` }}
                 transition={{ duration: 0.65 }}
-                className="bg-[#203D30]"
+                className="bg-[var(--text-primary)]"
                 title="Allocated"
               />
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${stats.totalSpaces ? (stats.unallocatedSpaces / stats.totalSpaces) * 100 : 0}%` }}
                 transition={{ duration: 0.65, delay: 0.08 }}
-                className="bg-[#9fcba5]"
+                className="bg-[var(--brand-accent)]"
                 title="Available"
               />
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${stats.totalSpaces ? (stats.maintenanceOrUnavailableSpaces / stats.totalSpaces) * 100 : 0}%` }}
                 transition={{ duration: 0.65, delay: 0.16 }}
-                className="bg-[#E5B45B]"
+                className="bg-[var(--brand-accent)]"
                 title="Maintenance/Unavailable"
               />
             </div>
-            <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-ink-500">
+            <div className="mt-3 flex flex-wrap gap-3 text-xs text-ink-500">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#203D30]" /> Allocated ({stats.allocatedSpaces})
+                <span className="h-2 w-2 rounded-full bg-[var(--text-primary)]" /> Allocated ({stats.allocatedSpaces})
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#9fcba5]" /> Available ({stats.unallocatedSpaces})
+                <span className="h-2 w-2 rounded-full bg-[var(--brand-accent)]" /> Available ({stats.unallocatedSpaces})
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#E5B45B]" /> Maintenance ({stats.maintenanceOrUnavailableSpaces})
+                <span className="h-2 w-2 rounded-full bg-[var(--brand-accent)]" /> Maintenance ({stats.maintenanceOrUnavailableSpaces})
               </span>
             </div>
           </div>
 
           <ul className="mt-5 overflow-hidden rounded-lg text-xs">
             {spaceTypeDistribution.map((item, index) => (
-              <li key={item.type} className={`flex items-center justify-between px-3 py-2.5 ${index % 2 === 0 ? 'bg-[#F7F8F4]' : 'bg-white'}`}>
-                <span className="font-medium text-[#69756F]">{item.type}</span>
-                <span className="min-w-8 text-right font-bold text-[#26364A]">{item.count}</span>
+              <li key={item.type} className={`flex items-center justify-between px-3 py-2.5 ${index % 2 === 0 ? 'bg-[var(--background)]' : 'bg-white'}`}>
+                <span className="font-medium text-[var(--text-muted)]">{item.type}</span>
+                <span className="min-w-8 text-right font-bold text-[var(--text-primary)]">{item.count}</span>
               </li>
             ))}
           </ul>
@@ -261,12 +258,12 @@ export function SuperAdminOverview() {
       </div>
 
       {/* Recent Registrations, Allocations & Activity Timeline */}
-      <section className="platform-activity-board overflow-hidden rounded-2xl border border-[#E8EBE7] bg-white shadow-[0_8px_24px_-14px_rgba(22,43,34,0.28)]" aria-label="Recent platform updates">
-        <div className="grid divide-y divide-[#E3E9E1] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+      <section className="platform-activity-board overflow-hidden rounded-2xl border border-[var(--surface-secondary)] bg-white shadow-[0_8px_24px_-14px_rgb(var(--text-primary-rgb) / 0.28)]" aria-label="Recent platform updates">
+        <div className="grid divide-y divide-[var(--border)] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         <section className="p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-navy-900">Recent Companies</h2>
-            <Link to="/app/organizations" className="text-xs font-semibold text-[#2e6b45] hover:underline">
+            <Link to="/app/organizations" className="text-xs font-semibold text-[var(--text-primary)] hover:underline">
               All
             </Link>
           </div>
@@ -277,7 +274,7 @@ export function SuperAdminOverview() {
                   <p className="truncate font-semibold text-navy-900">{c.name}</p>
                   <p className="truncate text-ink-500 capitalize">{c.type} · {c.email}</p>
                 </div>
-                <span className="ml-2 shrink-0 rounded-full bg-[#eaf3ec] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#203D30]">
+                <span className="ml-2 shrink-0 rounded-full bg-[var(--surface-secondary)] px-2 py-0.5 text-xs font-semibold uppercase text-[var(--text-primary)]">
                   {c.status}
                 </span>
               </li>
@@ -288,7 +285,7 @@ export function SuperAdminOverview() {
         <section className="p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-navy-900">Recent Allocations</h2>
-            <Link to="/app/space-allocation" className="text-xs font-semibold text-[#2e6b45] hover:underline">
+            <Link to="/app/space-allocation" className="text-xs font-semibold text-[var(--text-primary)] hover:underline">
               All
             </Link>
           </div>
@@ -300,9 +297,9 @@ export function SuperAdminOverview() {
                   <p className="truncate text-ink-500">Assigned to {a.companyName}</p>
                 </div>
                 <span
-                  className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                  className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${
                     a.status === 'active'
-                      ? 'bg-[#eaf3ec] text-[#203D30]'
+                      ? 'bg-[var(--surface-secondary)] text-[var(--text-primary)]'
                       : 'bg-mist-100 text-ink-500'
                   }`}
                 >
@@ -316,14 +313,14 @@ export function SuperAdminOverview() {
         <section className="p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-navy-900">Platform Activity</h2>
-            <Link to="/app/activity-logs" className="text-xs font-semibold text-[#2e6b45] hover:underline">
+            <Link to="/app/activity-logs" className="text-xs font-semibold text-[var(--text-primary)] hover:underline">
               Full log
             </Link>
           </div>
           <ul className="mt-4 space-y-3">
             {recentLogs.slice(0, 5).map((log) => (
               <li key={log.id} className="flex items-start gap-2.5 text-xs">
-                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[#E8EEE4] text-[#203D30]">
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[var(--surface-secondary)] text-[var(--text-primary)]">
                   {log.action.includes('allocated') ? (
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
@@ -332,7 +329,7 @@ export function SuperAdminOverview() {
                 </span>
                 <div className="min-w-0">
                   <p className="font-medium text-navy-900">{log.details}</p>
-                  <p className="text-[11px] text-ink-500">
+                  <p className="text-xs text-ink-500">
                     {log.actorName} · {new Date(log.timestamp).toLocaleDateString()}
                   </p>
                 </div>

@@ -5,9 +5,19 @@ import { DoorOpen } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArchEntranceHero } from '../components/landing/ArchEntranceHero';
 import { FloatingGlassNav } from '../components/landing/FloatingGlassNav';
-import { OrbitFeatureCards } from '../components/landing/OrbitFeatureCards';
+import { OrbitFeatureCardsInteractive } from '../components/landing/OrbitFeatureCardsInteractive';
+import { ReservationFaqCards } from '../components/landing/ReservationFaqCards';
 import { LandingFooterCompact as LandingFooter } from '../components/landing/LandingFooterCompact';
 import { useSession } from '../hooks/useSession';
+
+const SECTION_ANCHORS = {
+  'hero-arch': 'anchor-hero-arch',
+  'door-entrance': 'anchor-door-entrance',
+  story: 'anchor-story',
+  capabilities: 'anchor-capabilities',
+  'how-it-works': 'anchor-how-it-works',
+  faq: 'anchor-faq',
+};
 
 export function LandingPage() {
   const reduceMotion = useReducedMotion();
@@ -24,28 +34,57 @@ export function LandingPage() {
   const [activeSection, setActiveSection] = useState(initialScene === 'door' ? 'door-entrance' : 'hero-arch');
   const [doorClickedOpen, setDoorClickedOpen] = useState(false);
 
-  // Keep the door return link working, but start at the top after a browser reload.
+  const scrollToAnchor = useCallback((id, behavior = 'smooth') => {
+    if (id === 'hero-arch') {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    const anchorId = SECTION_ANCHORS[id] || id;
+    const anchor = document.getElementById(anchorId);
+    if (anchor) {
+      let top = anchor.getBoundingClientRect().top + window.scrollY;
+      if (id === 'faq') {
+        const flow = document.getElementById('how-it-works');
+        const flowAnchor = document.getElementById(SECTION_ANCHORS['how-it-works']);
+        if (flow && flowAnchor) {
+          top = flowAnchor.getBoundingClientRect().top + window.scrollY +
+            anchor.getBoundingClientRect().top - flow.getBoundingClientRect().top;
+        }
+      }
+      window.scrollTo({ top, behavior });
+    }
+  }, []);
+
   useEffect(() => {
     if (initialScene === 'door') {
-      document.getElementById('door-entrance')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      window.requestAnimationFrame(() => scrollToAnchor('door-entrance', 'auto'));
     } else if (isPageReload) {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
     return () => {
       doorTimelineRef.current?.kill();
     };
-  }, [initialScene, isPageReload]);
+  }, [initialScene, isPageReload, scrollToAnchor]);
 
-  // Single continuous scroll spy across Arch Hero -> Emerald Door -> Capabilities
+  // Continuous scroll spy using normal-flow anchor markers
   useEffect(() => {
     const handleScroll = () => {
-      const capabilitiesEl = document.getElementById('capabilities');
-      const doorEl = document.getElementById('door-entrance');
       const triggerLine = window.innerHeight * 0.45;
+      const faqAnchor = document.getElementById(SECTION_ANCHORS.faq);
+      const flowAnchor = document.getElementById(SECTION_ANCHORS['how-it-works']);
+      const capAnchor = document.getElementById(SECTION_ANCHORS.capabilities);
+      const storyAnchor = document.getElementById(SECTION_ANCHORS.story);
+      const doorAnchor = document.getElementById(SECTION_ANCHORS['door-entrance']);
 
-      if (capabilitiesEl && capabilitiesEl.getBoundingClientRect().top <= triggerLine) {
+      if (faqAnchor && faqAnchor.getBoundingClientRect().top <= triggerLine) {
+        setActiveSection('faq');
+      } else if (flowAnchor && flowAnchor.getBoundingClientRect().top <= triggerLine) {
+        setActiveSection('how-it-works');
+      } else if (capAnchor && capAnchor.getBoundingClientRect().top <= triggerLine) {
         setActiveSection('capabilities');
-      } else if (doorEl && doorEl.getBoundingClientRect().top <= triggerLine) {
+      } else if (storyAnchor && storyAnchor.getBoundingClientRect().top <= triggerLine) {
+        setActiveSection('story');
+      } else if (doorAnchor && doorAnchor.getBoundingClientRect().top <= triggerLine) {
         setActiveSection('door-entrance');
       } else {
         setActiveSection('hero-arch');
@@ -57,7 +96,7 @@ export function LandingPage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleDoorClick = () => {
+  const handleDoorClick = useCallback(() => {
     if (session) {
       navigate('/app/dashboard');
       return;
@@ -85,9 +124,9 @@ export function LandingPage() {
     tl.to('.door-wall-copy', { opacity: 0, y: -14, duration: 0.35, ease: 'power2.out' }, 0)
       .to('.door-leaf-hinge', { rotateY: -82, duration: 0.72, ease: 'power2.inOut' }, 0)
       .to('.door-leaf-hinge', { opacity: 0, duration: 0.2, ease: 'power1.out' }, 0.56)
-      .to('.door-camera-rig', { scale: 3.15, transformOrigin: '65.6% 49%', duration: 0.85, ease: 'power2.in' }, 1.04)
-      .to('.door-dark-veil', { opacity: 1, duration: 0.45, ease: 'power1.in' }, 1.44);
-  };
+      .to('.door-camera-rig', { scale: 3.1, transformOrigin: '71.43% 51.72%', duration: 0.85, ease: 'power2.in' }, 0.96)
+      .to('.door-dark-veil', { opacity: 1, duration: 0.42, ease: 'power1.in' }, 1.38);
+  }, [navigate, reduceMotion, session]);
 
   const navigateToSection = useCallback(
     (id) => {
@@ -97,63 +136,45 @@ export function LandingPage() {
           navigate('/app/dashboard');
           return;
         }
-
-        document.getElementById('door-entrance')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        scrollToAnchor('door-entrance', 'auto');
         window.setTimeout(() => handleDoorClick(), reduceMotion ? 0 : 80);
         return;
       }
-      if (id === 'hero-arch') {
-        window.scrollTo({ top: 0, behavior });
-        return;
-      }
-      if (id === 'door-entrance' || id === 'capabilities') {
-        document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' });
+      if (id in SECTION_ANCHORS) {
+        scrollToAnchor(id, behavior);
       }
     },
-    [navigate, reduceMotion, session],
+    [handleDoorClick, navigate, reduceMotion, scrollToAnchor, session],
+  );
+  const continueToEntrance = useCallback(
+    () => navigateToSection('door-entrance'),
+    [navigateToSection],
   );
 
   return (
-    <div className="relative min-h-screen overflow-x-clip" style={{ background: 'var(--sf-canvas)' }}>
+    <div className="sf-deck relative min-h-screen overflow-x-clip" style={{ background: 'var(--sf-canvas)' }}>
       <FloatingGlassNav activeSection={activeSection} onNavigateSection={navigateToSection} />
 
-      {/* ══════════════════════════════════════════════════════════
-          STAGE 1: SCROLL-DRIVEN ARCH LOUNGE -> MEETING ROOM
-         ══════════════════════════════════════════════════════════ */}
-      <ArchEntranceHero onExploreMore={() => navigateToSection('door-entrance')} />
+      {/* Layer 1: Arch entrance hero */}
+      <div id={SECTION_ANCHORS['hero-arch']} className="sf-deck-anchor" aria-hidden="true" />
+      <ArchEntranceHero onExploreMore={continueToEntrance} />
 
-      {/* ══════════════════════════════════════════════════════════
-          STAGE 2: EMERALD DOOR ENTRANCE
-         ══════════════════════════════════════════════════════════ */}
+      {/* Layer 2: Architectural meeting-room entrance */}
+      <div id={SECTION_ANCHORS['door-entrance']} className="sf-deck-anchor" aria-hidden="true" />
       <section
         id="door-entrance"
         aria-label="Meeting room architectural entrance"
-        className="door-stage-wrapper relative flex h-screen w-full items-center justify-center overflow-hidden"
+        className="sf-deck-layer sf-deck-layer--door sf-stack-panel door-stage-wrapper flex items-center justify-center"
       >
-        {/* Top & bottom architectural gradient feathers for seamless section blending */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-28"
-          style={{
-            background: 'linear-gradient(180deg, rgba(14, 24, 19, 0.34) 0%, rgba(14, 24, 19, 0.12) 45%, transparent 100%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28"
-          style={{
-            background: 'linear-gradient(180deg, transparent 0%, #EDE8DF 100%)',
-          }}
-        />
         <div className="door-camera-rig door-stage-frame" style={{ perspective: 1200 }}>
           <img
-            src="/images/door-scene-open.png"
-            alt="Architectural room with the emerald meeting room door open into a dark interior"
+            src="/images/door-scene-open.jpg"
+            alt="Warm ivory architectural wall with a cocoa meeting room door open into a paneled interior"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           />
           <img
             src="/images/door-scene-closed.jpg"
-            alt="Architectural cream wall with closed emerald-green and brass meeting room door"
+            alt="Warm ivory architectural wall with a closed cocoa meeting room door and clay-colored details"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover"
             style={{ opacity: doorClickedOpen ? 0 : 1, transition: 'opacity 0.08s linear' }}
           />
@@ -167,7 +188,7 @@ export function LandingPage() {
             aria-label={
               doorClickedOpen
                 ? 'Opening meeting room door to sign in'
-                : 'Click the emerald door to open it and enter SpaceFlow'
+                : 'Click the cocoa-colored door to open it and enter SpaceFlow'
             }
           >
             <span className="sr-only">
@@ -176,39 +197,22 @@ export function LandingPage() {
           </button>
         </div>
 
-        {/* Architectural Wall Copy */}
-        <div className="door-wall-copy pointer-events-none absolute inset-x-0 top-24 z-10 mx-auto max-w-6xl px-5 sm:top-auto sm:px-10">
-          <div
-            className="pointer-events-auto max-w-md rounded-3xl p-6 sm:p-7"
-            style={{
-              background: 'linear-gradient(145deg, rgba(247,248,244,0.86) 0%, rgba(232,238,228,0.66) 100%)',
-              backdropFilter: 'blur(18px)',
-              WebkitBackdropFilter: 'blur(18px)',
-              border: '1px solid rgba(255,255,255,0.78)',
-              boxShadow: '0 22px 48px -12px rgba(22,43,34,0.16)',
-            }}
-          >
-            <span
-              className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em]"
-              style={{ color: 'var(--sf-forest)' }}
-            >
-              <span className="h-px w-6" style={{ background: 'var(--sf-forest)' }} />
-              Your Space Awaits
-            </span>
+        {/* Clean editorial wall copy (no decorative box/eyebrow) */}
+        <div className="door-wall-copy pointer-events-none absolute inset-x-0 top-24 z-10 mx-auto max-w-6xl px-6 sm:top-auto sm:px-10">
+          <div className="pointer-events-auto max-w-md">
             <h2
-              className="mt-3 text-balance text-2xl font-bold leading-[1.08] tracking-[-0.03em] sm:text-3xl"
-              style={{ color: 'var(--sf-navy)' }}
+              className="text-balance text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-4xl"
+              style={{ color: 'var(--sf-teal)' }}
             >
-              One door away from a calmer workday.
+              Sign in to your organization portal.
             </h2>
-            <p className="mt-3 text-sm leading-6" style={{ color: 'var(--sf-ink-muted)' }}>
-              Click the emerald door to step inside your organization&apos;s workspace portal, or scroll down to
-              explore SpaceFlow&apos;s capabilities.
+            <p className="mt-3 text-sm leading-6 sm:text-base" style={{ color: 'var(--sf-ink-muted)' }}>
+              Open the door to access your company&apos;s room schedules, desk reservations, and approval queue.
             </p>
             <button
               type="button"
               onClick={handleDoorClick}
-              className="forest-pill-button mt-5 inline-flex min-h-[42px] items-center gap-2 px-5 py-2.5 text-xs"
+              className="forest-pill-button mt-6 inline-flex min-h-[44px] items-center gap-2 px-6 py-2.5 text-xs"
             >
               <DoorOpen className="h-4 w-4" aria-hidden="true" />
               <span>{doorClickedOpen ? 'Opening door…' : 'Open the door'}</span>
@@ -221,20 +225,109 @@ export function LandingPage() {
           aria-hidden="true"
           className="door-dark-veil pointer-events-none absolute inset-0 z-20 opacity-0"
           style={{
-            background: 'radial-gradient(circle at 65.6% 49%, rgba(8,14,11,0.92) 0%, rgba(4,9,7,0.98) 72%)',
+            background: 'radial-gradient(circle at 71.43% 51.72%, rgb(var(--sf-deep-rgb) / 0.94) 0%, rgb(var(--sf-deep-rgb) / 0.99) 72%)',
           }}
         />
       </section>
 
-      {/* ══════════════════════════════════════════════════════════
-          CAPABILITY CARDS
-         ══════════════════════════════════════════════════════════ */}
-      <OrbitFeatureCards />
+      {/* Layer 3: Workspace arrangement */}
+      <div id={SECTION_ANCHORS.story} className="sf-deck-anchor" aria-hidden="true" />
+      <section
+        id="story"
+        className="sf-deck-layer sf-deck-layer--story sf-stack-panel sf-story-section"
+        aria-labelledby="story-title"
+      >
+        <div className="sf-story-image sf-card-3d">
+          <img
+            src="/assets/spaces/the-studio.jpg"
+            alt="Sunlit studio workspace with shared tables and meeting areas"
+            loading="lazy"
+          />
+          <span className="sf-story-image-caption">Shared desks &amp; meeting rooms</span>
+        </div>
+        <div className="sf-story-copy">
+          <h2 id="story-title">Every shared space in one schedule.</h2>
+          <p>
+            From focused individual desks to multi-person boardrooms, teams can check live room availability,
+            review seating capacity, and reserve time without back-and-forth messages.
+          </p>
+          <a
+            href="#faq"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateToSection('faq');
+            }}
+            className="sf-story-link"
+          >
+            See how reservations work <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
 
-      {/* ══════════════════════════════════════════════════════════
-          FOOTER
-         ══════════════════════════════════════════════════════════ */}
-      <LandingFooter onNavigateSection={navigateToSection} />
+      {/* Solution & Value: Scroll-driven orbital cards */}
+      <div id={SECTION_ANCHORS.capabilities} className="sf-deck-anchor" aria-hidden="true" />
+      <div className="relative z-[45]">
+        <OrbitFeatureCardsInteractive />
+      </div>
+
+      {/* Layer 4: Reservation workflow and FAQs */}
+      <div id={SECTION_ANCHORS['how-it-works']} className="sf-deck-anchor" aria-hidden="true" />
+      <section
+        id="how-it-works"
+        className="sf-deck-layer sf-deck-layer--flow sf-stack-panel sf-flow-section flex flex-col justify-center"
+        aria-labelledby="flow-title"
+      >
+        <div className="sf-flow-heading">
+          <h2 id="flow-title">How reservations work</h2>
+          <p>Three clear steps from checking room availability to arriving on site.</p>
+        </div>
+        <div className="sf-flow-steps">
+          {[
+            ['01', 'Check availability', 'Filter rooms and desks by date, time, seating capacity, and floor.'],
+            ['02', 'Submit a booking', 'Reserve immediately or route requests through your organization approval chain.'],
+            ['03', 'Check in on arrival', 'Confirm attendance at the room or desk so team schedules stay accurate.'],
+          ].map(([number, title, description]) => (
+            <article className="sf-flow-step" key={number}>
+              <span className="sf-flow-number">{number}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+        <div id={SECTION_ANCHORS.faq} className="sf-deck-anchor" aria-hidden="true" />
+        <ReservationFaqCards />
+
+        {/* Call to action */}
+        <div className="mx-auto mt-16 w-full max-w-[860px] rounded-[20px] border border-[var(--brand-primary)]/25 bg-[var(--surface)] p-8 text-center shadow-soft sm:p-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
+            Ready when your team is
+          </p>
+          <h3 className="mt-2 font-editorial text-[clamp(1.75rem,3vw,2.35rem)] font-medium tracking-[-0.02em] text-[var(--text-primary)]">
+            Bring calm order to every shared room and desk.
+          </h3>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigateToSection('login')}
+              className="inline-flex min-h-12 items-center justify-center rounded-[11px] bg-[var(--accent-yellow)] px-6 text-[15px] font-semibold text-[var(--accent-yellow-ink)] shadow-soft transition-colors hover:bg-[var(--accent-yellow-hover)]"
+            >
+              Sign in to workspace
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/register-organization')}
+              className="inline-flex min-h-12 items-center justify-center rounded-[11px] border border-[var(--border)] bg-[var(--surface)] px-6 text-[15px] font-semibold text-[var(--brand-deep)] transition-colors hover:bg-[var(--brand-pale)]"
+            >
+              Register organization
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <div className="relative z-[70]">
+        <LandingFooter onNavigateSection={navigateToSection} />
+      </div>
     </div>
   );
 }

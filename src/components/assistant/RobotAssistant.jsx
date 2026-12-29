@@ -110,7 +110,7 @@ export function RobotAssistant() {
               <div className="relative min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <h2 id="orbit-title" className="font-bold">Orbit</h2>
-                  <span className="rounded-full bg-brand-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-100">Demo guide</span>
+                  <span className="rounded-full bg-brand-500/20 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-brand-100">Demo guide</span>
                 </div>
                 <p className="mt-1 text-xs text-slate-300">Workspace guidance, not live AI</p>
               </div>
@@ -197,7 +197,7 @@ export function RobotAssistant() {
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
                 </button>
               </form>
-              <p className="mt-2 px-1 text-center text-[10px] leading-4 text-ink-500">
+              <p className="mt-2 px-1 text-center text-xs leading-4 text-ink-500">
                 Demo guidance only. Orbit never submits bookings; reservations require review and confirmation.
               </p>
             </div>

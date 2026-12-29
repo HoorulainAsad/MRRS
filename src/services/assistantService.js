@@ -108,7 +108,7 @@ export async function getAssistantResponse(session, message, repository = mockRe
       };
     }
     return {
-      text: 'No reusable spaces are visible in your current scope. An organization administrator can review catalog access; this chat cannot submit a reservation.',
+      text: 'No reusable spaces are visible in your current scope. An organization administrator can review catalog access; no booking has been submitted.',
       suggestions: BASE_SUGGESTIONS,
     };
   }

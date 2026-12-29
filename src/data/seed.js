@@ -50,10 +50,10 @@ function notificationPair(reservation, suffix, message, timestamp) {
 }
 
 /** A fresh deterministic graph for every repository/test instance. */
-export function createSeedState() {
+export function createSeedState({ includeSampleData = true } = {}) {
   const companies = [
-    { id: NORTH, name: 'Northstar Labs', type: 'enterprise' },
-    { id: ACADEMY, name: 'Greenfield Academy', type: 'education' },
+    { id: NORTH, name: 'Northstar Labs', type: 'enterprise', isDemo: true },
+    { id: ACADEMY, name: 'Greenfield Academy', type: 'education', isDemo: true },
   ];
 
   const departments = [
@@ -335,9 +335,9 @@ export function createSeedState() {
     users,
     memberships,
     roleAssignments,
-    resources,
-    reservations,
-    history,
-    notifications,
+    resources: includeSampleData ? resources : [],
+    reservations: includeSampleData ? reservations : [],
+    history: includeSampleData ? history : [],
+    notifications: includeSampleData ? notifications : [],
   };
 }

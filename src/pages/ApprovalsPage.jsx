@@ -279,7 +279,7 @@ export function ApprovalsPage() {
                     </span>
                     <StatusBadge status={res.status} />
                     {res.priority && res.priority !== 'normal' && (
-                      <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-700">
+                      <span className="rounded-full bg-[var(--error-soft)] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[var(--error)]">
                         {res.priority} priority
                       </span>
                     )}
@@ -309,7 +309,7 @@ export function ApprovalsPage() {
                   {/* Multi-step Workflow Progress Bar */}
                   {policy?.requiresApproval && policy.steps.length > 0 && (
                     <div className="pt-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-ink-400 mb-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-ink-400 mb-2">
                         Approval Chain:
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
@@ -345,7 +345,7 @@ export function ApprovalsPage() {
                   )}
 
                   {res.status === RESERVATION_STATUS.rejected && res.rejectionReason && (
-                    <div className="mt-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 font-medium">
+                    <div className="mt-2 rounded-2xl border border-[var(--error)]/30 bg-[var(--error-soft)] p-3 text-xs text-rose-800 font-medium">
                       <span className="font-bold">Rejection Note:</span> {res.rejectionReason}
                     </div>
                   )}
@@ -357,7 +357,7 @@ export function ApprovalsPage() {
                     <Button
                       variant="secondary"
                       onClick={() => setRejectingItem(res)}
-                      className="gap-1.5 border-rose-200 text-rose-700 hover:bg-rose-50 text-xs px-4 py-2.5"
+                      className="gap-1.5 border-[var(--error)]/30 text-[var(--error)] hover:bg-[var(--error-soft)] text-xs px-4 py-2.5"
                     >
                       <XCircle className="h-4 w-4" />
                       Reject
@@ -423,7 +423,7 @@ export function ApprovalsPage() {
                     placeholder="Provide a clear explanation for the requester..."
                     className="mt-1.5 w-full rounded-2xl border border-line bg-mist-50/50 px-4 py-2 text-xs font-medium text-navy-900 focus:border-sage-500 focus:bg-white focus:outline-none"
                   />
-                  <p className="mt-1 text-[11px] text-ink-400">
+                  <p className="mt-1 text-xs text-ink-400">
                     The requester will receive an automated notification with this explanation.
                   </p>
                 </div>
@@ -436,7 +436,7 @@ export function ApprovalsPage() {
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" className="bg-rose-600 text-white hover:bg-rose-700">
+                  <Button type="submit" className="bg-[var(--error)] text-white hover:bg-[var(--error)]">
                     Confirm Rejection
                   </Button>
                 </div>

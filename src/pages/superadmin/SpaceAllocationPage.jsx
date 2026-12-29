@@ -107,7 +107,7 @@ export function SpaceAllocationPage() {
   return (
     <div className="space-y-6 pb-10">
       <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8EEE4] px-2.5 py-1 text-[11px] font-semibold text-[#203D30]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]">
           <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
           Space Allocation Management
         </span>
@@ -124,8 +124,8 @@ export function SpaceAllocationPage() {
           role={feedback.type === 'error' ? 'alert' : 'status'}
           className={`flex items-center justify-between rounded-xl border px-4 py-3 text-xs font-semibold ${
             feedback.type === 'error'
-              ? 'border-[#D97777]/40 bg-[#fdf0f0] text-[#991b1b]'
-              : 'border-[#5aa66b]/40 bg-[#edf5ef] text-[#203D30]'
+              ? 'border-[var(--error)]/40 bg-[var(--error-soft)] text-[var(--error)]'
+              : 'border-[var(--text-primary)]/40 bg-[var(--success-soft)] text-[var(--text-primary)]'
           }`}
         >
           <span>{feedback.message}</span>
@@ -141,14 +141,14 @@ export function SpaceAllocationPage() {
         <div className="mt-4 grid gap-6 lg:grid-cols-3">
           {/* Step 1: Select Active Company */}
           <div className="space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#2e6b45]">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
               1. Select Active Company
             </p>
             <select
               value={selectedCompanyId}
               onChange={(e) => setSelectedCompanyId(e.target.value)}
               aria-label="Select active company"
-              className="w-full rounded-xl border border-line bg-[#F7F8F4] px-3 py-2.5 text-sm font-medium text-navy-900"
+              className="w-full rounded-xl border border-line bg-[var(--background)] px-3 py-2.5 text-sm font-medium text-navy-900"
             >
               <option value="">Choose an active company…</option>
               {activeCompanies.map((c) => (
@@ -159,9 +159,9 @@ export function SpaceAllocationPage() {
             </select>
 
             {selectedCompany ? (
-              <div className="rounded-xl border border-line bg-[#F7F8F4] p-3 text-xs">
+              <div className="rounded-xl border border-line bg-[var(--background)] p-3 text-xs">
                 <div className="flex items-center gap-2 font-semibold text-navy-900">
-                  <Building2 className="h-4 w-4 text-[#2e6b45]" />
+                  <Building2 className="h-4 w-4 text-[var(--text-primary)]" />
                   {selectedCompany.name}
                 </div>
                 <p className="mt-1 text-ink-500">{selectedCompany.email}</p>
@@ -175,7 +175,7 @@ export function SpaceAllocationPage() {
 
           {/* Step 2: Select Available Central Spaces */}
           <div className="space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#2e6b45]">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
               2. Select Available Spaces ({availableSpaces.length})
             </p>
             {availableSpaces.length === 0 ? (
@@ -190,14 +190,14 @@ export function SpaceAllocationPage() {
                     <label
                       key={sp.id}
                       className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs transition-colors ${
-                        checked ? 'border-[#2e6b45] bg-[#eaf3ec]/50' : 'border-line bg-white hover:bg-[#F7F8F4]'
+                        checked ? 'border-[var(--text-primary)] bg-[var(--surface-secondary)]/50' : 'border-line bg-white hover:bg-[var(--background)]'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleSpace(sp.id)}
-                        className="mt-0.5 accent-[#203D30]"
+                        className="mt-0.5 accent-[var(--text-primary)]"
                       />
                       <div className="min-w-0">
                         <p className="font-semibold text-navy-900">{sp.name}</p>
@@ -215,10 +215,10 @@ export function SpaceAllocationPage() {
           {/* Step 3: Review & Confirm */}
           <div className="flex flex-col justify-between space-y-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#2e6b45]">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                 3. Review &amp; Confirm
               </p>
-              <div className="mt-3 rounded-xl bg-[#F7F8F4] p-3 text-xs">
+              <div className="mt-3 rounded-xl bg-[var(--background)] p-3 text-xs">
                 <p className="text-ink-600">
                   Target: <strong className="text-navy-900">{selectedCompany?.name || 'None selected'}</strong>
                 </p>
@@ -238,7 +238,7 @@ export function SpaceAllocationPage() {
             <button
               type="submit"
               disabled={!selectedCompanyId || selectedSpaceIds.length === 0}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#203D30] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#2e6b45] disabled:opacity-45"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--text-primary)] disabled:opacity-45"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               Confirm Allocation
@@ -259,13 +259,13 @@ export function SpaceAllocationPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter by space or company…"
-                className="rounded-xl border border-line bg-[#F7F8F4] py-1.5 pl-8 pr-3 text-xs"
+                className="rounded-xl border border-line bg-[var(--background)] py-1.5 pl-8 pr-3 text-xs"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-line bg-[#F7F8F4] px-3 py-1.5 text-xs font-semibold text-navy-900"
+              className="rounded-xl border border-line bg-[var(--background)] px-3 py-1.5 text-xs font-semibold text-navy-900"
             >
               <option value="active">Active</option>
               <option value="revoked">Revoked</option>
@@ -276,7 +276,7 @@ export function SpaceAllocationPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-sm">
-            <thead className="border-b border-line bg-[#F7F8F4] text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
+            <thead className="border-b border-line bg-[var(--background)] text-xs font-bold uppercase tracking-[0.12em] text-ink-500">
               <tr>
                 <th className="px-5 py-3">Central Space</th>
                 <th className="px-5 py-3">Company</th>
@@ -287,7 +287,7 @@ export function SpaceAllocationPage() {
             </thead>
             <tbody className="divide-y divide-line">
               {filteredAllocations.map((alloc) => (
-                <tr key={alloc.id} className="hover:bg-[#F7F8F4]/60">
+                <tr key={alloc.id} className="hover:bg-[var(--background)]/60">
                   <td className="px-5 py-3.5">
                     <p className="font-semibold text-navy-900">{alloc.space?.name || alloc.spaceId}</p>
                     <p className="text-xs text-ink-500">
@@ -302,9 +302,9 @@ export function SpaceAllocationPage() {
                   </td>
                   <td className="px-5 py-3.5">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase ${
                         alloc.status === 'active'
-                          ? 'bg-[#eaf3ec] text-[#203D30]'
+                          ? 'bg-[var(--surface-secondary)] text-[var(--text-primary)]'
                           : 'bg-mist-100 text-ink-500'
                       }`}
                     >
@@ -316,7 +316,7 @@ export function SpaceAllocationPage() {
                       <button
                         type="button"
                         onClick={() => handleRevoke(alloc)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-[#a33b3b] hover:bg-[#fdf0f0]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-[var(--error)] hover:bg-[var(--error-soft)]"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         Revoke

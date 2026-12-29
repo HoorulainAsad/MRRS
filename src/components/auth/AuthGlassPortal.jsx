@@ -103,7 +103,7 @@ export function AuthGlassPortal({ onBackToDoor, backLabel = '← Back to the doo
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(135deg, rgba(22, 30, 25, 0.42) 0%, rgba(32, 61, 48, 0.22) 50%, rgba(247, 248, 244, 0.36) 100%)',
+            'linear-gradient(135deg, rgb(var(--action-primary-hover-rgb) / 0.42) 0%, rgb(var(--text-primary-rgb) / 0.22) 50%, rgb(var(--background-rgb) / 0.36) 100%)',
           backdropFilter: 'blur(5px)',
           WebkitBackdropFilter: 'blur(5px)',
         }}
@@ -117,7 +117,7 @@ export function AuthGlassPortal({ onBackToDoor, backLabel = '← Back to the doo
         >
           <div
             className="mb-6 grid grid-cols-2 rounded-full p-1"
-            style={{ background: 'rgba(32, 61, 48, 0.08)' }}
+            style={{ background: 'rgb(var(--text-primary-rgb) / 0.08)' }}
             role="tablist"
             aria-label="Authentication mode"
           >
@@ -150,7 +150,7 @@ export function AuthGlassPortal({ onBackToDoor, backLabel = '← Back to the doo
               >
                 <span
                   className="mx-auto grid h-14 w-14 place-items-center rounded-full"
-                  style={{ background: 'rgba(32, 61, 48, 0.12)', color: 'var(--forest)' }}
+                  style={{ background: 'rgb(var(--text-primary-rgb) / 0.12)', color: 'var(--forest)' }}
                 >
                   <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
                 </span>
@@ -208,7 +208,7 @@ export function AuthGlassPortal({ onBackToDoor, backLabel = '← Back to the doo
                     />
                   ) : (
                     <label className="block">
-                      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+                      <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
                         Demo role
                       </span>
                       <select
@@ -301,7 +301,7 @@ export function AuthGlassPortal({ onBackToDoor, backLabel = '← Back to the doo
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={reduceMotion ? false : { opacity: 0, height: 0 }}
                         className="overflow-hidden rounded-lg px-3 py-2 text-xs"
-                        style={{ background: 'rgba(32, 61, 48, 0.1)', color: 'var(--ink-dark)' }}
+                        style={{ background: 'rgb(var(--text-primary-rgb) / 0.1)', color: 'var(--ink-dark)' }}
                       >
                         Every demo account uses the password <strong>demo123</strong>.
                       </motion.p>
@@ -312,7 +312,7 @@ export function AuthGlassPortal({ onBackToDoor, backLabel = '← Back to the doo
                     <p
                       role="alert"
                       className="rounded-xl px-3.5 py-2.5 text-sm"
-                      style={{ background: 'rgba(231,142,107,0.2)', color: '#8a3c22', border: '1px solid rgba(231,142,107,0.5)' }}
+                      style={{ background: 'rgb(var(--error-rgb) / 0.2)', color: 'var(--error)', border: '1px solid rgb(var(--error-rgb) / 0.5)' }}
                     >
                       {error}
                     </p>
@@ -339,10 +339,10 @@ export function AuthGlassPortal({ onBackToDoor, backLabel = '← Back to the doo
                     {mode === 'register' ? 'Log in' : 'Sign up'}
                   </button>
                 </p>
-                <p className="mb-0 mt-2.5 text-center text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+                <p className="mb-0 mt-2.5 text-center text-xs" style={{ color: 'var(--ink-muted)' }}>
                   New organization? <Link to="/register-organization" className="font-semibold underline" style={{ color: 'var(--forest)' }}>View registration preview</Link>
                 </p>
-                <p className="mb-0 mt-2 text-center text-[11px] opacity-75" style={{ color: 'var(--ink-muted)' }}>
+                <p className="mb-0 mt-2 text-center text-xs opacity-75" style={{ color: 'var(--ink-muted)' }}>
                   Demo data only — sign in to reserve a space.
                 </p>
               </motion.div>
@@ -356,7 +356,7 @@ export function AuthGlassPortal({ onBackToDoor, backLabel = '← Back to the doo
           type="button"
           onClick={onBackToDoor}
           className="fixed bottom-6 z-[3] flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-transform hover:-translate-y-0.5"
-          style={{ left: 'clamp(24px, 4vw, 48px)', background: 'rgba(255,255,255,0.88)', color: 'var(--forest)', border: 'none', cursor: 'pointer', boxShadow: '0 10px 24px rgba(16,36,26,0.2)' }}
+          style={{ left: 'clamp(24px, 4vw, 48px)', background: 'rgb(var(--surface-rgb) / 0.88)', color: 'var(--forest)', border: 'none', cursor: 'pointer', boxShadow: '0 10px 24px rgb(var(--action-primary-hover-rgb) / 0.2)' }}
         >
           {backLabel}
         </button>

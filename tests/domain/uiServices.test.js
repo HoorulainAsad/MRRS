@@ -5,9 +5,34 @@ import { MockRepository } from '../../src/data/mockRepository.js';
 import { createSeedState } from '../../src/data/seed.js';
 import { getAssistantResponse, getAssistantSuggestions } from '../../src/services/assistantService.js';
 import { getDashboardData } from '../../src/services/dashboardService.js';
-import { getDemoSession } from '../../src/services/sessionService.js';
+import { getDemoAccounts, getDemoSession } from '../../src/services/sessionService.js';
 
 describe('tenant-scoped UI services', () => {
+  it('starts the application repository without sample workspace records while retaining demo login accounts', () => {
+    const repository = new MockRepository();
+
+    expect(repository.listCompanies()).toEqual([]);
+    expect(repository.listResources('company-northstar')).toEqual([]);
+    expect(repository.listReservations('company-northstar')).toEqual([]);
+    expect(repository.listCentralSpaces()).toEqual([]);
+    expect(repository.listSpaceAllocations()).toEqual([]);
+    expect(repository.listUsers('company-northstar')).toEqual([]);
+    expect(getDemoAccounts()).not.toHaveLength(0);
+    expect(getDemoSession('user-north-employee').user.email).toBe('north.employee@demo.test');
+  });
+
+  it('shows an honest empty state for room occupancy when no rooms are configured', async () => {
+    const repository = new MockRepository();
+    const dashboard = await getDashboardData(getDemoSession('user-north-employee'), repository);
+
+    expect(dashboard.stats[0]).toMatchObject({
+      id: 'occupancy',
+      value: '—',
+      detail: 'No rooms in your authorized scope',
+    });
+    expect(dashboard.stats.find(({ id }) => id === 'available').value).toBe(0);
+  });
+
   it('requires explicit tenant reads and normalizes duplicate resource links', async () => {
     const repository = new MockRepository(createSeedState());
     expect(() => repository.listResources()).toThrow('explicit companyId');

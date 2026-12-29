@@ -19,10 +19,10 @@ import {
 } from '../../services/platformService';
 
 const STATUS_STYLE = {
-  available: 'bg-[#eaf3ec] text-[#203D30]',
-  allocated: 'bg-[#edf0f4] text-[#26364A]',
-  maintenance: 'bg-[#fdf3e0] text-[#9a6715]',
-  unavailable: 'bg-[#fdf0f0] text-[#a33b3b]',
+  available: 'bg-[var(--surface-secondary)] text-[var(--text-primary)]',
+  allocated: 'bg-[var(--success-soft)] text-[var(--text-primary)]',
+  maintenance: 'bg-[var(--brand-accent-soft)] text-[var(--brand-accent-dark)]',
+  unavailable: 'bg-[var(--error-soft)] text-[var(--error)]',
   archived: 'bg-mist-100 text-ink-500',
 };
 
@@ -135,7 +135,7 @@ export function SpaceInventoryPage() {
     <div className="space-y-6 pb-10">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8EEE4] px-2.5 py-1 text-[11px] font-semibold text-[#203D30]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]">
             <Boxes className="h-3.5 w-3.5" aria-hidden="true" />
             Central Space Inventory
           </span>
@@ -150,7 +150,7 @@ export function SpaceInventoryPage() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#203D30] px-4 py-2.5 text-xs font-semibold text-white shadow-soft hover:bg-[#2e6b45]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-soft hover:bg-[var(--text-primary)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Add Central Space
@@ -162,8 +162,8 @@ export function SpaceInventoryPage() {
           role={feedback.type === 'error' ? 'alert' : 'status'}
           className={`flex items-center justify-between rounded-xl border px-4 py-3 text-xs font-semibold ${
             feedback.type === 'error'
-              ? 'border-[#D97777]/40 bg-[#fdf0f0] text-[#991b1b]'
-              : 'border-[#5aa66b]/40 bg-[#edf5ef] text-[#203D30]'
+              ? 'border-[var(--error)]/40 bg-[var(--error-soft)] text-[var(--error)]'
+              : 'border-[var(--text-primary)]/40 bg-[var(--success-soft)] text-[var(--text-primary)]'
           }`}
         >
           <span>{feedback.message}</span>
@@ -182,7 +182,7 @@ export function SpaceInventoryPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by space name, building, type, or company…"
             aria-label="Search central spaces"
-            className="w-full rounded-xl border border-line bg-[#F7F8F4] py-2 pl-9 pr-3 text-sm text-navy-900 focus:border-[#2e6b45] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-line bg-[var(--background)] py-2 pl-9 pr-3 text-sm text-navy-900 focus:border-[var(--text-primary)] focus:bg-white focus:outline-none"
           />
         </div>
 
@@ -191,7 +191,7 @@ export function SpaceInventoryPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by status"
-            className="rounded-xl border border-line bg-[#F7F8F4] px-3 py-2 text-xs font-semibold text-navy-900"
+            className="rounded-xl border border-line bg-[var(--background)] px-3 py-2 text-xs font-semibold text-navy-900"
           >
             <option value="all">All Statuses</option>
             <option value="available">Available</option>
@@ -205,7 +205,7 @@ export function SpaceInventoryPage() {
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             aria-label="Filter by space type"
-            className="rounded-xl border border-line bg-[#F7F8F4] px-3 py-2 text-xs font-semibold text-navy-900"
+            className="rounded-xl border border-line bg-[var(--background)] px-3 py-2 text-xs font-semibold text-navy-900"
           >
             <option value="all">All Types</option>
             {spaceTypes.map((t) => (
@@ -221,13 +221,13 @@ export function SpaceInventoryPage() {
             <div>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2e6b45]">
+                  <span className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                     {sp.type}
                   </span>
                   <h2 className="mt-1 text-lg font-bold text-navy-900">{sp.name}</h2>
                 </div>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase ${
                     STATUS_STYLE[sp.status] || STATUS_STYLE.unavailable
                   }`}
                 >
@@ -246,7 +246,7 @@ export function SpaceInventoryPage() {
               {sp.facilities?.length > 0 ? (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {sp.facilities.map((fac) => (
-                    <span key={fac} className="rounded-md bg-[#F7F8F4] px-2 py-0.5 text-[11px] font-medium text-ink-600">
+                    <span key={fac} className="rounded-md bg-[var(--background)] px-2 py-0.5 text-xs font-medium text-ink-600">
                       {fac}
                     </span>
                   ))}
@@ -274,7 +274,7 @@ export function SpaceInventoryPage() {
                       <button
                         type="button"
                         onClick={() => changeStatus(sp, 'available')}
-                        className="rounded-lg border border-line p-1.5 text-[#203D30] hover:bg-[#eaf3ec]"
+                        className="rounded-lg border border-line p-1.5 text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]"
                         title="Mark available"
                         aria-label={`Mark ${sp.name} available`}
                       >
@@ -285,7 +285,7 @@ export function SpaceInventoryPage() {
                       <button
                         type="button"
                         onClick={() => changeStatus(sp, 'maintenance')}
-                        className="rounded-lg border border-line p-1.5 text-[#9a6715] hover:bg-[#fdf3e0]"
+                        className="rounded-lg border border-line p-1.5 text-[var(--brand-accent-dark)] hover:bg-[var(--brand-accent-soft)]"
                         title="Mark maintenance"
                         aria-label={`Mark ${sp.name} under maintenance`}
                       >
@@ -296,7 +296,7 @@ export function SpaceInventoryPage() {
                       <button
                         type="button"
                         onClick={() => changeStatus(sp, 'unavailable')}
-                        className="rounded-lg border border-line p-1.5 text-[#a33b3b] hover:bg-[#fdf0f0]"
+                        className="rounded-lg border border-line p-1.5 text-[var(--error)] hover:bg-[var(--error-soft)]"
                         title="Mark unavailable"
                         aria-label={`Mark ${sp.name} unavailable`}
                       >
@@ -323,7 +323,7 @@ export function SpaceInventoryPage() {
       </div>
 
       {formOpen ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-[#1a2535]/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[var(--action-primary-hover)]/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg rounded-2xl border border-line bg-white p-6 shadow-modal">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-navy-900">
@@ -434,7 +434,7 @@ export function SpaceInventoryPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#203D30] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2e6b45]"
+                  className="rounded-xl bg-[var(--text-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--text-primary)]"
                 >
                   {editing ? 'Save Changes' : 'Add Space'}
                 </button>

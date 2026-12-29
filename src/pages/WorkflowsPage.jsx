@@ -204,7 +204,7 @@ export function WorkflowsPage() {
                     />
                     <div>
                       <p className="text-xs font-bold text-navy-900">Instant Booking (No Approval)</p>
-                      <p className="text-[11px] text-ink-500">
+                      <p className="text-xs text-ink-500">
                         Requests are automatically confirmed if the time slot is free.
                       </p>
                     </div>
@@ -220,7 +220,7 @@ export function WorkflowsPage() {
                     />
                     <div>
                       <p className="text-xs font-bold text-navy-900">Multi-Step Review Chain</p>
-                      <p className="text-[11px] text-ink-500">
+                      <p className="text-xs text-ink-500">
                         Enforces Step 1 (Manager Review) then Step 2 (HOD Approval).
                       </p>
                     </div>

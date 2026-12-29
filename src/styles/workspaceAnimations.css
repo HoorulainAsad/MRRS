@@ -1,107 +1,63 @@
-/* SpaceFlow design tokens (60-30-10 rule), architectural stages, and Glassmorphism 2.0 surfaces. */
+/* Shared visual aliases and landing-page motion. */
 
 :root {
-  /* Legacy aliases preserved for existing app views & tests */
-  --forest: #203D30;
-  --forest-deep: #162B22;
-  --sage: #69766D;
-  --sage-soft: #E8EEE4;
-  --off-white: #F7F8F4;
-  --white: #FFFFFF;
-  --ink-dark: #1E2A24;
-  --ink-muted: #5C6860;
-  --terracotta: #B7775E;
+  /* Legacy aliases retained for existing landing components. */
+  --forest: var(--text-primary);
+  --forest-deep: var(--action-primary-hover);
+  --sage: var(--text-muted);
+  --sage-soft: var(--brand-accent);
+  --off-white: var(--background);
+  --white: var(--surface);
+  --ink-dark: var(--text-primary);
+  --ink-muted: var(--text-muted);
+  --terracotta: var(--brand-accent);
 
-  /* SpaceFlow 60-30-10 System Tokens */
-  --sf-canvas: #F7F8F4;         /* 60% Primary warm off-white base */
-  --sf-surface: #FFFFFF;        /* 60% Elevated crisp surface */
-  --sf-plaster: #EFECE4;        /* 60% Warm architectural plaster */
-  --sf-sage-soft: #E8EEE4;      /* 30% Soft sage supporting surface */
-  --sf-sage-line: #D5DDD0;      /* 30% Subtle sage divider */
-  --sf-navy: #26364A;           /* 30% Deep slate navy headings */
-  --sf-ink: #1E2A24;            /* 30% Primary dark ink */
-  --sf-ink-muted: #5C6860;      /* 30% Secondary muted ink */
-  --sf-forest: #203D30;         /* 10% Primary forest green accent */
-  --sf-forest-hover: #2E6B45;   /* 10% Interactive forest highlight */
-  --sf-brass: #B7A98F;          /* 10% Architectural brass trim */
+  --sf-canvas: var(--background);
+  --sf-surface: var(--surface);
+  --sf-plaster: var(--surface-secondary);
+  --sf-sage-soft: var(--surface-secondary);
+  --sf-sage-line: var(--border);
+  --sf-navy: var(--text-primary);
+  --sf-ink: var(--text-primary);
+  --sf-ink-muted: var(--text-muted);
+  --sf-forest: var(--text-primary);
+  --sf-forest-hover: var(--action-primary-hover);
+  --sf-brass: var(--brand-accent);
 
-  /* Glassmorphism 2.0 Tokens */
-  --sf-glass-bg: linear-gradient(
-    145deg,
-    rgba(247, 248, 244, 0.78) 0%,
-    rgba(232, 238, 228, 0.48) 100%
-  );
-  --sf-glass-card-bg: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.84) 0%,
-    rgba(247, 248, 244, 0.72) 100%
-  );
-  --sf-glass-border: rgba(255, 255, 255, 0.72);
-  --sf-glass-border-outer: rgba(32, 61, 48, 0.12);
-  --sf-glass-shadow:
-    0 24px 56px -12px rgba(22, 43, 34, 0.18),
-    0 4px 16px -4px rgba(22, 43, 34, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 1px 0 0 rgba(255, 255, 255, 0.45);
+  --sf-glass-bg: var(--surface);
+  --sf-glass-card-bg: var(--surface);
+  --sf-glass-border: var(--border);
+  --sf-glass-border-outer: var(--border);
+  --sf-glass-shadow: none;
 }
 
-/* ---- Floating Glass Navigation (V10-inspired, SpaceFlow neutral palette) ---- */
+/* ---- Landing navigation ---- */
 .floating-glass-nav {
-  background: linear-gradient(
-    135deg,
-    rgba(247, 248, 244, 0.82) 0%,
-    rgba(232, 238, 228, 0.68) 100%
-  );
-  backdrop-filter: blur(20px) saturate(120%);
-  -webkit-backdrop-filter: blur(20px) saturate(120%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow:
-    0 14px 36px -10px rgba(22, 43, 34, 0.16),
-    0 2px 8px -2px rgba(22, 43, 34, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
 }
 
-/* ---- Glassmorphism 2.0 left tools panel ---- */
 .glass-tools-panel {
-  background: linear-gradient(
-    145deg,
-    rgba(247, 248, 244, 0.68) 0%,
-    rgba(225, 230, 220, 0.42) 100%
-  );
-  backdrop-filter: blur(26px) saturate(120%);
-  -webkit-backdrop-filter: blur(26px) saturate(120%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow:
-    0 28px 64px -12px rgba(22, 43, 34, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 1px 0 0 rgba(255, 255, 255, 0.45);
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 
-/* ---- Glassmorphism 2.0 right auth card ---- */
 .glass-auth-card {
   background: var(--sf-glass-card-bg);
-  backdrop-filter: blur(28px) saturate(120%);
-  -webkit-backdrop-filter: blur(28px) saturate(120%);
-  border: 1px solid rgba(255, 255, 255, 0.86);
-  box-shadow:
-    0 28px 68px -14px rgba(22, 43, 34, 0.22),
-    0 4px 16px -4px rgba(22, 43, 34, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(32, 61, 48, 0.06);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
 }
 
-/* ---- Translucent sage inputs ---- */
+/* ---- Translucent pearl inputs ---- */
 .sage-glass-input {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(32, 61, 48, 0.16);
-  background: rgba(232, 238, 228, 0.42);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
   color: var(--ink-dark);
   font-size: 14px;
-  box-shadow: inset 0 1px 2px rgba(22, 43, 34, 0.04);
   transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -111,29 +67,27 @@
 
 .sage-glass-input:focus {
   outline: none;
-  background: rgba(255, 255, 255, 0.92);
-  border-color: var(--forest);
-  box-shadow:
-    0 0 0 3px rgba(32, 61, 48, 0.14),
-    inset 0 1px 2px rgba(22, 43, 34, 0.03);
+  background: var(--surface);
+  border-color: var(--sf-brass);
+  box-shadow: 0 0 0 3px rgb(var(--brand-accent-rgb) / 0.2);
 }
 
-/* ---- Open space card with subtle glass refraction ---- */
+/* ---- Open space card ---- */
 .room-card-glow {
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  background: rgb(var(--surface-rgb) / 0.82);
+  border: 1px solid rgb(var(--surface-rgb) / 0.88);
   box-shadow:
-    0 8px 24px -6px rgba(32, 61, 48, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 8px 24px -6px rgb(var(--text-primary-rgb) / 0.14),
+    inset 0 1px 0 rgb(var(--surface-rgb) / 0.9);
   transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
 .room-card-glow:hover {
   transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.84);
+  background: rgb(var(--surface-rgb) / 0.92);
   box-shadow:
-    0 14px 30px -8px rgba(32, 61, 48, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 14px 30px -8px rgb(var(--text-primary-rgb) / 0.2),
+    inset 0 1px 0 rgb(var(--surface-rgb) / 0.95);
 }
 
 .room-card-glow.is-pulsing {
@@ -143,47 +97,45 @@
 @keyframes desk-glow-pulse {
   0%, 100% {
     box-shadow:
-      0 8px 24px -6px rgba(32, 61, 48, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      0 8px 24px -6px rgb(var(--text-primary-rgb) / 0.14),
+      inset 0 1px 0 rgb(var(--surface-rgb) / 0.9);
   }
   50% {
     box-shadow:
-      0 0 0 4px rgba(32, 61, 48, 0.18),
-      0 14px 32px -6px rgba(32, 61, 48, 0.26);
+      0 0 0 4px rgb(var(--brand-accent-rgb) / 0.34),
+      0 14px 32px -6px rgb(var(--text-primary-rgb) / 0.26);
   }
 }
 
-/* ---- Plain frosted room card (reserved) ---- */
 .room-card-plain {
-  background: rgba(247, 248, 244, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgb(var(--background-rgb) / 0.82);
+  border: 1px solid rgb(var(--surface-rgb) / 0.72);
   box-shadow:
-    0 6px 18px -6px rgba(22, 43, 34, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    0 6px 18px -6px rgb(var(--text-primary-rgb) / 0.1),
+    inset 0 1px 0 rgb(var(--surface-rgb) / 0.82);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .room-card-plain:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -8px rgba(22, 43, 34, 0.16);
+  box-shadow: 0 12px 28px -8px rgb(var(--text-primary-rgb) / 0.16);
 }
 
-/* ---- Forest pill submit ---- */
+/* ---- Primary action ---- */
 .forest-pill-button {
-  border: none;
-  border-radius: 999px;
-  background: var(--forest);
-  color: var(--white);
+  min-height: 48px;
+  border: 1px solid var(--action-primary);
+  border-radius: 10px;
+  background: var(--action-primary);
+  color: var(--action-primary-text);
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
-  box-shadow: 0 10px 24px -6px rgba(22, 43, 34, 0.34);
+  transition: background 0.25s ease, transform 0.2s ease;
 }
 
 .forest-pill-button:hover:not(:disabled) {
-  background: var(--sf-forest-hover);
+  background: var(--action-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 14px 28px -6px rgba(22, 43, 34, 0.4);
 }
 
 .forest-pill-button:active:not(:disabled) {
@@ -193,6 +145,27 @@
 .forest-pill-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* ---- Champagne accent action ---- */
+.sf-copper-pill-btn {
+  min-height: 48px;
+  border: 1px solid var(--brand-accent-dark);
+  border-radius: 10px;
+  background: var(--brand-accent);
+  color: var(--action-primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.22s ease, transform 0.2s ease;
+}
+
+.sf-copper-pill-btn:hover:not(:disabled) {
+  background: var(--brand-accent-soft);
+  transform: translateY(-1px);
+}
+
+.sf-copper-pill-btn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 /* ---- Architectural Arch & Door Stage ---- */
@@ -211,8 +184,6 @@
   will-change: transform, opacity;
 }
 
-/* One geometry owner for the room image: its opening matches ARCH_CUTOUT_PATH
-   in ArchEntranceHero.jsx, then expands to the full stage during entry. */
 .arch-interior-clip {
   position: absolute;
   left: calc(50% - 39.5833333vh);
@@ -221,12 +192,9 @@
   height: 79.6875vh;
   overflow: hidden;
   border-radius: 50% 50% 0 0 / 33.1699346% 33.1699346% 0 0;
-  /* clip-path matches the SVG arch arc exactly, eliminating subpixel gaps
-     between the arch frame (Image A) and the interior meeting room (Image B). */
   clip-path: path('M 0 612 L 0 203 A 304 203 0 0 1 608 203 L 608 612 Z');
   -webkit-clip-path: path('M 0 612 L 0 203 A 304 203 0 0 1 608 203 L 608 612 Z');
   transform: translateZ(0);
-  will-change: left, top, width, height, border-radius, clip-path;
 }
 
 .arch-interior-clip img {
@@ -254,157 +222,57 @@
   --arch-top: max(14vh, calc(50vh - var(--arch-h) * 0.46));
 }
 
-/* ---- Floating footer atmosphere ---- */
+/* ---- Landing footer decoration ---- */
 .footer-float-orb {
   position: absolute;
   display: block;
   border-radius: 999px;
-  opacity: 0.42;
+  opacity: 0.34;
   filter: blur(1px);
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.72), rgba(143, 179, 152, 0.18) 62%, transparent 72%);
+  background: radial-gradient(circle at 30% 30%, rgb(var(--background-rgb) / 0.5), rgb(var(--brand-accent-rgb) / 0.16) 62%, transparent 72%);
   animation: footer-orb-float 13s ease-in-out infinite;
 }
 
-.footer-float-orb-one {
-  width: 180px;
-  height: 180px;
-  left: 7%;
-  top: 12%;
-}
-
-.footer-float-orb-two {
-  width: 260px;
-  height: 260px;
-  right: 8%;
-  top: 38%;
-  opacity: 0.27;
-  animation-delay: -4s;
-  animation-duration: 17s;
-}
-
-.footer-float-orb-three {
-  width: 110px;
-  height: 110px;
-  left: 46%;
-  bottom: 10%;
-  opacity: 0.25;
-  animation-delay: -8s;
-  animation-duration: 11s;
-}
+.footer-float-orb-one { width: 180px; height: 180px; left: 7%; top: 12%; }
+.footer-float-orb-two { width: 260px; height: 260px; right: 8%; top: 38%; opacity: 0.24; animation-delay: -4s; animation-duration: 17s; }
+.footer-float-orb-three { width: 110px; height: 110px; left: 46%; bottom: 10%; opacity: 0.22; animation-delay: -8s; animation-duration: 11s; }
 
 @keyframes footer-orb-float {
   0%, 100% { transform: translate3d(0, 12px, 0) scale(0.96); }
   50% { transform: translate3d(18px, -18px, 0) scale(1.06); }
 }
 
-.arch-panel {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  overflow: hidden;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.arch-panel-left {
-  left: 0;
-}
-
-.arch-panel-right {
-  right: 0;
-}
-
-.arch-cutout {
-  position: absolute;
-  top: var(--arch-top);
-  width: var(--arch-half-w);
-  height: calc(100% - var(--arch-top));
-  box-shadow: 0 0 0 120vmax var(--sf-plaster);
-}
-
+.arch-panel { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; pointer-events: none; will-change: transform; }
+.arch-panel-left { left: 0; }
+.arch-panel-right { right: 0; }
+.arch-cutout { position: absolute; top: var(--arch-top); width: var(--arch-half-w); height: calc(100% - var(--arch-top)); box-shadow: 0 0 0 120vmax var(--sf-plaster); }
 .arch-cutout-left {
   right: 0;
   border-top-left-radius: var(--arch-half-w) var(--arch-half-w);
   box-shadow:
-    inset 14px 0 26px -10px rgba(22, 34, 28, 0.28),
-    inset 0 18px 30px -10px rgba(22, 34, 28, 0.26),
+    inset 14px 0 26px -10px rgb(var(--action-primary-hover-rgb) / 0.28),
+    inset 0 18px 30px -10px rgb(var(--action-primary-hover-rgb) / 0.26),
     0 0 0 120vmax var(--sf-plaster);
 }
-
 .arch-cutout-right {
   left: 0;
   border-top-right-radius: var(--arch-half-w) var(--arch-half-w);
   box-shadow:
-    inset -14px 0 26px -10px rgba(22, 34, 28, 0.28),
-    inset 0 18px 30px -10px rgba(22, 34, 28, 0.26),
+    inset -14px 0 26px -10px rgb(var(--action-primary-hover-rgb) / 0.28),
+    inset 0 18px 30px -10px rgb(var(--action-primary-hover-rgb) / 0.26),
     0 0 0 120vmax var(--sf-plaster);
 }
-
 .arch-molding-inner,
-.arch-molding-outer {
-  position: absolute;
-  pointer-events: none;
-}
+.arch-molding-outer { position: absolute; pointer-events: none; }
+.arch-molding-inner-left { right: 0; top: var(--arch-top); width: var(--arch-half-w); height: calc(100% - var(--arch-top)); border-top-left-radius: var(--arch-half-w) var(--arch-half-w); border-top: 2px solid rgb(var(--brand-accent-rgb) / 0.65); border-left: 2px solid rgb(var(--brand-accent-rgb) / 0.65); }
+.arch-molding-inner-right { left: 0; top: var(--arch-top); width: var(--arch-half-w); height: calc(100% - var(--arch-top)); border-top-right-radius: var(--arch-half-w) var(--arch-half-w); border-top: 2px solid rgb(var(--brand-accent-rgb) / 0.65); border-right: 2px solid rgb(var(--brand-accent-rgb) / 0.65); }
+.arch-molding-outer-left { right: 0; top: calc(var(--arch-top) - 12px); width: calc(var(--arch-half-w) + 12px); height: calc(100% - var(--arch-top) + 12px); border-top-left-radius: calc(var(--arch-half-w) + 12px) calc(var(--arch-half-w) + 12px); border-top: 1.5px solid rgb(var(--brand-accent-rgb) / 0.38); border-left: 1.5px solid rgb(var(--brand-accent-rgb) / 0.38); }
+.arch-molding-outer-right { left: 0; top: calc(var(--arch-top) - 12px); width: calc(var(--arch-half-w) + 12px); height: calc(100% - var(--arch-top) + 12px); border-top-right-radius: calc(var(--arch-half-w) + 12px) calc(var(--arch-half-w) + 12px); border-top: 1.5px solid rgb(var(--brand-accent-rgb) / 0.38); border-right: 1.5px solid rgb(var(--brand-accent-rgb) / 0.38); }
+.arch-baseboard { position: absolute; bottom: 0; height: 16px; background: var(--text-primary); border-top: 1px solid rgb(var(--brand-accent-rgb) / 0.45); }
+.arch-baseboard-left { left: 0; right: calc(var(--arch-half-w) + 12px); }
+.arch-baseboard-right { right: 0; left: calc(var(--arch-half-w) + 12px); }
 
-.arch-molding-inner-left {
-  right: 0;
-  top: var(--arch-top);
-  width: var(--arch-half-w);
-  height: calc(100% - var(--arch-top));
-  border-top-left-radius: var(--arch-half-w) var(--arch-half-w);
-  border-top: 2px solid rgba(183, 169, 143, 0.65);
-  border-left: 2px solid rgba(183, 169, 143, 0.65);
-}
-
-.arch-molding-inner-right {
-  left: 0;
-  top: var(--arch-top);
-  width: var(--arch-half-w);
-  height: calc(100% - var(--arch-top));
-  border-top-right-radius: var(--arch-half-w) var(--arch-half-w);
-  border-top: 2px solid rgba(183, 169, 143, 0.65);
-  border-right: 2px solid rgba(183, 169, 143, 0.65);
-}
-
-.arch-molding-outer-left {
-  right: 0;
-  top: calc(var(--arch-top) - 12px);
-  width: calc(var(--arch-half-w) + 12px);
-  height: calc(100% - var(--arch-top) + 12px);
-  border-top-left-radius: calc(var(--arch-half-w) + 12px) calc(var(--arch-half-w) + 12px);
-  border-top: 1.5px solid rgba(183, 169, 143, 0.38);
-  border-left: 1.5px solid rgba(183, 169, 143, 0.38);
-}
-
-.arch-molding-outer-right {
-  left: 0;
-  top: calc(var(--arch-top) - 12px);
-  width: calc(var(--arch-half-w) + 12px);
-  height: calc(100% - var(--arch-top) + 12px);
-  border-top-right-radius: calc(var(--arch-half-w) + 12px) calc(var(--arch-half-w) + 12px);
-  border-top: 1.5px solid rgba(183, 169, 143, 0.38);
-  border-right: 1.5px solid rgba(183, 169, 143, 0.38);
-}
-
-.arch-baseboard {
-  position: absolute;
-  bottom: 0;
-  height: 16px;
-  background: linear-gradient(180deg, #8e9d89 0%, #6f806b 100%);
-  border-top: 1px solid rgba(183, 169, 143, 0.45);
-}
-
-.arch-baseboard-left {
-  left: 0;
-  right: calc(var(--arch-half-w) + 12px);
-}
-
-.arch-baseboard-right {
-  right: 0;
-  left: calc(var(--arch-half-w) + 12px);
-}
-
+/* ---- Door reveal stage; image crop is calibrated to its 1344x756 source ---- */
 .door-stage-frame {
   position: relative;
   width: max(100vw, calc(100vh * 16 / 9));
@@ -414,10 +282,10 @@
 
 .door-leaf-hinge {
   position: absolute;
-  left: 58.1%;
-  top: 11.4%;
-  width: 15.1%;
-  height: 74.1%;
+  left: 61.9792%;
+  top: 12.6984%;
+  width: 18.9732%;
+  height: 78.1746%;
   transform-origin: right center;
   transform-style: preserve-3d;
   overflow: hidden;
@@ -428,20 +296,20 @@
 .door-leaf-hinge img {
   position: absolute;
   /* Counter-position so the cropped closed-door image aligns 1:1 with the full scene */
-  left: -384.7682%;
-  top: -15.3846%;
-  width: 662.2517%;
-  height: 134.9528%;
+  left: -326.6671%;
+  top: -16.2436%;
+  width: 527.0592%;
+  height: 127.9188%;
   max-width: none;
   object-fit: cover;
 }
 
 .door-hotspot {
   position: absolute;
-  left: 56.4%;
-  top: 10.2%;
-  width: 18.6%;
-  height: 75.5%;
+  left: 60.0%;
+  top: 10.5%;
+  width: 22.8%;
+  height: 81.5%;
   border-radius: 4px;
   background: transparent;
   border: none;
@@ -450,11 +318,11 @@
 }
 
 .door-hotspot:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgb(var(--brand-accent-rgb) / 0.08);
 }
 
 .door-hotspot:focus-visible {
-  outline: 3px solid var(--sf-forest);
+  outline: 3px solid var(--sf-brass);
   outline-offset: 4px;
 }
 
@@ -465,25 +333,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .spaceflow-dot-sage {
-    animation: spaceflow-dot-sage-sequence 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  }
-  .spaceflow-dot-second {
-    animation: spaceflow-dot-second-sequence 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  }
-  .spaceflow-dot-third {
-    animation: spaceflow-dot-third-sequence 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  }
-  .spaceflow-dot-fourth {
-    animation: spaceflow-dot-fourth-sequence 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  }
-  .scroll-hint-chevron {
-    animation: hint-bob 1.8s ease-in-out infinite;
-  }
-  .intro-loader-bar {
-    transform-origin: left center;
-    animation: intro-load 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
+  .spaceflow-dot-sage { animation: spaceflow-dot-sage-sequence 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  .spaceflow-dot-second { animation: spaceflow-dot-second-sequence 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  .spaceflow-dot-third { animation: spaceflow-dot-third-sequence 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  .spaceflow-dot-fourth { animation: spaceflow-dot-fourth-sequence 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  .scroll-hint-chevron { animation: hint-bob 1.8s ease-in-out infinite; }
+  .intro-loader-bar { transform-origin: left center; animation: intro-load 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 }
 
 @keyframes spaceflow-dot-sage-sequence {
@@ -520,7 +375,6 @@
   45% { transform: translate(14px, 0) scale(1, 1); }
 }
 
-/* ---- Landing ambience ---- */
 .landing-grain::before {
   content: "";
   position: absolute;
@@ -530,13 +384,8 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
 }
 
-/* Each capability card has its own quiet, continuous movement. Hovering a
-   specific card pauses only that card so the rest of the stage stays stable. */
 @media (prefers-reduced-motion: no-preference) {
-  .orbit-feature-card {
-    animation: orbit-card-drift 5.8s ease-in-out infinite;
-  }
-
+  .orbit-feature-card { animation: orbit-card-drift 5.8s ease-in-out infinite; }
   .orbit-feature-card[data-motion-index="1"] { animation-delay: -1.4s; }
   .orbit-feature-card[data-motion-index="2"] { animation-delay: -2.8s; }
   .orbit-feature-card[data-motion-index="3"] { animation-delay: -4.2s; }
@@ -550,32 +399,19 @@
 }
 
 @keyframes hint-bob {
-  0%, 100% { transform: translateY(0); opacity: 0.9; }
-  50% { transform: translateY(6px); opacity: 0.5; }
+  0%, 100% { transform: translateY(0); opacity: 0.92; }
+  50% { transform: translateY(6px); opacity: 0.52; }
 }
 
-/* ---- Themed scrollbar for the portal + auth scroll regions ---- */
 .portal-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--sage) rgba(244, 247, 244, 0.4);
+  scrollbar-color: var(--sf-brass) rgb(var(--background-rgb) / 0.45);
 }
 
-.portal-scroll::-webkit-scrollbar {
-  width: 8px;
-}
-
-.portal-scroll::-webkit-scrollbar-track {
-  background: rgba(244, 247, 244, 0.4);
-}
-
-.portal-scroll::-webkit-scrollbar-thumb {
-  background: var(--sage);
-  border-radius: 999px;
-}
-
-.portal-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--forest);
-}
+.portal-scroll::-webkit-scrollbar { width: 8px; }
+.portal-scroll::-webkit-scrollbar-track { background: rgb(var(--background-rgb) / 0.45); }
+.portal-scroll::-webkit-scrollbar-thumb { background: var(--sf-brass); border-radius: 999px; }
+.portal-scroll::-webkit-scrollbar-thumb:hover { background: var(--forest); }
 
 @keyframes intro-load {
   from { transform: scaleX(0); }

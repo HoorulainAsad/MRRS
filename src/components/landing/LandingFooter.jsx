@@ -18,9 +18,9 @@ export function LandingFooter({ onNavigateSection }) {
     <footer
       className="sf-footer relative isolate overflow-hidden"
       style={{
-        /* Starts with #E8EEE4 (matching the bottom of #capabilities) so NO dividing line appears — only the floating waves rise into deep forest */
-        background: 'linear-gradient(180deg, #E8EEE4 0%, #E8EEE4 18%, #163125 52%, #10251c 100%)',
-        color: '#f7f8f4',
+        /* Starts with var(--surface-secondary) (matching the bottom of #capabilities) so NO dividing line appears — only the floating waves rise into deep forest */
+        background: 'linear-gradient(180deg, var(--surface-secondary) 0%, var(--surface-secondary) 18%, var(--text-primary) 52%, var(--action-primary-hover) 100%)',
+        color: 'var(--background)',
       }}
     >
       {/* Multi-layered Depth-Animated Sage SVG Waves spanning the full footer composition */}
@@ -39,16 +39,16 @@ export function LandingFooter({ onNavigateSection }) {
         >
           <defs>
             <linearGradient id="sf-sage-wave-1" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(143, 179, 152, 0.55)" />
-              <stop offset="100%" stopColor="rgba(32, 61, 48, 0.82)" />
+              <stop offset="0%" stopColor="rgb(var(--brand-accent-rgb) / 0.55)" />
+              <stop offset="100%" stopColor="rgb(var(--text-primary-rgb) / 0.82)" />
             </linearGradient>
             <linearGradient id="sf-sage-wave-2" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(96, 134, 108, 0.45)" />
-              <stop offset="100%" stopColor="rgba(23, 55, 40, 0.90)" />
+              <stop offset="0%" stopColor="rgb(var(--text-primary-rgb) / 0.45)" />
+              <stop offset="100%" stopColor="rgb(var(--action-primary-hover-rgb) / 0.90)" />
             </linearGradient>
             <linearGradient id="sf-sage-wave-3" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(32, 61, 48, 0.92)" />
-              <stop offset="100%" stopColor="rgba(16, 37, 28, 0.98)" />
+              <stop offset="0%" stopColor="rgb(var(--text-primary-rgb) / 0.92)" />
+              <stop offset="100%" stopColor="rgb(var(--action-primary-hover-rgb) / 0.98)" />
             </linearGradient>
             <path
               id="wave"
@@ -111,15 +111,15 @@ export function LandingFooter({ onNavigateSection }) {
             <div className="inline-flex items-center gap-3">
               <span
                 className="flex h-10 w-10 items-center justify-center rounded-xl border bg-white/85 shadow-sm"
-                style={{ borderColor: 'rgba(32, 61, 48, 0.16)' }}
+                style={{ borderColor: 'rgb(var(--text-primary-rgb) / 0.16)' }}
               >
                 <SpaceFlowMark className="h-6 w-6" />
               </span>
-              <span className="text-lg font-semibold tracking-[-0.03em] text-[#f7f8f4]">
-                Space<span className="text-[#9fcba5]">Flow</span>
+              <span className="text-lg font-semibold tracking-[-0.03em] text-[var(--background)]">
+                Space<span className="text-[var(--brand-accent)]">Flow</span>
               </span>
             </div>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-[#d5e5dc]">
+            <p className="mt-4 max-w-sm text-sm leading-6 text-[#E4E1DC]">
               Architectural workspace reservation and meeting room scheduling built for organizations, teams, and
               role-scoped approvals.
             </p>
@@ -128,24 +128,24 @@ export function LandingFooter({ onNavigateSection }) {
               <a
                 href="mailto:concierge@spaceflow.app"
                 aria-label="Email SpaceFlow"
-                className="grid h-9 w-9 place-items-center rounded-full border bg-white/10 text-[#eaf3ec] transition-colors hover:bg-white/20"
-                style={{ borderColor: 'rgba(32, 61, 48, 0.16)' }}
+                className="grid h-9 w-9 place-items-center rounded-full border bg-white/10 text-[var(--surface-secondary)] transition-colors hover:bg-white/20"
+                style={{ borderColor: 'rgb(var(--text-primary-rgb) / 0.16)' }}
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </a>
               <Link
                 to="/register-organization"
                 aria-label="Organization Portal"
-                className="grid h-9 w-9 place-items-center rounded-full border bg-white/10 text-[#eaf3ec] transition-colors hover:bg-white/20"
-                style={{ borderColor: 'rgba(32, 61, 48, 0.16)' }}
+                className="grid h-9 w-9 place-items-center rounded-full border bg-white/10 text-[var(--surface-secondary)] transition-colors hover:bg-white/20"
+                style={{ borderColor: 'rgb(var(--text-primary-rgb) / 0.16)' }}
               >
                 <Globe className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/login"
                 aria-label="Workspace Governance"
-                className="grid h-9 w-9 place-items-center rounded-full border bg-white/10 text-[#eaf3ec] transition-colors hover:bg-white/20"
-                style={{ borderColor: 'rgba(32, 61, 48, 0.16)' }}
+                className="grid h-9 w-9 place-items-center rounded-full border bg-white/10 text-[var(--surface-secondary)] transition-colors hover:bg-white/20"
+                style={{ borderColor: 'rgb(var(--text-primary-rgb) / 0.16)' }}
               >
                 <Linkedin className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -154,7 +154,7 @@ export function LandingFooter({ onNavigateSection }) {
 
           {/* Product Navigation */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#f7f8f4]">
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--background)]">
               Product
             </h3>
             <ul className="mt-4 flex list-none flex-col gap-2.5 p-0 text-sm">
@@ -167,14 +167,14 @@ export function LandingFooter({ onNavigateSection }) {
                   <button
                     type="button"
                     onClick={() => scrollTo(item.id)}
-                    className="bg-transparent p-0 text-left font-medium text-[#d5e5dc] transition-colors hover:text-[#f7f8f4]"
+                    className="bg-transparent p-0 text-left font-medium text-[#E4E1DC] transition-colors hover:text-[var(--background)]"
                   >
                     {item.label}
                   </button>
                 </li>
               ))}
               <li>
-                <Link to="/login" className="font-medium text-[#d5e5dc] transition-colors hover:text-[#f7f8f4]">
+                <Link to="/login" className="font-medium text-[#E4E1DC] transition-colors hover:text-[var(--background)]">
                   Workspace Portal
                 </Link>
               </li>
@@ -183,19 +183,19 @@ export function LandingFooter({ onNavigateSection }) {
 
           {/* Company & Access */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#f7f8f4]">
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--background)]">
               Company
             </h3>
             <ul className="mt-4 flex list-none flex-col gap-2.5 p-0 text-sm">
               <li>
-                <Link to="/login" className="font-medium text-[#d5e5dc] transition-colors hover:text-[#f7f8f4]">
+                <Link to="/login" className="font-medium text-[#E4E1DC] transition-colors hover:text-[var(--background)]">
                   Sign in to workspace
                 </Link>
               </li>
               <li>
                 <Link
                   to="/register-organization"
-                  className="font-medium text-[#d5e5dc] transition-colors hover:text-[#f7f8f4]"
+                  className="font-medium text-[#E4E1DC] transition-colors hover:text-[var(--background)]"
                 >
                   Organization registration
                 </Link>
@@ -204,7 +204,7 @@ export function LandingFooter({ onNavigateSection }) {
                 <button
                   type="button"
                   onClick={() => scrollTo('capabilities')}
-                  className="bg-transparent p-0 text-left font-medium text-[#d5e5dc] transition-colors hover:text-[#f7f8f4]"
+                  className="bg-transparent p-0 text-left font-medium text-[#E4E1DC] transition-colors hover:text-[var(--background)]"
                 >
                   Role-scoped governance
                 </button>
@@ -214,32 +214,32 @@ export function LandingFooter({ onNavigateSection }) {
 
           {/* Contact Information */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#f7f8f4]">
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--background)]">
               Contact
             </h3>
-            <ul className="mt-4 flex list-none flex-col gap-3 p-0 text-sm text-[#d5e5dc]">
+            <ul className="mt-4 flex list-none flex-col gap-3 p-0 text-sm text-[#E4E1DC]">
               <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-[#9fcba5]" aria-hidden="true" />
+                <Mail className="h-4 w-4 shrink-0 text-[var(--brand-accent)]" aria-hidden="true" />
                 <a
                   href="mailto:concierge@spaceflow.app"
-                  className="font-medium transition-colors hover:text-[#f7f8f4]"
+                  className="font-medium transition-colors hover:text-[var(--background)]"
                 >
                   concierge@spaceflow.app
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9fcba5]" aria-hidden="true" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-accent)]" aria-hidden="true" />
                 <span>Mon–Fri · 8:00 AM – 6:00 PM Workspace Operations</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#9fcba5]" aria-hidden="true" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--brand-accent)]" aria-hidden="true" />
                 <span>Multi-tenant isolated architecture</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-start justify-between gap-3 text-xs text-[#c6d8ce] sm:flex-row sm:items-center">
+        <div className="mt-14 flex flex-col items-start justify-between gap-3 text-xs text-[var(--border-strong)] sm:flex-row sm:items-center">
           <p className="m-0 font-medium">&copy; {new Date().getFullYear()} SpaceFlow. All rights reserved.</p>
           <p className="m-0">Organization-managed rooms, desks, and approval workflows</p>
         </div>

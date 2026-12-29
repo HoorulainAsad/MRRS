@@ -3,7 +3,7 @@ import { ACTIVE_RESERVATION_STATUSES, RESERVATION_STATUS } from '../domain/reser
 import { mockRepository } from '../data/mockRepository.js';
 import { can, hasAnyRole, isPlatformAdmin, reservationTarget } from './authorization.js';
 
-export const DEMO_TODAY = '2026-11-24';
+export const DEMO_TODAY = new Date().toISOString().slice(0, 10);
 
 const QUICK_BOOK_START = 9 * 60;
 const QUICK_BOOK_LAST_START = 16 * 60;
@@ -276,7 +276,7 @@ function buildMetrics(resources, allReservations, authorizedReservations, sessio
   const occupiedRooms = occupiedIds.size;
   const totalRooms = reusable.length;
   return {
-    occupancyPercent: totalRooms ? Math.round((occupiedRooms / totalRooms) * 100) : 0,
+    occupancyPercent: totalRooms ? Math.round((occupiedRooms / totalRooms) * 100) : null,
     occupiedRooms,
     totalRooms,
     activeReservations: authorizedActive.length,
@@ -319,12 +319,7 @@ function platformDashboard(repository, options) {
     upcomingReservations: [],
     pendingApprovals: [],
     resourceAvailability: [],
-    activities: [{
-      id: 'platform-aggregate-activity',
-      message: 'Tenant aggregate snapshot refreshed; private reservation details remain organization-scoped.',
-      timestamp: '2026-11-24T09:00:00.000Z',
-      type: 'system',
-    }],
+    activities: [],
     stockAlerts: [],
   };
 }
@@ -425,8 +420,11 @@ export async function getDashboardData(session, repository = mockRepository, opt
     popularSpaces,
     metrics,
     stats: [
-      stat('occupancy', 'Room occupancy', `${metrics.occupancyPercent}%`,
-        `${metrics.occupiedRooms} of ${metrics.totalRooms} visible rooms occupied today`),
+      stat('occupancy', 'Room occupancy',
+        metrics.totalRooms ? `${metrics.occupancyPercent}%` : '—',
+        metrics.totalRooms
+          ? `${metrics.occupiedRooms} of ${metrics.totalRooms} visible rooms occupied today`
+          : 'No rooms in your authorized scope'),
       stat('active', 'Active reservations', metrics.activeReservations,
         `${metrics.activeToday} active in your authorized scope today`, 'up'),
       stat('available', 'Available spaces', metrics.availableSpaces,

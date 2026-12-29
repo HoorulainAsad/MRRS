@@ -17,6 +17,7 @@ import { FoundationPage } from './pages/FoundationPage';
 import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
 import { NotFoundPage, UnauthorizedPage } from './pages/StatusPages';
+import { HangingLightbulbToggle } from './components/HangingLightbulbToggle';
 import { LocalAdminsPage } from './pages/superadmin/LocalAdminsPage';
 import { SpaceInventoryPage } from './pages/superadmin/SpaceInventoryPage';
 import { SpaceAllocationPage } from './pages/superadmin/SpaceAllocationPage';
@@ -52,7 +53,9 @@ const PAGE_COMPONENTS = {
 
 export default function App() {
   return (
-    <Routes>
+    <>
+      <HangingLightbulbToggle />
+      <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<PublicOnlyRoute><AuthPage /></PublicOnlyRoute>} />
       <Route path="/register-organization" element={<FoundationPage publicMode />} />
@@ -77,6 +80,7 @@ export default function App() {
       </Route>
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
       <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+      </Routes>
+    </>
   );
 }

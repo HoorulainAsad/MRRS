@@ -7,10 +7,10 @@ export function SpaceFlowMark({ className = '' }) {
       className={`spaceflow-dot-mark ${className}`}
       aria-hidden="true"
     >
-      <circle className="spaceflow-dot spaceflow-dot-sage" cx="7" cy="7" r="3.5" fill="#8A9A86" />
-      <circle className="spaceflow-dot spaceflow-dot-second" cx="21" cy="7" r="3.5" fill="#C9BDAA" />
-      <circle className="spaceflow-dot spaceflow-dot-third" cx="21" cy="21" r="3.5" fill="#7D8B81" />
-      <circle className="spaceflow-dot spaceflow-dot-fourth" cx="7" cy="21" r="3.5" fill="#D5D0C7" />
+      <circle className="spaceflow-dot spaceflow-dot-sage" cx="7" cy="7" r="3.5" fill="var(--brand-primary)" />
+      <circle className="spaceflow-dot spaceflow-dot-second" cx="21" cy="7" r="3.5" fill="var(--champagne)" />
+      <circle className="spaceflow-dot spaceflow-dot-third" cx="21" cy="21" r="3.5" fill="var(--brand-deep)" />
+      <circle className="spaceflow-dot spaceflow-dot-fourth" cx="7" cy="21" r="3.5" fill="var(--brand-primary)" />
     </svg>
   );
 }
@@ -26,8 +26,8 @@ export function Logo({ compact = false, light = false, to = '/', className = '' 
         <SpaceFlowMark className="h-7 w-7" />
       </span>
       {!compact ? (
-        <span className={`text-lg font-semibold tracking-[-0.03em] ${light ? 'text-white' : 'text-navy-900'}`}>
-          Space<span className={light ? 'text-sage-200' : 'text-sage-600'}>Flow</span>
+        <span className={`text-[22px] font-bold tracking-[-0.03em] ${light ? 'text-[var(--surface)]' : 'text-[var(--text-primary)]'}`}>
+          Space<span className={light ? 'text-[var(--brand-soft)]' : 'text-[var(--brand-primary)]'}>Flow</span>
         </span>
       ) : null}
     </Link>

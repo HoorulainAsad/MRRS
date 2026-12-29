@@ -66,7 +66,7 @@ export function NotificationsPage() {
               Notification Center
             </span>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
+              <span className="rounded-full bg-[var(--error-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--error)]">
                 {unreadCount} new
               </span>
             )}
@@ -136,7 +136,7 @@ export function NotificationsPage() {
                 <div
                   className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${
                     isOverride
-                      ? 'bg-rose-100 text-rose-700'
+                      ? 'bg-[var(--error-soft)] text-[var(--error)]'
                       : isEmail
                       ? 'bg-mist-100 text-navy-700'
                       : 'bg-sage-100 text-sage-800'
@@ -154,7 +154,7 @@ export function NotificationsPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-[10px] font-bold uppercase tracking-wider ${
+                      className={`text-xs font-bold uppercase tracking-wider ${
                         isEmail ? 'text-ink-500' : 'text-sage-700'
                       }`}
                     >
@@ -169,7 +169,7 @@ export function NotificationsPage() {
                     {item.message}
                   </p>
 
-                  <p className="mt-2 text-[10px] text-ink-400">
+                  <p className="mt-2 text-xs text-ink-400">
                     {item.createdAt ? new Date(item.createdAt).toLocaleString() : 'Just now'}
                   </p>
                 </div>

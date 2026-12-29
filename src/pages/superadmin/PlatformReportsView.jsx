@@ -56,7 +56,7 @@ export function PlatformReportsView() {
     <div className="space-y-6 pb-10">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8EEE4] px-2.5 py-1 text-[11px] font-semibold text-[#203D30]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]">
             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
             Platform Reports &amp; Analytics
           </span>
@@ -71,7 +71,7 @@ export function PlatformReportsView() {
         <button
           type="button"
           onClick={exportCsv}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#203D30] px-4 py-2.5 text-xs font-semibold text-white shadow-soft hover:bg-[#2e6b45]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-soft hover:bg-[var(--text-primary)]"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           Export CSV Report
@@ -84,7 +84,7 @@ export function PlatformReportsView() {
           value={companyFilter}
           onChange={(e) => setCompanyFilter(e.target.value)}
           aria-label="Filter report by company"
-          className="rounded-xl border border-line bg-[#F7F8F4] px-3 py-2 text-xs font-semibold text-navy-900"
+          className="rounded-xl border border-line bg-[var(--background)] px-3 py-2 text-xs font-semibold text-navy-900"
         >
           <option value="all">All Companies</option>
           {companies.map((c) => (
@@ -96,7 +96,7 @@ export function PlatformReportsView() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter report by space status"
-          className="rounded-xl border border-line bg-[#F7F8F4] px-3 py-2 text-xs font-semibold text-navy-900"
+          className="rounded-xl border border-line bg-[var(--background)] px-3 py-2 text-xs font-semibold text-navy-900"
         >
           <option value="all">All Space Statuses</option>
           <option value="available">Available</option>
@@ -109,7 +109,7 @@ export function PlatformReportsView() {
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
           aria-label="Filter report by space type"
-          className="rounded-xl border border-line bg-[#F7F8F4] px-3 py-2 text-xs font-semibold text-navy-900"
+          className="rounded-xl border border-line bg-[var(--background)] px-3 py-2 text-xs font-semibold text-navy-900"
         >
           <option value="all">All Space Types</option>
           {spaceTypes.map((t) => (
@@ -142,7 +142,7 @@ export function PlatformReportsView() {
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-sm">
-            <thead className="border-b border-line bg-[#F7F8F4] text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
+            <thead className="border-b border-line bg-[var(--background)] text-xs font-bold uppercase tracking-[0.12em] text-ink-500">
               <tr>
                 <th className="px-5 py-3">Space</th>
                 <th className="px-5 py-3">Type</th>
@@ -163,6 +163,20 @@ export function PlatformReportsView() {
                   <td className="px-5 py-3 text-xs text-navy-900">{sp.allocatedCompanyName || 'Unallocated'}</td>
                 </tr>
               ))}
+              {!filteredSpaces.length && (
+                <tr>
+                  <td colSpan={6} className="px-5 py-12 text-center">
+                    <p className="text-sm font-semibold text-navy-900">
+                      {spaces.length ? 'No spaces match these filters' : 'No central spaces have been added yet'}
+                    </p>
+                    <p className="mt-1 text-sm text-ink-500">
+                      {spaces.length
+                        ? 'Adjust the selected filters to see matching inventory.'
+                        : 'Newly added inventory will appear here.'}
+                    </p>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

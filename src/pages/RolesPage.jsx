@@ -198,7 +198,7 @@ export function RolesPage() {
                     return (
                       <td key={action} className="px-4 py-4 text-center">
                         <span
-                          className={`inline-block rounded-xl px-2.5 py-1 text-[11px] font-bold ${
+                          className={`inline-block rounded-xl px-2.5 py-1 text-xs font-bold ${
                             isYes
                               ? 'bg-sage-100 text-sage-800'
                               : isNo

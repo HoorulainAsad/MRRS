@@ -4,6 +4,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
 import { DesktopSidebar, MobileSidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { GuideCharacter } from '../components/assistant/GuideCharacter';
+import { getPrimaryRole } from '../routes/registry';
 import { isPlatformAdmin } from '../services/authorization';
 import '../styles/superAdmin.css';
 
@@ -59,10 +61,10 @@ export function AppShell() {
   };
 
   return (
-    <div className={`min-h-screen ${isPlatformAdmin(session) ? 'superadmin-shell' : ''}`} style={{ background: '#F7F8F4' }}>
+    <div className={`min-h-screen ${isPlatformAdmin(session) ? 'superadmin-shell' : ''}`} style={{ background: 'var(--background)' }}>
       <a
         href="#main-content"
-        className="fixed left-4 top-3 z-[100] -translate-y-20 rounded-lg bg-white px-4 py-2 font-semibold text-[#26364A] shadow-lg transition-transform focus:translate-y-0"
+        className="fixed left-4 top-3 z-[100] -translate-y-20 rounded-lg bg-white px-4 py-2 font-semibold text-[var(--text-primary)] shadow-lg transition-transform focus:translate-y-0"
       >
         Skip to main content
       </a>
@@ -76,7 +78,7 @@ export function AppShell() {
             className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
             tabIndex={-1}
           >
-            <div className="mx-auto max-w-[1500px]">
+            <div className="mx-auto max-w-[1440px]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={location.pathname}
@@ -93,6 +95,8 @@ export function AppShell() {
         </div>
       </div>
 
+      <GuideCharacter role={getPrimaryRole(session)} />
+
       {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen && (
@@ -101,7 +105,7 @@ export function AppShell() {
               type="button"
               tabIndex={-1}
               aria-label="Close navigation overlay"
-              className="absolute inset-0 h-full w-full bg-[#1a2535]/60 backdrop-blur-sm"
+              className="absolute inset-0 h-full w-full bg-[var(--action-primary-hover)]/60 backdrop-blur-sm"
               onClick={closeMobile}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

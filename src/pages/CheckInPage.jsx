@@ -106,7 +106,7 @@ export function CheckInPage() {
               animate={{ opacity: 1, y: 0 }}
               className={`relative overflow-hidden rounded-3xl border p-6 shadow-soft transition-all ${
                 isCheckedIn
-                  ? 'border-emerald-200 bg-emerald-50/20'
+                  ? 'border-[var(--text-primary)]/20 bg-[var(--success-soft)]/20'
                   : isConfirmed
                   ? 'border-line bg-white hover:shadow-hover'
                   : 'border-line/60 bg-mist-50/50 opacity-80'
@@ -117,7 +117,7 @@ export function CheckInPage() {
                   <div
                     className={`grid h-12 w-12 place-items-center rounded-2xl ${
                       isCheckedIn
-                        ? 'bg-emerald-100 text-emerald-800'
+                        ? 'bg-[var(--success-soft)] text-[var(--action-primary-hover)]'
                         : 'bg-sage-100 text-sage-800'
                     }`}
                   >
@@ -162,7 +162,7 @@ export function CheckInPage() {
                 </div>
 
                 {isCheckedIn && (
-                  <div className="flex items-center justify-between pt-2 border-t border-line text-emerald-800 font-bold">
+                  <div className="flex items-center justify-between pt-2 border-t border-line text-[var(--action-primary-hover)] font-bold">
                     <span className="flex items-center gap-1">
                       <CheckCircle2 className="h-3.5 w-3.5" /> Checked in at:
                     </span>
@@ -189,13 +189,13 @@ export function CheckInPage() {
                 {canCheckIn ? (
                   <Button
                     onClick={() => handleCheckIn(res.id)}
-                    className="gap-1.5 bg-emerald-700 text-white hover:bg-emerald-800 text-xs px-4 py-2.5"
+                    className="gap-1.5 bg-[var(--text-primary)] text-white hover:bg-[var(--action-primary-hover)] text-xs px-4 py-2.5"
                   >
                     <UserCheck className="h-4 w-4" />
                     Confirm Arrival
                   </Button>
                 ) : isCheckedIn ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--text-primary)]">
                     <CheckCircle2 className="h-4 w-4" />
                     Arrival Confirmed
                   </span>
@@ -254,7 +254,7 @@ export function CheckInPage() {
                 <p className="text-ink-500">
                   Slot: {qrModalItem.startTime} – {qrModalItem.endTime}
                 </p>
-                <p className="text-[10px] text-ink-400 mt-1 font-mono">
+                <p className="text-xs text-ink-400 mt-1 font-mono">
                   REF: {qrModalItem.id}
                 </p>
               </div>

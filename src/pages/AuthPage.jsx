@@ -53,10 +53,10 @@ export function AuthPage() {
     switchTimerRef.current = window.setTimeout(() => {
       setMode(nextMode);
       setLeavingMode('');
-    }, 275);
+    }, 390);
     unlockTimerRef.current = window.setTimeout(() => {
       setIsTransitioning(false);
-    }, 600);
+    }, 840);
   };
 
   const handleLoginSubmit = async (event) => {
@@ -131,9 +131,8 @@ export function AuthPage() {
           aria-label="Sign in"
           inert={mode !== 'signin'}
         >
-          <p className="auth-eyebrow">SPACEFLOW / WORKSPACE ACCESS</p>
           <h1 className="welcome-heading">Welcome back.</h1>
-          <p className="auth-intro">Your workspace is ready when you are.</p>
+          <p className="auth-intro">Sign in to manage room and desk reservations.</p>
           <form id="loginForm" onSubmit={handleLoginSubmit} noValidate>
             <label htmlFor="loginUsername">Username or email</label>
             <input
@@ -181,9 +180,8 @@ export function AuthPage() {
           aria-label="Create account"
           inert={mode !== 'signup'}
         >
-          <p className="auth-eyebrow">SPACEFLOW / NEW WORKSPACE</p>
-          <h1>Create your space.</h1>
-          <p className="sub">Create your account in a few quick steps.</p>
+          <h1>Create account.</h1>
+          <p className="sub">Set up your profile to book shared spaces.</p>
           <form onSubmit={handleRegisterSubmit} noValidate>
             <label htmlFor="registerName">Full Name</label>
             <input
@@ -234,16 +232,32 @@ export function AuthPage() {
           </p>
         </section>
 
-        <div className="curtain" aria-hidden="true" />
+        <div className="curtain" aria-hidden="true">
+          <svg
+            viewBox="0 0 1000 600"
+            preserveAspectRatio="none"
+            className="curtain-svg"
+          >
+            <defs>
+              <linearGradient id="sf-liquid-panel" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="var(--brand-primary)" />
+                <stop offset="100%" stopColor="var(--brand-deep)" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 110 0 C 10 140, 150 280, 55 435 C 15 510, 65 570, 105 600 L 895 600 C 990 455, 850 315, 945 165 C 985 85, 935 30, 895 0 Z"
+              fill="url(#sf-liquid-panel)"
+            />
+          </svg>
+        </div>
         <aside
           className={`cp cp--in${leavingMode === 'signin' ? ' is-leaving' : ''}`}
           id="cIn"
           aria-hidden={mode !== 'signin'}
           inert={mode !== 'signin'}
         >
-          <p className="cp-kicker">A calmer way to work</p>
           <h2 className="ctitle">Step into your space.</h2>
-          <p className="ccopy">Reserve the room, desk, or quiet corner your best work needs.</p>
+          <p className="ccopy">Reserve meeting rooms, shared desks, and team areas in one place.</p>
           <button type="button" className="cbtn" onClick={() => setAuthMode('signup')}>
             Create account
             <ArrowRight aria-hidden="true" />
@@ -255,7 +269,6 @@ export function AuthPage() {
           aria-hidden={mode !== 'signup'}
           inert={mode !== 'signup'}
         >
-          <p className="cp-kicker">Already part of the team?</p>
           <h2 className="ctitle">Welcome back.</h2>
           <p className="ccopy">Sign in to return to the spaces and resources your organization has set aside for you.</p>
           <button type="button" className="cbtn" onClick={() => setAuthMode('signin')}>

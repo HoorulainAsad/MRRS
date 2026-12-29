@@ -3,23 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="theme-color" content="#F6F4EF" />
     <meta
       name="description"
       content="SpaceFlow brings workspace reservations, availability, and approvals into one calm place."
     />
     <title>SpaceFlow | Workspace reservations</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('spaceflow-theme');
+          if (saved === 'dark') {
+            var root = document.documentElement;
+            root.classList.add('dark');
+            root.dataset.theme = 'dark';
+            root.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap"
     />
-    <link rel="preload" as="image" href="/images/landing-architecture-bg.jpg" />
-    <link rel="preload" as="image" href="/images/workspace-hero.jpg" />
+    <link rel="preload" as="image" href="/images/archway-entry.jpg" />
+    <link rel="preload" as="image" href="/assets/spaces/the-boardroom.jpg" />
     <link rel="preload" as="image" href="/images/door-scene-closed.jpg" />
-    <link rel="preload" as="image" href="/images/door-scene-open.png" />
-    <link rel="preload" as="image" href="/images/auth-glass-bg.jpg" />
+    <link rel="preload" as="image" href="/images/door-scene-open.jpg" />
   </head>
   <body>
     <div id="root"></div>

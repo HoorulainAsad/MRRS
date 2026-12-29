@@ -18,7 +18,24 @@ export const COMPANY_METADATA = {
   },
 };
 
-export function createPlatformSeedExtras() {
+export function createPlatformSeedExtras({ includeSampleData = true } = {}) {
+  if (!includeSampleData) {
+    return {
+      centralSpaces: [],
+      spaceAllocations: [],
+      adminAssignmentHistory: [],
+      platformLogs: [],
+      platformSettings: {
+        platformName: 'SpaceFlow',
+        supportEmail: 'concierge@spaceflow.app',
+        defaultApprovalRequired: true,
+        allowSelfRegistration: false,
+        maintenanceBanner: '',
+        sessionTimeoutMinutes: 60,
+      },
+    };
+  }
+
   return {
     centralSpaces: [
       {

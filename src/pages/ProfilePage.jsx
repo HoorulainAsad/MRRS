@@ -64,7 +64,7 @@ export function ProfilePage() {
           <Button
             variant="secondary"
             onClick={handleLogout}
-            className="gap-2 border-rose-200 text-rose-700 hover:bg-rose-50 text-xs px-4"
+            className="gap-2 border-[var(--error)]/30 text-[var(--error)] hover:bg-[var(--error-soft)] text-xs px-4"
           >
             <LogOut className="h-4 w-4" />
             Sign Out
@@ -74,7 +74,7 @@ export function ProfilePage() {
         {/* Profile Details Grid */}
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
           <div className="rounded-2xl border border-line/60 bg-mist-50/50 p-5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-400">
               Current Organization
             </span>
             <p className="mt-1 text-base font-bold text-navy-900 flex items-center gap-2">
@@ -85,7 +85,7 @@ export function ProfilePage() {
           </div>
 
           <div className="rounded-2xl border border-line/60 bg-mist-50/50 p-5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-400">
               Assigned Role & Authority
             </span>
             <p className="mt-1 text-base font-bold text-navy-900 flex items-center gap-2">
@@ -96,7 +96,7 @@ export function ProfilePage() {
           </div>
 
           <div className="rounded-2xl border border-line/60 bg-mist-50/50 p-5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-400">
               Department
             </span>
             <p className="mt-1 text-base font-bold text-navy-900 flex items-center gap-2">
@@ -106,7 +106,7 @@ export function ProfilePage() {
           </div>
 
           <div className="rounded-2xl border border-line/60 bg-mist-50/50 p-5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-400">
               Team Assignment
             </span>
             <p className="mt-1 text-base font-bold text-navy-900 flex items-center gap-2">

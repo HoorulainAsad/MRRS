@@ -150,7 +150,7 @@ export function ReservationDialog({ session, resources = [], initialSelection, o
           <div className="absolute -right-10 -top-16 h-40 w-40 rounded-full bg-sage-200/50 blur-2xl" aria-hidden="true" />
           <div className="relative flex items-start justify-between gap-4">
             <div>
-              <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-sage-700"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" />SpaceFlow reservation</p>
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-sage-700"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" />SpaceFlow reservation</p>
               <h2 id="reservation-dialog-title" className="mt-2 text-2xl font-bold tracking-tight text-navy-900">
                 {step === 'details' ? 'Find your focus.' : step === 'review' ? 'Review your reservation.' : 'You’re all set.'}
               </h2>
@@ -163,7 +163,7 @@ export function ReservationDialog({ session, resources = [], initialSelection, o
           <div className="relative mt-5 flex items-center gap-2" aria-label={`Reservation step: ${step}`}>
             {['details', 'review', 'success'].map((item, index) => (
               <div key={item} className="flex flex-1 items-center gap-2">
-                <span className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold ${step === item || (step === 'success' && index < 2) ? 'bg-sage-700 text-white' : 'bg-white text-ink-500 ring-1 ring-line'}`}>{step === 'success' || index < ['details', 'review', 'success'].indexOf(step) ? <Check className="h-3 w-3" aria-hidden="true" /> : index + 1}</span>
+                <span className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${step === item || (step === 'success' && index < 2) ? 'bg-sage-700 text-white' : 'bg-white text-ink-500 ring-1 ring-line'}`}>{step === 'success' || index < ['details', 'review', 'success'].indexOf(step) ? <Check className="h-3 w-3" aria-hidden="true" /> : index + 1}</span>
                 {index < 2 ? <span className={`h-px flex-1 ${index < ['details', 'review', 'success'].indexOf(step) ? 'bg-sage-500' : 'bg-line'}`} /> : null}
               </div>
             ))}
@@ -216,7 +216,7 @@ export function ReservationDialog({ session, resources = [], initialSelection, o
 
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-navy-900">What are you working on? <span className="font-medium text-ink-500">(optional)</span></span>
-                <textarea value={form.purpose} onChange={(event) => update('purpose', event.target.value)} rows={2} maxLength={160} placeholder="e.g. Product planning with the design team" className="w-full resize-none rounded-xl border border-line bg-mist-50/60 px-4 py-3 text-sm text-navy-900 outline-none placeholder:text-stone-400 focus:border-sage-500 focus:bg-white" />
+                <textarea value={form.purpose} onChange={(event) => update('purpose', event.target.value)} rows={2} maxLength={160} placeholder="e.g. Product planning with the design team" className="w-full resize-none rounded-xl border border-line bg-mist-50/60 px-4 py-3 text-sm text-navy-900 outline-none placeholder:text-[var(--text-muted)]/60 focus:border-sage-500 focus:bg-white" />
               </label>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -234,9 +234,9 @@ export function ReservationDialog({ session, resources = [], initialSelection, o
                 ) : null}
               </div>
 
-              {error ? <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+              {error ? <p role="alert" className="rounded-xl border border-[var(--error-soft)] bg-[var(--error-soft)] px-4 py-3 text-sm text-[var(--error)]">{error}</p> : null}
               <div className="flex items-center justify-between gap-4 border-t border-line pt-5">
-                <p className="max-w-56 text-[10px] leading-4 text-ink-500">Browser mock only. No live booking or email is sent.</p>
+                <p className="max-w-56 text-xs leading-4 text-ink-500">Browser mock only. No live booking or email is sent.</p>
                 <Button type="submit" disabled={!resources.length}>Review reservation <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
               </div>
             </motion.form>
@@ -247,13 +247,13 @@ export function ReservationDialog({ session, resources = [], initialSelection, o
               <div className="overflow-hidden rounded-2xl border border-line">
                 <div className="flex items-start gap-4 bg-sage-50 p-5">
                   {resource?.image ? <img src={resource.image} alt="" className="h-16 w-16 rounded-2xl object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded-2xl bg-sage-100 text-sage-700"><CalendarDays className="h-6 w-6" aria-hidden="true" /></span>}
-                  <div><p className="text-[10px] font-bold uppercase tracking-wider text-sage-700">Your space</p><h3 className="mt-1 text-lg font-bold text-navy-900">{resource?.name}</h3>{resource?.location ? <p className="mt-1 flex items-center gap-1 text-xs text-ink-500"><MapPin className="h-3 w-3" aria-hidden="true" />{resource.location}</p> : null}</div>
+                  <div><p className="text-xs font-bold uppercase tracking-wider text-sage-700">Your space</p><h3 className="mt-1 text-lg font-bold text-navy-900">{resource?.name}</h3>{resource?.location ? <p className="mt-1 flex items-center gap-1 text-xs text-ink-500"><MapPin className="h-3 w-3" aria-hidden="true" />{resource.location}</p> : null}</div>
                 </div>
                 <dl className="grid gap-4 p-5 sm:grid-cols-2">
-                  <div><dt className="text-[10px] font-bold uppercase tracking-wider text-ink-500">Date</dt><dd className="mt-1 text-sm font-semibold text-navy-900">{formatDate(form.date)}</dd></div>
-                  <div><dt className="text-[10px] font-bold uppercase tracking-wider text-ink-500">Time</dt><dd className="mt-1 text-sm font-semibold text-navy-900">{form.startTime} – {form.endTime}</dd></div>
-                  <div><dt className="text-[10px] font-bold uppercase tracking-wider text-ink-500">Purpose</dt><dd className="mt-1 text-sm font-semibold text-navy-900">{form.purpose.trim() || 'General workspace session'}</dd></div>
-                  <div><dt className="text-[10px] font-bold uppercase tracking-wider text-ink-500">Priority</dt><dd className="mt-1 text-sm font-semibold capitalize text-navy-900">{form.priority}</dd></div>
+                  <div><dt className="text-xs font-bold uppercase tracking-wider text-ink-500">Date</dt><dd className="mt-1 text-sm font-semibold text-navy-900">{formatDate(form.date)}</dd></div>
+                  <div><dt className="text-xs font-bold uppercase tracking-wider text-ink-500">Time</dt><dd className="mt-1 text-sm font-semibold text-navy-900">{form.startTime} – {form.endTime}</dd></div>
+                  <div><dt className="text-xs font-bold uppercase tracking-wider text-ink-500">Purpose</dt><dd className="mt-1 text-sm font-semibold text-navy-900">{form.purpose.trim() || 'General workspace session'}</dd></div>
+                  <div><dt className="text-xs font-bold uppercase tracking-wider text-ink-500">Priority</dt><dd className="mt-1 text-sm font-semibold capitalize text-navy-900">{form.priority}</dd></div>
                 </dl>
               </div>
 
@@ -266,7 +266,7 @@ export function ReservationDialog({ session, resources = [], initialSelection, o
                 <input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} className="mt-0.5 h-4 w-4 accent-sage-700" />
                 <span className="text-sm font-medium leading-5 text-navy-900">I have reviewed the space, date, time, and workflow policy.</span>
               </label>
-              {error ? <p role="alert" className="mt-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+              {error ? <p role="alert" className="mt-4 rounded-xl border border-[var(--error-soft)] bg-[var(--error-soft)] px-4 py-3 text-sm text-[var(--error)]">{error}</p> : null}
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
                 <Button variant="ghost" onClick={() => { setStep('details'); setError(''); }} disabled={submitting}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Edit details</Button>
                 <Button onClick={confirmReservation} disabled={!reviewed || submitting}>
@@ -282,7 +282,7 @@ export function ReservationDialog({ session, resources = [], initialSelection, o
               <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sage-100 text-sage-700 ring-8 ring-sage-50"><CheckCircle2 className="h-8 w-8" aria-hidden="true" /></span>
               <h3 className="mt-5 text-xl font-bold text-navy-900">{reservation?.status === 'confirmed' ? 'Reservation confirmed' : 'Submitted for approval'}</h3>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-500">{reservation?.status === 'confirmed' ? `${resource?.name} is reserved for ${formatDate(form.date)}, ${form.startTime}–${form.endTime}.` : `${resource?.name} is pending the configured review workflow. You can track it in Reservations.`}</p>
-              <p className="mt-4 text-[10px] leading-4 text-ink-500">Demo data only. No live booking or email notification was sent.</p>
+              <p className="mt-4 text-xs leading-4 text-ink-500">Demo data only. No live booking or email notification was sent.</p>
               <Button className="mt-6 w-full" onClick={handleClose}>Back to my workspace <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
             </motion.div>
           ) : null}

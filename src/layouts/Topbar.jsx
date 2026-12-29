@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bell, Building2, Check, ChevronDown, LogOut, Menu, Search, UserRound, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Logo } from '../components/Logo';
 import { mockRepository } from '../data/mockRepository';
 import { useSession } from '../hooks/useSession';
 import { getAccessibleRoutes, getPrimaryRole, getRouteByPath } from '../routes/registry';
@@ -71,20 +70,6 @@ export function Topbar({ onOpenMobile, triggerRef }) {
   const showSearchResults = searchActive && Boolean(query.trim());
 
   useEffect(() => {
-    const handleShortcut = (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setOpenMenu(null);
-        setMobileSearchOpen(true);
-        setSearchActive(true);
-        window.setTimeout(() => searchRef.current?.focus(), 0);
-      }
-    };
-    window.addEventListener('keydown', handleShortcut);
-    return () => window.removeEventListener('keydown', handleShortcut);
-  }, []);
-
-  useEffect(() => {
     const closeMenus = () => {
       setOpenMenu(null);
       setSearchActive(false);
@@ -150,265 +135,268 @@ export function Topbar({ onOpenMobile, triggerRef }) {
   const platformAdmin = isPlatformAdmin(session);
 
   return (
-    <header
-      ref={headerRef}
-      className={`sf-topbar sticky top-0 z-30 flex h-[68px] items-center gap-3 border-b border-[#e4e8f0] bg-white px-3 sm:gap-4 sm:px-5 lg:px-6 ${platformAdmin ? 'superadmin-topbar' : ''}`}
-    >
-      {/* Mobile hamburger */}
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => { setOpenMenu(null); onOpenMobile(); }}
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#637068] transition-colors hover:bg-[#F7F8F4] hover:text-[#26364A] lg:hidden"
-        aria-label="Open navigation"
+    <div className="sticky top-0 z-30 px-4 pt-3 sm:px-6 lg:px-8">
+      <header
+        ref={headerRef}
+        className={`sf-topbar flex h-[72px] items-center gap-3 rounded-[18px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-soft sm:gap-4 sm:px-5 lg:px-6 ${platformAdmin ? 'superadmin-topbar' : ''}`}
       >
-        <Menu className="h-5 w-5" aria-hidden="true" />
-      </button>
+        {/* Mobile hamburger */}
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => { setOpenMenu(null); onOpenMobile(); }}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-[var(--text-muted)] transition-colors hover:bg-[var(--brand-pale)] hover:text-[var(--brand-deep)] lg:hidden"
+          aria-label="Open navigation"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        </button>
 
-      {/* Page breadcrumb */}
-      <div className="hidden min-w-0 lg:block">
-        <p className="text-xs font-medium text-[#637068]">{platformAdmin ? 'SpaceFlow Platform' : (session.company?.name || 'SpaceFlow')}</p>
-        <p className="truncate text-sm font-semibold text-[#26364A]">{currentRoute?.label || 'Dashboard'}</p>
-      </div>
-
-      {/* Mobile search toggle */}
-      <button
-        ref={mobileSearchRef}
-        type="button"
-        onClick={() => {
-          setMobileSearchOpen(true);
-          setSearchActive(true);
-          window.setTimeout(() => searchRef.current?.focus(), 0);
-        }}
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#e4e8f0] bg-[#F7F8F4] text-[#637068] transition-colors hover:bg-[#E8EEE4] sm:hidden"
-        aria-label="Search workspace"
-        aria-expanded={mobileSearchOpen}
-      >
-        <Search className="h-4 w-4" aria-hidden="true" />
-      </button>
-
-      {/* Search input */}
-      <div
-        className={`${mobileSearchOpen ? 'absolute inset-x-3 top-2 z-20 h-14' : 'hidden'} relative sm:mx-auto sm:block sm:w-full sm:max-w-md sm:flex-1`}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setSearchActive(false);
-        }}
-      >
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#637068]" aria-hidden="true" />
-        <label htmlFor="global-search" className="sr-only">Search workspace pages and resources</label>
-        <input
-          ref={searchRef}
-          id="global-search"
-          type="search"
-          role="combobox"
-          autoComplete="off"
-          value={query}
-          placeholder="Search spaces, people or reservations"
-          aria-autocomplete="list"
-          aria-expanded={showSearchResults}
-          aria-controls="global-search-results"
-          aria-activedescendant={showSearchResults && searchResults[activeResult] ? `global-search-result-${activeResult}` : undefined}
-          onFocus={() => setSearchActive(true)}
-          onChange={(event) => { setQuery(event.target.value); setActiveResult(0); setSearchActive(true); }}
-          onKeyDown={handleSearchKeyDown}
-          className="h-11 w-full rounded-lg border border-[#E5E8E5] bg-[#F3F5F3] pl-10 pr-16 text-sm text-[#1e2a24] outline-none placeholder:text-[#69756F] focus:border-[#203D30] focus:bg-white focus:ring-2 focus:ring-[#203D30]/10"
-        />
-        <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-[#e4e8f0] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#637068] sm:block">
-          ⌘K
-        </kbd>
-        {mobileSearchOpen && (
-          <button
-            type="button"
-            onClick={() => { setMobileSearchOpen(false); setSearchActive(false); setQuery(''); mobileSearchRef.current?.focus(); }}
-            className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-[#637068] hover:bg-[#F7F8F4] sm:hidden"
-            aria-label="Close search"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
-        {showSearchResults && (
-          <div className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-[#e4e8f0] bg-white shadow-lift">
-            {searchResults.length ? (
-              <ul id="global-search-results" role="listbox" aria-label="Workspace search results" className="max-h-80 overflow-y-auto p-1.5">
-                {searchResults.map((result, index) => {
-                  const Icon = result.icon;
-                  return (
-                    <li
-                      key={result.id}
-                      id={`global-search-result-${index}`}
-                      role="option"
-                      aria-selected={activeResult === index}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onMouseEnter={() => setActiveResult(index)}
-                      onClick={() => selectSearchResult(result)}
-                      className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 ${activeResult === index ? 'bg-[#E8EEE4]' : 'hover:bg-[#F7F8F4]'}`}
-                    >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#E8EEE4] text-[#203D30]">
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-[#1e2a24]">{result.label}</span>
-                        <span className="block truncate text-xs text-[#637068]">{result.description}</span>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="px-4 py-6 text-center text-sm text-[#637068]">No results found for "{query}"</p>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Right side controls */}
-      <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-        {/* Org badge - visible on larger screens */}
-        <div className="hidden items-center gap-1.5 rounded-lg border border-[#e4e8f0] bg-[#F7F8F4] px-3 py-1.5 xl:flex">
-          <Building2 className="h-3.5 w-3.5 text-[#203D30]" aria-hidden="true" />
-          <span className="text-xs font-semibold text-[#26364A]">{session.company?.name || 'Demo workspace'}</span>
+        {/* Page breadcrumb */}
+        <div className="hidden min-w-0 lg:block">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
+            {platformAdmin ? 'SpaceFlow Platform' : (session.company?.name || 'SpaceFlow')}
+          </p>
+          <p className="truncate text-[15px] font-semibold text-[var(--text-primary)]">
+            {currentRoute?.label || 'Dashboard'}
+          </p>
         </div>
 
-        {/* Notifications */}
-        <div className="relative">
-          <button
-            ref={notificationRef}
-            type="button"
-            onClick={() => setOpenMenu((menu) => menu === 'notifications' ? null : 'notifications')}
-            className="relative grid h-9 w-9 place-items-center rounded-lg text-[#637068] transition-colors hover:bg-[#F7F8F4] hover:text-[#26364A]"
-            aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
-            aria-expanded={openMenu === 'notifications'}
-            aria-controls="notifications-menu"
-          >
-            <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
-            {unreadCount > 0 && (
-              <span
-                className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#D97777] text-[9px] font-bold text-white"
-                aria-hidden="true"
-              >
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            )}
-          </button>
-          {openMenu === 'notifications' && (
-            <div
-              id="notifications-menu"
-              className="absolute right-0 top-full z-40 mt-2 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-xl border border-[#e4e8f0] bg-white shadow-lift"
+        {/* Mobile search toggle */}
+        <button
+          ref={mobileSearchRef}
+          type="button"
+          onClick={() => {
+            setMobileSearchOpen(true);
+            setSearchActive(true);
+            window.setTimeout(() => searchRef.current?.focus(), 0);
+          }}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:bg-[var(--brand-pale)] hover:text-[var(--brand-deep)] sm:hidden"
+          aria-label="Search workspace"
+          aria-expanded={mobileSearchOpen}
+        >
+          <Search className="h-4 w-4" aria-hidden="true" />
+        </button>
+
+        {/* Search input */}
+        <div
+          className={`${mobileSearchOpen ? 'absolute inset-x-3 top-2 z-20 h-14' : 'hidden'} relative sm:mx-auto sm:block sm:w-full sm:max-w-[380px] sm:flex-1`}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setSearchActive(false);
+          }}
+        >
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
+          <label htmlFor="global-search" className="sr-only">Search workspace pages and resources</label>
+          <input
+            ref={searchRef}
+            id="global-search"
+            type="search"
+            role="combobox"
+            autoComplete="off"
+            value={query}
+            placeholder="Search spaces, people or reservations"
+            aria-autocomplete="list"
+            aria-expanded={showSearchResults}
+            aria-controls="global-search-results"
+            aria-activedescendant={showSearchResults && searchResults[activeResult] ? `global-search-result-${activeResult}` : undefined}
+            onFocus={() => setSearchActive(true)}
+            onChange={(event) => { setQuery(event.target.value); setActiveResult(0); setSearchActive(true); }}
+            onKeyDown={handleSearchKeyDown}
+            className="h-11 w-full rounded-[11px] border border-[var(--border)] bg-[var(--background)]/70 pl-10 pr-4 text-[15px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-placeholder)] focus:border-[var(--brand-primary)] focus:bg-[var(--surface)] focus:ring-2 focus:ring-[var(--brand-primary)]/20"
+          />
+          {mobileSearchOpen && (
+            <button
+              type="button"
+              onClick={() => { setMobileSearchOpen(false); setSearchActive(false); setQuery(''); mobileSearchRef.current?.focus(); }}
+              className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--background)] sm:hidden"
+              aria-label="Close search"
             >
-              <div className="flex items-center justify-between border-b border-[#e4e8f0] px-4 py-3">
-                <p className="text-sm font-bold text-[#26364A]">Notifications</p>
-                {unreadCount > 0 && (
-                  <span className="rounded-full bg-[#D97777]/10 px-2 py-0.5 text-xs font-semibold text-[#D97777]">
-                    {unreadCount} new
-                  </span>
-                )}
-              </div>
-              <div className="max-h-72 overflow-y-auto">
-                {notifications.length ? notifications.map((notification) => (
-                  <div key={notification.id} className={`flex gap-3 border-b border-[#e4e8f0] px-4 py-3 last:border-0 ${notification.readAt ? '' : 'bg-[#F7F8F4]'}`}>
-                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.readAt ? 'bg-[#e4e8f0]' : 'bg-[#203D30]'}`} aria-hidden="true" />
-                    <div>
-                      <p className="text-sm leading-5 text-[#1e2a24]">{notification.message}</p>
-                      <p className="mt-1 text-[11px] text-[#637068]">{formatNotificationTime(notification.createdAt)}</p>
-                    </div>
-                  </div>
-                )) : (
-                  <p className="px-4 py-6 text-center text-sm text-[#637068]">No recent notifications.</p>
-                )}
-              </div>
-              <Link
-                to="/app/notifications"
-                onClick={() => setOpenMenu(null)}
-                className="flex min-h-10 items-center justify-center border-t border-[#e4e8f0] px-4 text-sm font-semibold text-[#203D30] hover:bg-[#F7F8F4]"
-              >
-                View all notifications
-              </Link>
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+          {showSearchResults && (
+            <div className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--surface)] shadow-lift">
+              {searchResults.length ? (
+                <ul id="global-search-results" role="listbox" aria-label="Workspace search results" className="max-h-80 overflow-y-auto p-1.5">
+                  {searchResults.map((result, index) => {
+                    const Icon = result.icon;
+                    return (
+                      <li
+                        key={result.id}
+                        id={`global-search-result-${index}`}
+                        role="option"
+                        aria-selected={activeResult === index}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onMouseEnter={() => setActiveResult(index)}
+                        onClick={() => selectSearchResult(result)}
+                        className={`flex cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2.5 ${activeResult === index ? 'bg-[var(--brand-soft)]' : 'hover:bg-[var(--brand-pale)]'}`}
+                      >
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--brand-pale)] text-[var(--brand-primary)]">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold text-[var(--text-primary)]">{result.label}</span>
+                          <span className="block truncate text-xs text-[var(--text-muted)]">{result.description}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="px-4 py-6 text-center text-sm text-[var(--text-muted)]">No results found for "{query}"</p>
+              )}
             </div>
           )}
         </div>
 
-        {/* Profile */}
-        <div className="relative">
-          <button
-            ref={profileRef}
-            type="button"
-            onClick={() => setOpenMenu((menu) => menu === 'profile' ? null : 'profile')}
-            className="flex min-h-9 max-w-44 items-center gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-[#F7F8F4] xl:max-w-52"
-            aria-label={`Open profile menu for ${session.user.name}`}
-            aria-expanded={openMenu === 'profile'}
-            aria-controls="profile-menu"
-          >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#26364A] text-[11px] font-bold text-white">
-              {getInitials(session.user.name)}
-            </span>
-            <span className="hidden min-w-0 text-left xl:block">
-              <span className="block truncate text-sm font-semibold text-[#1e2a24]">{session.user.name}</span>
-              <span className="mt-0.5 block truncate text-[11px] text-[#637068]">{roleName}</span>
-            </span>
-            <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 text-[#637068] sm:block" aria-hidden="true" />
-          </button>
-          {openMenu === 'profile' && (
-            <div
-              id="profile-menu"
-              className="absolute right-0 top-full z-40 mt-2 w-[min(300px,calc(100vw-24px))] overflow-hidden rounded-xl border border-[#e4e8f0] bg-white shadow-lift"
+        {/* Right side controls */}
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Org badge */}
+          <div className="hidden items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--brand-pale)]/70 px-3 py-2 xl:flex">
+            <Building2 className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+            <span className="text-sm font-medium text-[var(--text-primary)]">{session.company?.name || 'Demo workspace'}</span>
+          </div>
+
+          {/* Notifications */}
+          <div className="relative">
+            <button
+              ref={notificationRef}
+              type="button"
+              onClick={() => setOpenMenu((menu) => menu === 'notifications' ? null : 'notifications')}
+              className="relative grid h-10 w-10 place-items-center rounded-[10px] text-[var(--text-muted)] transition-colors hover:bg-[var(--brand-pale)] hover:text-[var(--brand-deep)]"
+              aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
+              aria-expanded={openMenu === 'notifications'}
+              aria-controls="notifications-menu"
             >
-              <div className="border-b border-[#e4e8f0] px-4 py-4">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#26364A] text-sm font-bold text-white">
-                    {getInitials(session.user.name)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[#1e2a24]">{session.user.name}</p>
-                    <p className="mt-0.5 truncate text-xs text-[#637068]">{session.user.email}</p>
-                    <p className="mt-0.5 text-xs font-medium text-[#203D30]">{roleName} · {session.company?.name}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="p-1.5">
-                <Link
-                  to="/app/profile"
-                  onClick={() => setOpenMenu(null)}
-                  className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-[#1e2a24] hover:bg-[#F7F8F4]"
+              <Bell className="h-5 w-5" aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span
+                  className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--brand-primary)] text-[10px] font-bold text-white"
+                  aria-hidden="true"
                 >
-                  <UserRound className="h-4 w-4 text-[#203D30]" aria-hidden="true" />
-                  View profile
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+            {openMenu === 'notifications' && (
+              <div
+                id="notifications-menu"
+                className="absolute right-0 top-full z-40 mt-2 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-[16px] border border-[var(--border)] bg-[var(--surface)] shadow-lift"
+              >
+                <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+                  <p className="text-sm font-bold text-[var(--text-primary)]">Notifications</p>
+                  {unreadCount > 0 && (
+                    <span className="rounded-full bg-[var(--brand-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-deep)]">
+                      {unreadCount} new
+                    </span>
+                  )}
+                </div>
+                <div className="max-h-72 overflow-y-auto">
+                  {notifications.length ? notifications.map((notification) => (
+                    <div key={notification.id} className={`flex gap-3 border-b border-[var(--border)] px-4 py-3 last:border-0 ${notification.readAt ? '' : 'bg-[var(--brand-pale)]/55'}`}>
+                      <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.readAt ? 'bg-[var(--border)]' : 'bg-[var(--brand-primary)]'}`} aria-hidden="true" />
+                      <div>
+                        <p className="text-sm leading-5 text-[var(--text-primary)]">{notification.message}</p>
+                        <p className="mt-1 text-xs text-[var(--text-muted)]">{formatNotificationTime(notification.createdAt)}</p>
+                      </div>
+                    </div>
+                  )) : (
+                    <p className="px-4 py-6 text-center text-sm text-[var(--text-muted)]">No recent notifications.</p>
+                  )}
+                </div>
+                <Link
+                  to="/app/notifications"
+                  onClick={() => setOpenMenu(null)}
+                  className="flex min-h-11 items-center justify-center border-t border-[var(--border)] px-4 text-sm font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-pale)]"
+                >
+                  View all notifications
                 </Link>
               </div>
-              <div className="border-t border-[#e4e8f0] px-4 py-3">
-                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#637068]">Switch demo account</p>
-                <div className="sidebar-scroll mt-2 max-h-48 space-y-0.5 overflow-y-auto">
-                  {accounts.map((account) => (
-                    <button
-                      key={account.id}
-                      type="button"
-                      onClick={() => handleDemoSwitch(account.id)}
-                      className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-[#F7F8F4] ${account.id === session.userId ? 'bg-[#E8EEE4]' : ''}`}
-                      aria-pressed={account.id === session.userId}
-                    >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#E8EEE4] text-[10px] font-bold text-[#203D30]">
-                        {getInitials(account.name)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold text-[#1e2a24]">{account.name}</span>
-                        <span className="block truncate text-[11px] text-[#637068]">{account.role}</span>
-                      </span>
-                      {account.id === session.userId && <Check className="h-4 w-4 shrink-0 text-[#203D30]" aria-hidden="true" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={signOut}
-                className="flex min-h-10 w-full items-center gap-3 border-t border-[#e4e8f0] px-4 text-sm font-semibold text-[#1e2a24] hover:bg-[#F7F8F4]"
+            )}
+          </div>
+
+          {/* Profile */}
+          <div className="relative">
+            <button
+              ref={profileRef}
+              type="button"
+              onClick={() => setOpenMenu((menu) => menu === 'profile' ? null : 'profile')}
+              className="flex min-h-11 max-w-44 items-center gap-2.5 rounded-[12px] px-2 py-1 transition-colors hover:bg-[var(--brand-pale)] xl:max-w-56"
+              aria-label={`Open profile menu for ${session.user.name}`}
+              aria-expanded={openMenu === 'profile'}
+              aria-controls="profile-menu"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--brand-primary)] text-xs font-semibold text-white">
+                {getInitials(session.user.name)}
+              </span>
+              <span className="hidden min-w-0 text-left xl:block">
+                <span className="block truncate text-sm font-semibold text-[var(--text-primary)]">{session.user.name}</span>
+                <span className="mt-0.5 block truncate text-xs text-[var(--text-muted)]">{roleName}</span>
+              </span>
+              <ChevronDown className="hidden h-4 w-4 shrink-0 text-[var(--text-muted)] sm:block" aria-hidden="true" />
+            </button>
+            {openMenu === 'profile' && (
+              <div
+                id="profile-menu"
+                className="absolute right-0 top-full z-40 mt-2 w-[min(310px,calc(100vw-24px))] overflow-hidden rounded-[16px] border border-[var(--border)] bg-[var(--surface)] shadow-lift"
               >
-                <LogOut className="h-4 w-4 text-[#637068]" aria-hidden="true" />
-                Sign out
-              </button>
-            </div>
-          )}
+                <div className="border-b border-[var(--border)] bg-[var(--brand-pale)]/50 px-4 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--brand-primary)] text-sm font-bold text-white">
+                      {getInitials(session.user.name)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-[var(--text-primary)]">{session.user.name}</p>
+                      <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">{session.user.email}</p>
+                      <p className="mt-0.5 text-xs font-medium text-[var(--brand-primary)]">{roleName} · {session.company?.name}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-1.5">
+                  <Link
+                    to="/app/profile"
+                    onClick={() => setOpenMenu(null)}
+                    className="flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--brand-pale)]"
+                  >
+                    <UserRound className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+                    View profile
+                  </Link>
+                </div>
+                <div className="border-t border-[var(--border)] px-4 py-3">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">Switch demo account</p>
+                  <div className="sidebar-scroll mt-2 max-h-48 space-y-0.5 overflow-y-auto">
+                    {accounts.map((account) => (
+                      <button
+                        key={account.id}
+                        type="button"
+                        onClick={() => handleDemoSwitch(account.id)}
+                        className={`flex min-h-10 w-full items-center gap-3 rounded-[10px] px-2 text-left transition-colors hover:bg-[var(--brand-pale)] ${account.id === session.userId ? 'bg-[var(--brand-soft)]' : ''}`}
+                        aria-pressed={account.id === session.userId}
+                      >
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--surface-secondary)] text-xs font-bold text-[var(--text-primary)]">
+                          {getInitials(account.name)}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">{account.name}</span>
+                          <span className="block truncate text-xs text-[var(--text-muted)]">{account.role}</span>
+                        </span>
+                        {account.id === session.userId && <Check className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="flex min-h-11 w-full items-center gap-3 border-t border-[var(--border)] px-4 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--brand-pale)]"
+                >
+                  <LogOut className="h-4 w-4 text-[var(--text-muted)]" aria-hidden="true" />
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </div>
   );
 }

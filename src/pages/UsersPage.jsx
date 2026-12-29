@@ -6,8 +6,8 @@ import { useSession } from '../hooks/useSession';
 
 function StatusDot({ active }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-[#E8F5EC] text-[#1f7a3c]' : 'bg-[#F5F5F5] text-[#637068]'}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-[#1f7a3c]' : 'bg-[#637068]'}`} />
+    <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold ${active ? 'bg-[var(--success-soft)] text-[var(--text-primary)]' : 'bg-[var(--background)] text-[var(--text-muted)]'}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-[var(--text-primary)]' : 'bg-[var(--text-muted)]'}`} />
       {active ? 'Active' : 'Inactive'}
     </span>
   );
@@ -31,49 +31,49 @@ function AddMemberModal({ departments, roles, onClose, onAdd }) {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="relative w-full max-w-md rounded-2xl border border-[#e4e8f0] bg-white shadow-modal"
+        className="relative w-full max-w-md rounded-2xl border border-[var(--border)] bg-white shadow-modal"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#e4e8f0] px-5 py-4">
-          <h2 className="text-base font-bold text-[#26364A]">Add Member</h2>
-          <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg text-[#637068] hover:bg-[#F7F8F4]">
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
+          <h2 className="text-base font-bold text-[var(--text-primary)]">Add Member</h2>
+          <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--background)]">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         <form onSubmit={submit} className="space-y-4 px-5 py-5">
-          {error && <p className="rounded-lg bg-[#FDE8E8] px-3 py-2 text-sm text-[#b04040]">{error}</p>}
+          {error && <p className="rounded-lg bg-[var(--error-soft)] px-3 py-2 text-sm text-[var(--error)]">{error}</p>}
           {[
             { label: 'Full Name', key: 'name', type: 'text', placeholder: 'Jane Smith' },
             { label: 'Email Address', key: 'email', type: 'email', placeholder: 'jane@company.com' },
           ].map(({ label, key, type, placeholder }) => (
             <div key={key}>
-              <label className="mb-1 block text-xs font-semibold text-[#26364A]">{label}</label>
+              <label className="mb-1 block text-xs font-semibold text-[var(--text-primary)]">{label}</label>
               <input
                 type={type}
                 value={form[key]}
                 onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
                 placeholder={placeholder}
-                className="h-10 w-full rounded-lg border border-[#e4e8f0] px-3 text-sm text-[#1e2a24] outline-none focus:border-[#203D30] focus:ring-2 focus:ring-[#203D30]/10"
+                className="h-10 w-full rounded-lg border border-[var(--border)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--text-primary)] focus:ring-2 focus:ring-[var(--text-primary)]/10"
               />
             </div>
           ))}
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#26364A]">Department</label>
+            <label className="mb-1 block text-xs font-semibold text-[var(--text-primary)]">Department</label>
             <select
               value={form.departmentId}
               onChange={(e) => setForm((f) => ({ ...f, departmentId: e.target.value }))}
-              className="h-10 w-full rounded-lg border border-[#e4e8f0] px-3 text-sm text-[#1e2a24] outline-none focus:border-[#203D30]"
+              className="h-10 w-full rounded-lg border border-[var(--border)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--text-primary)]"
             >
               <option value="">Select department</option>
               {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#26364A]">Role</label>
+            <label className="mb-1 block text-xs font-semibold text-[var(--text-primary)]">Role</label>
             <select
               value={form.role}
               onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
-              className="h-10 w-full rounded-lg border border-[#e4e8f0] px-3 text-sm text-[#1e2a24] outline-none focus:border-[#203D30]"
+              className="h-10 w-full rounded-lg border border-[var(--border)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--text-primary)]"
             >
               {['Employee', 'Team Lead', 'Manager', 'HOD', 'Company Admin'].map((r) => (
                 <option key={r} value={r}>{r}</option>
@@ -81,10 +81,10 @@ function AddMemberModal({ departments, roles, onClose, onAdd }) {
             </select>
           </div>
           <div className="flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-[#e4e8f0] py-2.5 text-sm font-semibold text-[#637068] hover:bg-[#F7F8F4]">
+            <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-[var(--border)] py-2.5 text-sm font-semibold text-[var(--text-muted)] hover:bg-[var(--background)]">
               Cancel
             </button>
-            <button type="submit" className="flex-1 rounded-lg bg-[#203D30] py-2.5 text-sm font-semibold text-white hover:bg-[#162b22]">
+            <button type="submit" className="flex-1 rounded-lg bg-[var(--text-primary)] py-2.5 text-sm font-semibold text-white hover:bg-[var(--action-primary-hover)]">
               Add Member
             </button>
           </div>
@@ -139,13 +139,13 @@ export function UsersPage() {
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#26364A]">Members</h1>
-          <p className="mt-1 text-sm text-[#637068]">{displayUsers.length} member{displayUsers.length !== 1 ? 's' : ''} in {session.company?.name}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Members</h1>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">{displayUsers.length} member{displayUsers.length !== 1 ? 's' : ''} in {session.company?.name}</p>
         </div>
         <button
           type="button"
           onClick={() => setShowAdd(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#203D30] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#162b22]"
+          className="inline-flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--action-primary-hover)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Add Member
@@ -153,56 +153,56 @@ export function UsersPage() {
       </div>
 
       {/* Search */}
-      <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#e4e8f0] bg-white px-4 py-3 shadow-soft">
+      <div className="mb-4 flex items-center gap-3 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-soft">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#637068]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or email…"
-            className="h-9 w-full rounded-lg border border-[#e4e8f0] bg-[#F7F8F4] pl-9 pr-3 text-sm text-[#1e2a24] outline-none focus:border-[#203D30] focus:bg-white"
+            className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--text-primary)] focus:bg-white"
           />
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-[#637068]">
+        <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
           <Users className="h-4 w-4" aria-hidden="true" />
           {displayUsers.filter((u) => u.active !== false).length} active
         </div>
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-[#e4e8f0] bg-white shadow-soft">
+      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-soft">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#e4e8f0] text-sm">
-            <thead className="bg-[#F7F8F4]">
+          <table className="min-w-full divide-y divide-[var(--border)] text-sm">
+            <thead className="bg-[var(--background)]">
               <tr>
                 {['Member', 'Email', 'Department', 'Role', 'Status', 'Actions'].map((h) => (
-                  <th key={h} scope="col" className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-[#637068]">
+                  <th key={h} scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e4e8f0]">
+            <tbody className="divide-y divide-[var(--border)]">
               {displayUsers.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[#637068]">No members found.</td>
+                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[var(--text-muted)]">No members found.</td>
                 </tr>
               )}
               {displayUsers.map((u) => (
-                <tr key={u.id} className="hover:bg-[#F7F8F4]">
+                <tr key={u.id} className="hover:bg-[var(--background)]">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#26364A] text-[11px] font-bold text-white">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--text-primary)] text-xs font-bold text-white">
                         {getInitials(u.name)}
                       </span>
-                      <span className="font-medium text-[#1e2a24]">{u.name}</span>
+                      <span className="font-medium text-[var(--text-primary)]">{u.name}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-[#637068]">{u.email}</td>
-                  <td className="px-4 py-3 text-[#637068]">{deptMap[u.departmentId] || u.departmentId || '—'}</td>
+                  <td className="px-4 py-3 text-[var(--text-muted)]">{u.email}</td>
+                  <td className="px-4 py-3 text-[var(--text-muted)]">{deptMap[u.departmentId] || u.departmentId || '—'}</td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-[#EEF1F8] px-2 py-0.5 text-[11px] font-semibold text-[#26364A]">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--success-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--text-primary)]">
                       <Shield className="h-3 w-3" aria-hidden="true" />
                       {u.role || '—'}
                     </span>
@@ -212,12 +212,12 @@ export function UsersPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-1.5">
-                      <button className="rounded-md border border-[#e4e8f0] px-2.5 py-1 text-[11px] font-semibold text-[#26364A] hover:bg-[#F7F8F4]">
+                      <button className="rounded-md border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--background)]">
                         Edit
                       </button>
                       <button
                         onClick={() => handleDeactivate(u.id)}
-                        className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors ${u.active !== false ? 'border-[#e4e8f0] text-[#b04040] hover:bg-[#FDE8E8]' : 'border-[#e4e8f0] text-[#1f7a3c] hover:bg-[#E8F5EC]'}`}
+                        className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors ${u.active !== false ? 'border-[var(--border)] text-[var(--error)] hover:bg-[var(--error-soft)]' : 'border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--success-soft)]'}`}
                       >
                         {u.active !== false ? 'Deactivate' : 'Activate'}
                       </button>

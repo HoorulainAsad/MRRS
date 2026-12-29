@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { SpaceFlowMark } from '../Logo';
 
-const NAV_TABS = [
+const SECTION_LINKS = [
   { id: 'hero-arch', label: 'The Space' },
   { id: 'door-entrance', label: 'Entrance' },
-  { id: 'capabilities', label: 'Capabilities' },
-  { id: 'login', label: 'Sign In' },
+  { id: 'story', label: 'Our Approach' },
+  { id: 'capabilities', label: 'Spaces' },
+  { id: 'how-it-works', label: 'How It Works' },
+  { id: 'faq', label: 'FAQs' },
 ];
 
 export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSection }) {
   const reduceMotion = useReducedMotion();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleTabClick = (id) => {
+  const navigate = (id) => {
     setMobileOpen(false);
     if (onNavigateSection) {
       onNavigateSection(id);
@@ -23,94 +25,78 @@ export function FloatingGlassNav({ activeSection = 'hero-arch', onNavigateSectio
     }
   };
 
+  const renderLinks = (mobile = false) => SECTION_LINKS.map((link) => {
+    const active = activeSection === link.id;
+    return (
+      <button
+        key={link.id}
+        type="button"
+        onClick={() => navigate(link.id)}
+        aria-current={active ? 'location' : undefined}
+        className={`relative inline-flex min-h-11 items-center justify-center rounded-[10px] px-3.5 text-[15px] font-medium transition-colors duration-150 ${
+          mobile
+            ? `w-full justify-start ${active ? 'bg-[var(--brand-soft)] font-semibold text-[var(--brand-deep)]' : 'text-[var(--text-secondary)] hover:bg-[var(--brand-pale)] hover:text-[var(--text-primary)]'}`
+            : `${active ? 'bg-[var(--brand-pale)] font-semibold text-[var(--brand-deep)]' : 'text-[var(--text-secondary)] hover:bg-[var(--brand-pale)]/60 hover:text-[var(--text-primary)]'}`
+        }`}
+      >
+        {active && !mobile ? (
+          <motion.span
+            layoutId={reduceMotion ? undefined : 'landing-nav-active'}
+            className="absolute inset-x-3.5 bottom-1 h-[2.5px] rounded-full bg-[var(--accent-yellow)]"
+            transition={{ duration: reduceMotion ? 0 : 0.18 }}
+            aria-hidden="true"
+          />
+        ) : null}
+        {link.label}
+      </button>
+    );
+  });
+
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-4 z-50 flex flex-col items-center px-4 sm:top-5 sm:px-6">
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-[80] px-4 sm:px-6">
       <nav
         aria-label="Primary landing navigation"
-        className="floating-glass-nav pointer-events-auto flex w-full max-w-4xl items-center justify-between gap-3 rounded-full px-3 py-2 sm:px-4"
+        className="landing-navbar pointer-events-auto mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between gap-4 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-soft sm:px-6"
       >
         <button
           type="button"
-          onClick={() => handleTabClick('hero-arch')}
-          className="inline-flex min-h-[40px] items-center gap-2.5 rounded-full px-2 text-left transition-opacity hover:opacity-85"
-          aria-label="SpaceFlow top"
+          onClick={() => navigate('hero-arch')}
+          className="inline-flex min-h-11 shrink-0 items-center gap-3 rounded-xl text-left"
+          aria-label="SpaceFlow home"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/70 shadow-xs">
-            <SpaceFlowMark className="h-5 w-5" />
-          </span>
-          <span className="text-base font-semibold tracking-[-0.03em]" style={{ color: 'var(--sf-ink)' }}>
-            Space<span style={{ color: 'var(--sf-forest)' }}>Flow</span>
+          <SpaceFlowMark className="h-7 w-7" />
+          <span className="text-[22px] font-bold tracking-[-0.03em] text-[var(--text-primary)]">
+            Space<span className="text-[var(--brand-primary)]">Flow</span>
           </span>
         </button>
 
-        {/* Desktop floating glass tabs */}
-        <div className="hidden items-center gap-1 rounded-full bg-black/[0.04] p-1 md:flex" role="tablist" aria-label="Page sections">
-          {NAV_TABS.map((tab) => {
-            const isActive = activeSection === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleTabClick(tab.id)}
-                className="relative min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
-                style={{
-                  color: isActive ? 'var(--sf-surface)' : 'var(--sf-ink-muted)',
-                }}
-              >
-                {isActive ? (
-                  <motion.span
-                    layoutId={reduceMotion ? undefined : 'floating-nav-pill'}
-                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                    className="absolute inset-0 rounded-full"
-                    style={{
-                      background: 'var(--sf-forest)',
-                      boxShadow: '0 4px 12px -2px rgba(22, 43, 34, 0.28)',
-                    }}
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <span className="relative z-[1]">{tab.label}</span>
-              </button>
-            );
-          })}
+        <div className="hidden items-center gap-1.5 lg:flex" aria-label="Page sections">
+          {renderLinks()}
         </div>
 
-        {/* Mobile menu toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((open) => !open)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/60 md:hidden"
-          style={{ color: 'var(--sf-ink)' }}
-        >
-          {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-        </button>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => navigate('login')}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[11px] bg-[var(--accent-yellow)] px-6 text-[15px] font-semibold text-[var(--accent-yellow-ink)] shadow-soft transition-colors duration-150 hover:bg-[var(--accent-yellow-hover)]"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((open) => !open)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="grid h-11 w-11 place-items-center rounded-[11px] border border-[var(--border)] text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-pale)] lg:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        </div>
       </nav>
 
-      {/* Mobile glass drawer */}
       {mobileOpen ? (
-        <div className="floating-glass-nav pointer-events-auto mt-2.5 flex w-full max-w-4xl flex-col gap-1.5 rounded-3xl p-3 md:hidden">
-          {NAV_TABS.map((tab) => {
-            const isActive = activeSection === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleTabClick(tab.id)}
-                className="flex min-h-[44px] items-center justify-between rounded-2xl px-4 py-2.5 text-sm font-semibold transition-colors"
-                style={{
-                  background: isActive ? 'var(--sf-forest)' : 'rgba(255,255,255,0.45)',
-                  color: isActive ? 'var(--sf-surface)' : 'var(--sf-ink)',
-                }}
-              >
-                <span>{tab.label}</span>
-                <ArrowRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-              </button>
-            );
-          })}
+        <div className="landing-navbar pointer-events-auto mx-auto mt-2 flex w-full max-w-[1440px] flex-col gap-1 rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-lift lg:hidden">
+          {renderLinks(true)}
         </div>
       ) : null}
     </header>

@@ -16,18 +16,18 @@ import { ReservationDialog } from '../components/dashboard/ReservationDialog';
 
 /* ── Status map ── */
 const STATUS_MAP = {
-  approved:         { label: 'Approved',  bg: '#E8F5EC', text: '#1f7a3c' },
-  confirmed:        { label: 'Confirmed', bg: '#E8F5EC', text: '#1f7a3c' },
-  pending_approval: { label: 'Pending',   bg: '#FDF3E0', text: '#b07d20' },
-  checked_in:       { label: 'Checked in',bg: '#EEF1F8', text: '#26364A' },
-  rejected:         { label: 'Rejected',  bg: '#FDE8E8', text: '#b04040' },
-  cancelled:        { label: 'Cancelled', bg: '#F5F5F5', text: '#637068' },
+  approved:         { label: 'Approved',  bg: 'var(--success-soft)', text: 'var(--text-primary)' },
+  confirmed:        { label: 'Confirmed', bg: 'var(--success-soft)', text: 'var(--text-primary)' },
+  pending_approval: { label: 'Pending',   bg: 'var(--brand-accent-soft)', text: 'var(--brand-accent-dark)' },
+  checked_in:       { label: 'Checked in',bg: 'var(--success-soft)', text: 'var(--text-primary)' },
+  rejected:         { label: 'Rejected',  bg: 'var(--error-soft)', text: 'var(--error)' },
+  cancelled:        { label: 'Cancelled', bg: 'var(--background)', text: 'var(--text-muted)' },
 };
 
 function StatusPill({ status }) {
-  const cfg = STATUS_MAP[status] || { label: status, bg: '#F5F5F5', text: '#637068' };
+  const cfg = STATUS_MAP[status] || { label: status, bg: 'var(--background)', text: 'var(--text-muted)' };
   return (
-    <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold" style={{ background: cfg.bg, color: cfg.text }}>
+    <span className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold" style={{ background: cfg.bg, color: cfg.text }}>
       {cfg.label}
     </span>
   );
@@ -92,13 +92,13 @@ export function ReservationsPage() {
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#26364A]">Reservations</h1>
-          <p className="mt-1 text-sm text-[#637068]">{reservations.length} reservation{reservations.length !== 1 ? 's' : ''} found</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Reservations</h1>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">{reservations.length} reservation{reservations.length !== 1 ? 's' : ''} found</p>
         </div>
         <button
           type="button"
           onClick={() => setNewDialog({})}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#203D30] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#162b22]"
+          className="inline-flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--action-primary-hover)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           New Reservation
@@ -106,15 +106,15 @@ export function ReservationsPage() {
       </div>
 
       {/* Filters bar */}
-      <div className="mb-4 flex flex-wrap gap-3 rounded-xl border border-[#e4e8f0] bg-white px-4 py-3 shadow-soft">
+      <div className="mb-4 flex flex-wrap gap-3 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-soft">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#637068]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search room or requester…"
-            className="h-9 w-full rounded-lg border border-[#e4e8f0] bg-[#F7F8F4] pl-9 pr-3 text-sm text-[#1e2a24] outline-none focus:border-[#203D30] focus:bg-white"
+            className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--text-primary)] focus:bg-white"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -125,8 +125,8 @@ export function ReservationsPage() {
               onClick={() => setStatusFilter(s)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
                 statusFilter === s
-                  ? 'bg-[#203D30] text-white'
-                  : 'border border-[#e4e8f0] bg-white text-[#637068] hover:bg-[#F7F8F4]'
+                  ? 'bg-[var(--text-primary)] text-white'
+                  : 'border border-[var(--border)] bg-white text-[var(--text-muted)] hover:bg-[var(--background)]'
               }`}
             >
               {s === 'all' ? 'All' : (STATUS_MAP[s]?.label || s)}
@@ -136,32 +136,32 @@ export function ReservationsPage() {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-[#e4e8f0] bg-white shadow-soft">
+      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-soft">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#e4e8f0] text-sm">
-            <thead className="bg-[#F7F8F4]">
+          <table className="min-w-full divide-y divide-[var(--border)] text-sm">
+            <thead className="bg-[var(--background)]">
               <tr>
                 {['Room', 'Requester', 'Date', 'Time', 'Status', 'Actions'].map((h) => (
-                  <th key={h} scope="col" className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-[#637068]">
+                  <th key={h} scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e4e8f0]">
+            <tbody className="divide-y divide-[var(--border)]">
               {reservations.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[#637068]">
+                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[var(--text-muted)]">
                     No reservations match your filters.
                   </td>
                 </tr>
               )}
               {reservations.map((r) => (
-                <tr key={r.id} className="hover:bg-[#F7F8F4]">
-                  <td className="px-4 py-3 font-medium text-[#1e2a24]">{r.roomName}</td>
-                  <td className="px-4 py-3 text-[#637068]">{r.requesterName}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-[#637068]">{fmt(r.date)}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-[#637068]">
+                <tr key={r.id} className="hover:bg-[var(--background)]">
+                  <td className="px-4 py-3 font-medium text-[var(--text-primary)]">{r.roomName}</td>
+                  <td className="px-4 py-3 text-[var(--text-muted)]">{r.requesterName}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-[var(--text-muted)]">{fmt(r.date)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-[var(--text-muted)]">
                     {fmtTime(r.startTime)} – {fmtTime(r.endTime)}
                   </td>
                   <td className="px-4 py-3"><StatusPill status={r.status} /></td>
@@ -169,12 +169,12 @@ export function ReservationsPage() {
                     <div className="flex gap-1.5">
                       {canApprove && r.status === 'pending_approval' && (
                         <>
-                          <button onClick={() => handleApprove(r.id)} className="rounded-md bg-[#203D30] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#162b22]">Approve</button>
-                          <button onClick={() => handleReject(r.id)} className="rounded-md border border-[#e4e8f0] px-2.5 py-1 text-[11px] font-semibold text-[#b04040] hover:bg-[#FDE8E8]">Reject</button>
+                          <button onClick={() => handleApprove(r.id)} className="rounded-md bg-[var(--text-primary)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[var(--action-primary-hover)]">Approve</button>
+                          <button onClick={() => handleReject(r.id)} className="rounded-md border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[var(--error)] hover:bg-[var(--error-soft)]">Reject</button>
                         </>
                       )}
                       {['approved', 'confirmed', 'pending_approval'].includes(r.status) && (
-                        <button onClick={() => handleCancel(r.id)} className="rounded-md border border-[#e4e8f0] px-2.5 py-1 text-[11px] font-semibold text-[#637068] hover:bg-[#F7F8F4]">Cancel</button>
+                        <button onClick={() => handleCancel(r.id)} className="rounded-md border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[var(--text-muted)] hover:bg-[var(--background)]">Cancel</button>
                       )}
                     </div>
                   </td>

@@ -83,9 +83,13 @@ export function validateMockState(state) {
  * replace state; thrown validation/id/clock errors leave the original intact.
  */
 export class MockRepository {
-  constructor(initialState = createSeedState()) {
-    const state = clone(initialState);
-    const extras = createPlatformSeedExtras();
+  constructor(initialState) {
+    const includeSampleData = initialState !== undefined;
+    const state = clone(
+      initialState === undefined ? createSeedState({ includeSampleData: false }) : initialState,
+    );
+    const extras = createPlatformSeedExtras({ includeSampleData });
+    this.includeSampleData = includeSampleData;
     state.companies = state.companies.map((company) => ({
       status: 'active',
       email: '',
@@ -104,8 +108,9 @@ export class MockRepository {
     this.state = state;
   }
 
-  listCompanies() {
-    return clone(this.state.companies);
+  listCompanies({ includeDemoAccounts = this.includeSampleData } = {}) {
+    return clone(this.state.companies
+      .filter((company) => includeDemoAccounts || !company.isDemo));
   }
 
   listRoles() {
@@ -165,10 +170,10 @@ export class MockRepository {
     return clone(this.state.notifications.filter((entry) => entry.companyId === companyId));
   }
 
-  listUsers(companyId) {
+  listUsers(companyId, { includeDemoAccounts = this.includeSampleData } = {}) {
     requireTenant(companyId);
     return clone(this.state.users
-      .filter((user) => user.companyId === companyId)
+      .filter((user) => user.companyId === companyId && (includeDemoAccounts || !user.demoPassword))
       .map((user) => {
         const safeUser = { ...user };
         delete safeUser.demoPassword;
@@ -226,7 +231,7 @@ export class MockRepository {
     const adminUserIds = new Set(adminAssignments.map((a) => a.userId));
     return clone(
       this.state.users
-        .filter((user) => adminUserIds.has(user.id))
+        .filter((user) => adminUserIds.has(user.id) && (this.includeSampleData || !user.demoPassword))
         .map((user) => {
           const safeUser = { ...user };
           delete safeUser.demoPassword;

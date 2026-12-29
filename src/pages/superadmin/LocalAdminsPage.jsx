@@ -113,7 +113,7 @@ export function LocalAdminsPage() {
     <div className="space-y-6 pb-10">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8EEE4] px-2.5 py-1 text-[11px] font-semibold text-[#203D30]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]">
             <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Local Admin Management
           </span>
@@ -128,7 +128,7 @@ export function LocalAdminsPage() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#203D30] px-4 py-2.5 text-xs font-semibold text-white shadow-soft hover:bg-[#2e6b45]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-soft hover:bg-[var(--text-primary)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Invite Local Admin
@@ -140,8 +140,8 @@ export function LocalAdminsPage() {
           role={feedback.type === 'error' ? 'alert' : 'status'}
           className={`flex items-center justify-between rounded-xl border px-4 py-3 text-xs font-semibold ${
             feedback.type === 'error'
-              ? 'border-[#D97777]/40 bg-[#fdf0f0] text-[#991b1b]'
-              : 'border-[#5aa66b]/40 bg-[#edf5ef] text-[#203D30]'
+              ? 'border-[var(--error)]/40 bg-[var(--error-soft)] text-[var(--error)]'
+              : 'border-[var(--text-primary)]/40 bg-[var(--success-soft)] text-[var(--text-primary)]'
           }`}
         >
           <span>{feedback.message}</span>
@@ -160,14 +160,14 @@ export function LocalAdminsPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search Local Admins by name, email, or company…"
             aria-label="Search Local Admins"
-            className="w-full rounded-xl border border-line bg-[#F7F8F4] py-2 pl-9 pr-3 text-sm text-navy-900 focus:border-[#2e6b45] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-line bg-[var(--background)] py-2 pl-9 pr-3 text-sm text-navy-900 focus:border-[var(--text-primary)] focus:bg-white focus:outline-none"
           />
         </div>
         <select
           value={companyFilter}
           onChange={(e) => setCompanyFilter(e.target.value)}
           aria-label="Filter by company"
-          className="rounded-xl border border-line bg-[#F7F8F4] px-3 py-2 text-xs font-semibold text-navy-900"
+          className="rounded-xl border border-line bg-[var(--background)] px-3 py-2 text-xs font-semibold text-navy-900"
         >
           <option value="all">All Companies</option>
           {companies.map((c) => (
@@ -180,7 +180,7 @@ export function LocalAdminsPage() {
         <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft lg:col-span-2">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-left text-sm">
-              <thead className="border-b border-line bg-[#F7F8F4] text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">
+              <thead className="border-b border-line bg-[var(--background)] text-xs font-bold uppercase tracking-[0.12em] text-ink-500">
                 <tr>
                   <th className="px-5 py-3.5">Administrator</th>
                   <th className="px-5 py-3.5">Assigned Company</th>
@@ -190,7 +190,7 @@ export function LocalAdminsPage() {
               </thead>
               <tbody className="divide-y divide-line">
                 {filteredAdmins.map((admin) => (
-                  <tr key={admin.id} className="hover:bg-[#F7F8F4]/60">
+                  <tr key={admin.id} className="hover:bg-[var(--background)]/60">
                     <td className="px-5 py-4">
                       <p className="font-semibold text-navy-900">{admin.name}</p>
                       <p className="text-xs text-ink-500">{admin.email}</p>
@@ -198,10 +198,10 @@ export function LocalAdminsPage() {
                     <td className="px-5 py-4 text-xs font-medium text-navy-900">{admin.companyName}</td>
                     <td className="px-5 py-4">
                       <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase ${
                           admin.status === 'active'
-                            ? 'bg-[#eaf3ec] text-[#203D30]'
-                            : 'bg-[#fdf0f0] text-[#a33b3b]'
+                            ? 'bg-[var(--surface-secondary)] text-[var(--text-primary)]'
+                            : 'bg-[var(--error-soft)] text-[var(--error)]'
                         }`}
                       >
                         {admin.status}
@@ -232,8 +232,8 @@ export function LocalAdminsPage() {
                           onClick={() => toggleStatus(admin)}
                           className={`rounded-lg border border-line p-1.5 ${
                             admin.status === 'active'
-                              ? 'text-[#a33b3b] hover:bg-[#fdf0f0]'
-                              : 'text-[#203D30] hover:bg-[#eaf3ec]'
+                              ? 'text-[var(--error)] hover:bg-[var(--error-soft)]'
+                              : 'text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]'
                           }`}
                           title={admin.status === 'active' ? 'Deactivate' : 'Activate'}
                           aria-label={`Toggle status for ${admin.name}`}
@@ -259,12 +259,12 @@ export function LocalAdminsPage() {
           <p className="text-xs text-ink-500">Audit trail of company admin assignments</p>
           <ul className="mt-4 space-y-3 text-xs">
             {assignmentHistory.map((item) => (
-              <li key={item.id} className="rounded-xl border border-line bg-[#F7F8F4] p-3">
+              <li key={item.id} className="rounded-xl border border-line bg-[var(--background)] p-3">
                 <p className="font-semibold text-navy-900">
-                  {item.userName} · <span className="capitalize text-[#2e6b45]">{item.action}</span>
+                  {item.userName} · <span className="capitalize text-[var(--text-primary)]">{item.action}</span>
                 </p>
                 <p className="mt-0.5 text-ink-600">Company: {item.companyName}</p>
-                <p className="mt-1 text-[11px] text-ink-500">
+                <p className="mt-1 text-xs text-ink-500">
                   By {item.actorName} · {new Date(item.timestamp).toLocaleDateString()}
                 </p>
               </li>
@@ -275,7 +275,7 @@ export function LocalAdminsPage() {
 
       {/* Modal */}
       {modalMode ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-[#1a2535]/50 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[var(--action-primary-hover)]/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-modal">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-navy-900">
@@ -300,7 +300,7 @@ export function LocalAdminsPage() {
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[#2e6b45] focus:outline-none"
+                      className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[var(--text-primary)] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -310,7 +310,7 @@ export function LocalAdminsPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[#2e6b45] focus:outline-none"
+                      className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[var(--text-primary)] focus:outline-none"
                     />
                   </div>
                 </>
@@ -323,7 +323,7 @@ export function LocalAdminsPage() {
                     required
                     value={companyId}
                     onChange={(e) => setCompanyId(e.target.value)}
-                    className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[#2e6b45] focus:outline-none"
+                    className="w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-[var(--text-primary)] focus:outline-none"
                   >
                     <option value="">Select company…</option>
                     {companies.map((c) => (
@@ -343,7 +343,7 @@ export function LocalAdminsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#203D30] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2e6b45]"
+                  className="rounded-xl bg-[var(--text-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--text-primary)]"
                 >
                   Confirm
                 </button>

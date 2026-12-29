@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ChevronDown, ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 
 const ARCH_CUTOUT_PATH = 'M 384 694 L 384 285 A 304 203 0 0 1 992 285 L 992 694 Z';
 const ARCH_VIEWBOX = { width: 1376, height: 768 };
 const ARCH_OPENING = { x: 384, y: 82, width: 608, height: 612, radiusX: 304, radiusY: 203 };
-// Interior clip extends this far (viewBox units) beyond the cutout so no seam shows.
 const ARCH_BLEED = 18;
-// A wider feather lets the room tone carry into the upper inner arch on both sides.
 const ARCH_EDGE_FEATHER = 18;
 
 const FULL_STAGE_CLIP = {
@@ -42,6 +40,8 @@ export function ArchEntranceHero({ onExploreMore }) {
   const timelineRef = useRef(null);
   const stageRef = useRef('lounge');
   const touchStartYRef = useRef(null);
+  const wheelGestureActiveRef = useRef(false);
+  const roomSettledAtRef = useRef(0);
   const [stage, setStage] = useState('lounge');
 
   const rawId = useId().replace(/:/g, '');
@@ -55,6 +55,8 @@ export function ArchEntranceHero({ onExploreMore }) {
     if (!section) return FULL_STAGE_CLIP;
 
     const { width, height } = section.getBoundingClientRect();
+    if (!width || !height) return FULL_STAGE_CLIP;
+
     const scale = Math.max(width / ARCH_VIEWBOX.width, height / ARCH_VIEWBOX.height);
     const offsetX = (width - ARCH_VIEWBOX.width * scale) / 2;
     const offsetY = (height - ARCH_VIEWBOX.height * scale) / 2;
@@ -65,7 +67,6 @@ export function ArchEntranceHero({ onExploreMore }) {
     const widthPx = ARCH_OPENING.width * scale + b * 2;
     const heightPx = ARCH_OPENING.height * scale + b * 2;
     const horizontalRadius = `${rx}px ${ry}px`;
-
     const path = `path('M 0 ${heightPx} L 0 ${ry} A ${rx} ${ry} 0 0 1 ${widthPx} ${ry} L ${widthPx} ${heightPx} Z')`;
 
     return {
@@ -81,6 +82,12 @@ export function ArchEntranceHero({ onExploreMore }) {
       WebkitClipPath: path,
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (interiorClipRef.current && stageRef.current === 'lounge') {
+      gsap.set(interiorClipRef.current, getArchClipGeometry());
+    }
+  }, [getArchClipGeometry]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -100,69 +107,54 @@ export function ArchEntranceHero({ onExploreMore }) {
         gsap.set(introCopyRef.current, { opacity: 0 });
         gsap.set(scrollHintRef.current, { opacity: 0 });
         gsap.set(interiorImageRef.current, { scale: 1, filter: 'blur(0px)' });
-        gsap.set(interiorToneRef.current, { opacity: 0.08 });
-        gsap.set(bgRef.current, { opacity: 0 });
+        gsap.set(interiorToneRef.current, { opacity: 0.06 });
+        gsap.set(bgRef.current, { opacity: 1 });
         gsap.set(interiorClipRef.current, FULL_STAGE_CLIP);
-        gsap.set(roomScrimRef.current, { opacity: 0 });
-        gsap.set([headingRef.current, subtextRef.current, ctaRef.current], { opacity: 0, y: 0 });
-
-        gsap.to(bgRef.current, { opacity: 1, duration: 0.8, ease: 'power2.out' });
-        gsap.to(roomScrimRef.current, { opacity: 1, duration: 0.8, ease: 'power2.out' });
-        gsap.to([headingRef.current, subtextRef.current, ctaRef.current], {
-          opacity: 1,
-          duration: 0.6,
-          stagger: 0.15,
-          ease: 'power2.out',
-        });
+        gsap.set(roomScrimRef.current, { opacity: 1 });
+        gsap.set([headingRef.current, subtextRef.current, ctaRef.current], { opacity: 1, y: 0 });
         return;
       }
 
-      gsap.set(interiorImageRef.current, { scale: 1.15, filter: 'blur(2px)' });
-      gsap.set(interiorToneRef.current, { opacity: 0.2 });
+      gsap.set(interiorImageRef.current, { scale: 1.12, filter: 'blur(1.5px)' });
+      gsap.set(interiorToneRef.current, { opacity: 0.18 });
       gsap.set(interiorClipRef.current, getArchClipGeometry());
       gsap.set(frontRigRef.current, { scale: 1, transformOrigin: '50% 48%' });
       gsap.set(leftDoorRef.current, { xPercent: 0 });
       gsap.set(rightDoorRef.current, { xPercent: 0 });
       gsap.set(roomScrimRef.current, { opacity: 0 });
-      gsap.set([headingRef.current, subtextRef.current, ctaRef.current], { opacity: 0, y: 30 });
+      gsap.set([headingRef.current, subtextRef.current, ctaRef.current], { opacity: 0, y: 24 });
 
-      gsap.fromTo(section, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.out' });
-      gsap.fromTo(
-        introCopyRef.current,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.8, delay: 0.12, ease: 'power2.out' },
-      );
-      gsap.fromTo(
-        scrollHintRef.current,
-        { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.8, delay: 0.22, ease: 'power2.out' },
-      );
+      gsap.fromTo(introCopyRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' });
+      gsap.fromTo(scrollHintRef.current, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.65, delay: 0.1, ease: 'power2.out' });
 
+      // Continuous, zero-pause timeline from lounge arch into full-screen boardroom
       const tl = gsap.timeline({
         paused: true,
         onComplete: () => {
           stageRef.current = 'room';
+          roomSettledAtRef.current = performance.now();
           setStage('room');
         },
         onReverseComplete: () => {
           stageRef.current = 'lounge';
+          roomSettledAtRef.current = performance.now();
           setStage('lounge');
         },
       });
 
-      tl.to(introCopyRef.current, { opacity: 0, y: -18, duration: 0.28, ease: 'power2.out' }, 0)
-        .to(scrollHintRef.current, { opacity: 0, duration: 0.2, ease: 'power1.out' }, 0)
-        .to(frontRigRef.current, { scale: 1.75, duration: 0.65, ease: 'power2.inOut' }, 0)
-        .to(interiorClipRef.current, { ...FULL_STAGE_CLIP, duration: 0.65, ease: 'power2.inOut' }, 0)
-        .to(interiorImageRef.current, { scale: 1, filter: 'blur(0px)', duration: 0.65, ease: 'power2.inOut' }, 0)
-        .to(interiorToneRef.current, { opacity: 0.06, duration: 0.65, ease: 'power2.inOut' }, 0)
-        .to(leftDoorRef.current, { xPercent: -100, duration: 0.45, ease: 'power2.inOut' }, 0.48)
-        .to(rightDoorRef.current, { xPercent: 100, duration: 0.45, ease: 'power2.inOut' }, 0.48)
-        .to(interiorImageRef.current, { scale: 1.05, duration: 0.45, ease: 'power1.inOut' }, 0.48)
-        .to(roomScrimRef.current, { opacity: 1, duration: 0.25, ease: 'power2.out' }, 0.88)
-        .to(headingRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 0.95)
-        .to(subtextRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 1.10)
-        .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 1.25);
+      tl.to(introCopyRef.current, { opacity: 0, y: -16, duration: 0.25, ease: 'power2.out' }, 0)
+        .to(scrollHintRef.current, { opacity: 0, duration: 0.18, ease: 'power1.out' }, 0)
+        .to(frontRigRef.current, { scale: 1.75, duration: 0.62, ease: 'power2.inOut' }, 0)
+        .to(interiorClipRef.current, { ...FULL_STAGE_CLIP, duration: 0.62, ease: 'power2.inOut' }, 0)
+        .to(interiorImageRef.current, { scale: 1, filter: 'blur(0px)', duration: 0.62, ease: 'power2.inOut' }, 0)
+        .to(interiorToneRef.current, { opacity: 0.05, duration: 0.62, ease: 'power2.inOut' }, 0)
+        .to(leftDoorRef.current, { xPercent: -100, duration: 0.44, ease: 'power2.inOut' }, 0.34)
+        .to(rightDoorRef.current, { xPercent: 100, duration: 0.44, ease: 'power2.inOut' }, 0.34)
+        .to(interiorImageRef.current, { scale: 1.03, duration: 0.44, ease: 'power1.inOut' }, 0.34)
+        .to(roomScrimRef.current, { opacity: 1, duration: 0.3, ease: 'power2.out' }, 0.56)
+        .to(headingRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 0.64)
+        .to(subtextRef.current, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }, 0.72)
+        .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out' }, 0.8);
 
       timelineRef.current = tl;
 
@@ -184,7 +176,7 @@ export function ArchEntranceHero({ onExploreMore }) {
       timelineRef.current?.kill();
       ctx.revert();
     };
-  }, [getArchClipGeometry]);
+  }, [getArchClipGeometry, onExploreMore]);
 
   const enterRoom = useCallback(() => {
     if (stageRef.current !== 'lounge' || !timelineRef.current) return;
@@ -207,23 +199,71 @@ export function ArchEntranceHero({ onExploreMore }) {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return undefined;
 
-    const handleWheel = (e) => {
-      if (stageRef.current === 'animating') {
-        e.preventDefault();
-        return;
-      }
-      if (stageRef.current === 'lounge' && window.scrollY <= 4) {
-        if (e.deltaY > 6) {
-          e.preventDefault();
-          enterRoom();
-        } else if (e.deltaY < 0) {
-          e.preventDefault();
+    let wheelQuietTimeout;
+    const releaseWheelGestureWhenIdle = () => {
+      window.clearTimeout(wheelQuietTimeout);
+      wheelQuietTimeout = window.setTimeout(() => {
+        if (stageRef.current === 'animating') {
+          releaseWheelGestureWhenIdle();
+        } else {
+          wheelGestureActiveRef.current = false;
         }
+      }, 240);
+    };
+
+    const handleWheel = (e) => {
+      if (
+        window.scrollY > 4 ||
+        !['lounge', 'animating', 'room'].includes(stageRef.current)
+      ) {
         return;
       }
-      if (stageRef.current === 'room' && window.scrollY <= 4 && e.deltaY < -8) {
-        e.preventDefault();
-        returnToLounge();
+
+      // Always prevent native scroll while hero is in lounge/animating/top-of-room
+      // so touchpad momentum cannot leak into the next section mid-sequence.
+      e.preventDefault();
+
+      // Ignore tiny sub-pixel touchpad noise before a gesture is locked
+      if (!wheelGestureActiveRef.current && Math.abs(e.deltaY) < 4) {
+        return;
+      }
+
+      if (wheelGestureActiveRef.current) {
+        releaseWheelGestureWhenIdle();
+        return;
+      }
+
+      if (stageRef.current === 'animating') {
+        wheelGestureActiveRef.current = true;
+        releaseWheelGestureWhenIdle();
+        return;
+      }
+
+      // Enforce a brief settle window after the opening animation finishes
+      // so the opened boardroom stays visible before the next gesture advances.
+      if (performance.now() - roomSettledAtRef.current < 550) {
+        wheelGestureActiveRef.current = true;
+        releaseWheelGestureWhenIdle();
+        return;
+      }
+
+      if (stageRef.current === 'lounge' && e.deltaY >= 4) {
+        wheelGestureActiveRef.current = true;
+        releaseWheelGestureWhenIdle();
+        enterRoom();
+        return;
+      }
+
+      if (stageRef.current === 'room') {
+        if (e.deltaY >= 6) {
+          wheelGestureActiveRef.current = true;
+          releaseWheelGestureWhenIdle();
+          onExploreMore?.();
+        } else if (e.deltaY <= -6) {
+          wheelGestureActiveRef.current = true;
+          releaseWheelGestureWhenIdle();
+          returnToLounge();
+        }
       }
     };
 
@@ -232,32 +272,45 @@ export function ArchEntranceHero({ onExploreMore }) {
     };
 
     const handleTouchMove = (e) => {
-      if (stageRef.current === 'animating' || (stageRef.current === 'lounge' && window.scrollY <= 4)) {
+      if (
+        stageRef.current === 'animating' ||
+        (window.scrollY <= 4 && ['lounge', 'room'].includes(stageRef.current))
+      ) {
         e.preventDefault();
       }
     };
 
     const handleTouchEnd = (e) => {
-      if (touchStartYRef.current === null || stageRef.current === 'animating') return;
+      if (touchStartYRef.current === null) return;
       const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
       const deltaY = touchStartYRef.current - endY;
       touchStartYRef.current = null;
 
-      if (stageRef.current === 'lounge' && deltaY > 24) {
+      if (stageRef.current === 'lounge' && deltaY > 20) {
         enterRoom();
-      } else if (stageRef.current === 'room' && window.scrollY <= 4 && deltaY < -28) {
+      } else if (stageRef.current === 'room' && window.scrollY <= 4 && deltaY > 24) {
+        onExploreMore?.();
+      } else if (stageRef.current === 'room' && window.scrollY <= 4 && deltaY < -24) {
         returnToLounge();
       }
     };
 
     const handleKeyDown = (e) => {
-      if (stageRef.current === 'animating') return;
+      if (stageRef.current === 'animating') {
+        if (['ArrowDown', 'PageDown', 'Space'].includes(e.code) && !timelineRef.current?.reversed()) {
+          e.preventDefault();
+        }
+        return;
+      }
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
       if (stageRef.current === 'lounge' && ['ArrowDown', 'PageDown', 'Space'].includes(e.code)) {
         e.preventDefault();
         enterRoom();
+      } else if (stageRef.current === 'room' && window.scrollY <= 4 && ['ArrowDown', 'PageDown', 'Space'].includes(e.code)) {
+        e.preventDefault();
+        onExploreMore?.();
       } else if (stageRef.current === 'room' && window.scrollY <= 4 && ['ArrowUp', 'PageUp'].includes(e.code)) {
         e.preventDefault();
         returnToLounge();
@@ -276,8 +329,10 @@ export function ArchEntranceHero({ onExploreMore }) {
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('keydown', handleKeyDown);
+      window.clearTimeout(wheelQuietTimeout);
+      wheelGestureActiveRef.current = false;
     };
-  }, [enterRoom, returnToLounge]);
+  }, [enterRoom, onExploreMore, returnToLounge]);
 
   const renderArchSvg = (maskId, featherId) => (
     <svg
@@ -319,34 +374,24 @@ export function ArchEntranceHero({ onExploreMore }) {
       id="hero-arch"
       ref={sectionRef}
       aria-label="SpaceFlow architectural lounge entrance"
-      className="relative isolate block m-0 h-[100svh] min-h-screen w-full overflow-hidden border-0 p-0"
-      style={{
-        height: '100svh',
-        minHeight: '100vh',
-        width: '100%',
-        margin: 0,
-        padding: 0,
-        border: 0,
-        display: 'block',
-        background: '#EDE8DF',
-      }}
+      className="sf-deck-layer sf-deck-layer--hero"
+      style={{ background: 'var(--sf-canvas)' }}
     >
-      <div ref={bgRef} className="absolute inset-0 z-[1]" style={{ background: 'transparent' }}>
+      {/* Layer 1: Boardroom behind the untouched archway */}
+      <div ref={bgRef} className="absolute inset-0 z-[1]">
         <div ref={interiorClipRef} className="arch-interior-clip">
           <img
             ref={interiorImageRef}
-            src="/images/workspace-hero.jpg"
-            alt="Sunlit meeting room with green wall, long white table, green chairs, plants, and glass windows"
+            src="/assets/spaces/the-boardroom.jpg"
+            alt="Contemporary architectural boardroom with warm ivory walls, cocoa-toned chairs, a pale travertine table, and clay pendant lighting"
             className="block h-full w-full object-cover object-center"
+            fetchPriority="high"
           />
-          <div
-            ref={interiorToneRef}
-            aria-hidden="true"
-            className="arch-interior-tone"
-          />
+          <div ref={interiorToneRef} aria-hidden="true" className="arch-interior-tone" />
         </div>
       </div>
 
+      {/* Layer 2: Untouched archway split doors */}
       <div
         ref={frontRigRef}
         className="pointer-events-none absolute inset-0 z-[2]"
@@ -359,7 +404,6 @@ export function ArchEntranceHero({ onExploreMore }) {
         >
           <div className="absolute top-0 left-0 h-full w-[200%]">{renderArchSvg(leftMaskId, leftFeatherId)}</div>
         </div>
-
         <div
           ref={rightDoorRef}
           className="absolute top-0 right-0 h-full w-1/2 overflow-hidden"
@@ -369,36 +413,36 @@ export function ArchEntranceHero({ onExploreMore }) {
         </div>
       </div>
 
+      {/* Layer 3: Clean, unobstructed initial hero typography (no card/box background) */}
       <div
         ref={introCopyRef}
-        className="pointer-events-none absolute inset-0 z-[3] flex flex-col items-center justify-center px-6 text-center"
+        className="arch-intro-copy pointer-events-none absolute inset-0 z-[3] flex flex-col items-center justify-center px-6 text-center"
         style={{ willChange: 'transform, opacity' }}
       >
-        <div
-          className="max-w-2xl rounded-3xl px-6 py-7 sm:px-10 sm:py-9"
-          style={{
-            background: 'linear-gradient(155deg, rgba(247,248,244,0.88) 0%, rgba(232,238,228,0.68) 100%)',
-            backdropFilter: 'blur(18px)',
-            WebkitBackdropFilter: 'blur(18px)',
-            border: '1px solid rgba(255,255,255,0.82)',
-            boxShadow: '0 24px 56px -14px rgba(22,43,34,0.18)',
-          }}
-        >
-          <h2
-            className="text-balance font-bold leading-[1.04] tracking-[-0.04em]"
-            style={{ fontSize: 'clamp(2rem, 4.8vw, 3.6rem)', color: 'var(--sf-navy)' }}
+        <div className="relative z-[1] max-w-2xl">
+          <h1
+            className="text-balance font-extrabold leading-[1.04] tracking-[-0.04em]"
+            style={{
+              fontSize: 'clamp(2.2rem, 5vw, 3.85rem)',
+              color: 'var(--sf-teal)',
+              textShadow: '0 2px 24px rgb(var(--sf-surface-rgb) / 0.92)',
+            }}
           >
-            Make room for your best work.
-          </h2>
+            Reserve rooms and desks with clarity
+          </h1>
           <p
-            className="mx-auto mt-4 max-w-lg text-sm leading-6 sm:text-base sm:leading-7"
-            style={{ color: 'var(--sf-ink-muted)' }}
+            className="mx-auto mt-4 max-w-lg text-sm font-medium leading-6 sm:text-base sm:leading-7"
+            style={{
+              color: 'var(--sf-teal)',
+              textShadow: '0 1px 18px rgb(var(--sf-surface-rgb) / 0.95)',
+            }}
           >
-            Reserve meeting rooms, shared desks, and workspace resources managed by your organization.
+            Schedule meeting rooms, shared desks, and organization resources in one unified booking system.
           </p>
         </div>
       </div>
 
+      {/* Scrim for revealed boardroom */}
       <div
         ref={roomScrimRef}
         aria-hidden="true"
@@ -407,29 +451,31 @@ export function ArchEntranceHero({ onExploreMore }) {
           opacity: 0,
           willChange: 'opacity',
           background:
-            'radial-gradient(ellipse at center, rgba(16, 28, 22, 0.5) 0%, rgba(16, 28, 22, 0.3) 55%, rgba(16, 28, 22, 0.58) 100%)',
+            'radial-gradient(ellipse at center, rgb(var(--sf-ink-rgb) / 0.56) 0%, rgb(var(--sf-ink-rgb) / 0.34) 55%, rgb(var(--sf-deep-rgb) / 0.68) 100%)',
         }}
       />
 
+      {/* Revealed boardroom typography */}
       <div className="pointer-events-none absolute inset-0 z-[4] flex flex-col items-center justify-center px-6 text-center">
         <div className="mx-auto max-w-3xl">
-          <h1
+          <h2
             ref={headingRef}
-            className="text-balance font-bold leading-[1.06] tracking-[-0.03em] text-white drop-shadow-sm"
+            className="text-balance font-extrabold leading-[1.06] tracking-[-0.035em]"
             style={{
               fontSize: 'clamp(2.1rem, 5vw, 3.9rem)',
+              color: 'var(--sf-surface)',
               opacity: 0,
               willChange: 'transform, opacity',
             }}
           >
-            Step inside your workspace.
-          </h1>
+            Built around how your team meets.
+          </h2>
           <p
             ref={subtextRef}
-            className="mx-auto mt-4 max-w-xl text-sm leading-6 text-white/90 sm:text-base sm:leading-7"
-            style={{ opacity: 0, willChange: 'transform, opacity' }}
+            className="mx-auto mt-4 max-w-xl text-sm leading-6 sm:text-base sm:leading-7"
+            style={{ color: 'rgb(var(--sf-surface-rgb) / 0.9)', opacity: 0, willChange: 'transform, opacity' }}
           >
-            Reserve meeting rooms, shared desks, and collaborative spaces built around your team&apos;s rhythm.
+            See real-time room availability, seating capacity, and approval requirements before you book.
           </p>
           <div
             ref={ctaRef}
@@ -439,7 +485,7 @@ export function ArchEntranceHero({ onExploreMore }) {
             <button
               type="button"
               onClick={onExploreMore}
-              className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-white px-7 py-3 text-sm font-semibold text-[#1E2A24] shadow-xl transition-transform hover:scale-[1.03] active:scale-[0.98]"
+              className="sf-copper-pill-btn"
             >
               <span>Explore More</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -448,27 +494,30 @@ export function ArchEntranceHero({ onExploreMore }) {
         </div>
       </div>
 
+      {/* Separate room reveal from the following page scroll. */}
       <button
         ref={scrollHintRef}
         type="button"
         onClick={enterRoom}
-        aria-label="Scroll to enter architectural lounge"
+        aria-label="Scroll to open the meeting room"
         className="absolute bottom-6 left-1/2 z-[5] -translate-x-1/2 text-center"
         style={{ willChange: 'transform, opacity' }}
       >
         <span
-          className="inline-block rounded-full px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em]"
+          className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] shadow-sm"
           style={{
-            background: 'rgba(247, 248, 244, 0.9)',
-            color: 'var(--sf-forest, #203D30)',
+            background: 'rgb(var(--sf-surface-rgb) / 0.94)',
+            color: 'var(--brand-deep)',
+            border: '1px solid rgb(var(--sf-ink-rgb) / 0.14)',
             backdropFilter: 'blur(8px)',
           }}
         >
-          Scroll to enter
+          <span className="h-2 w-2 rounded-full bg-[var(--vibrant-accent)]" aria-hidden="true" />
+          Scroll to open
         </span>
         <ChevronDown
           className="scroll-hint-chevron mx-auto mt-1.5 h-5 w-5"
-          style={{ color: 'var(--sf-forest, #203D30)' }}
+          style={{ color: 'var(--brand-deep)' }}
           aria-hidden="true"
         />
       </button>

@@ -14,16 +14,14 @@ export function FoundationPage({ route, publicMode = false }) {
   return (
     <div className={publicMode ? 'mx-auto flex min-h-screen max-w-4xl items-center px-4 py-8' : 'mx-auto flex min-h-[70vh] max-w-4xl items-center py-6'}>
       <Card className="relative w-full overflow-hidden p-7 sm:p-12">
-        <div className="surface-grid absolute inset-y-0 right-0 w-1/2 opacity-70 [mask-image:linear-gradient(to_left,black,transparent)]" aria-hidden="true" />
         <div className="relative max-w-2xl">
           <div className="mb-6 flex items-center gap-3">
             <div className="grid h-14 w-14 place-items-center rounded-2xl bg-navy-900 text-white shadow-lg shadow-navy-900/20">
               <Icon className="h-7 w-7" aria-hidden="true" />
             </div>
-            <Badge tone="blue">Phase 1 foundation</Badge>
+            <Badge tone="blue">Organization onboarding</Badge>
           </div>
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-brand-600">Built for what comes next</p>
-          <h1 className="text-balance text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl">{title}</h1>
+          <h1 className="text-balance text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">{title}</h1>
           <p className="mt-4 text-lg leading-8 text-ink-600">{description}</p>
           <div className="mt-6 rounded-2xl border border-brand-100 bg-brand-50/70 p-5">
             <h2 className="font-semibold text-navy-900">A clear boundary for this demo</h2>
