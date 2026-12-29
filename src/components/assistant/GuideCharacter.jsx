@@ -159,7 +159,86 @@ function CharacterSvg({ state = 'idle', facing = 'left', reduceMotion = false })
   );
 }
 
-export function GuideCharacter({ initialState = 'greeting' }) {
+const GUIDE_EDGE = 12;
+const GUIDE_TARGET_GAP = 14;
+
+function findGuideTarget(targetId) {
+  const targets = Array.from(document.querySelectorAll('[data-guide-id]'))
+    .filter((element) => element.dataset.guideId === targetId);
+  return targets.find((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }) || targets[0] || null;
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(value, max));
+}
+
+function areRectsEqual(first, second) {
+  return first && Object.keys(second).every((key) => Math.abs(first[key] - second[key]) < 0.5);
+}
+
+function getGuidePlacement(targetRect, viewport, guideSize, narrowViewport) {
+  const width = Math.min(guideSize.width, Math.max(0, viewport.width - GUIDE_EDGE * 2));
+  const height = Math.min(guideSize.height, Math.max(0, viewport.height - GUIDE_EDGE * 2));
+  const maxLeft = Math.max(GUIDE_EDGE, viewport.width - width - GUIDE_EDGE);
+  const maxTop = Math.max(GUIDE_EDGE, viewport.height - height - GUIDE_EDGE);
+
+  if (!targetRect) {
+    return {
+      x: maxLeft,
+      y: maxTop,
+      side: 'docked',
+      avatarAtRight: false,
+    };
+  }
+
+  const centerX = targetRect.left + targetRect.width / 2;
+  const centerY = targetRect.top + targetRect.height / 2;
+  const preferredSide = centerX > viewport.width / 2 ? 'left' : 'right';
+  const candidates = [
+    ...(narrowViewport ? [] : [
+      { side: 'left', x: targetRect.left - width - GUIDE_TARGET_GAP, y: centerY - height / 2 },
+      { side: 'right', x: targetRect.right + GUIDE_TARGET_GAP, y: centerY - height / 2 },
+    ]),
+    { side: 'top', x: centerX - width / 2, y: targetRect.top - height - GUIDE_TARGET_GAP },
+    { side: 'bottom', x: centerX - width / 2, y: targetRect.bottom + GUIDE_TARGET_GAP },
+  ].map((candidate) => {
+    const x = clamp(candidate.x, GUIDE_EDGE, maxLeft);
+    const y = clamp(candidate.y, GUIDE_EDGE, maxTop);
+    const overlapWidth = Math.max(0, Math.min(x + width, targetRect.right) - Math.max(x, targetRect.left));
+    const overlapHeight = Math.max(0, Math.min(y + height, targetRect.bottom) - Math.max(y, targetRect.top));
+    const priority = candidate.side === preferredSide ? 0 : candidate.side === 'left' || candidate.side === 'right' ? 1 : 2;
+    return {
+      ...candidate,
+      x,
+      y,
+      overlap: overlapWidth * overlapHeight,
+      priority,
+    };
+  });
+
+  candidates.sort((a, b) => a.overlap - b.overlap || a.priority - b.priority);
+  const placement = candidates[0];
+  const avatarWidth = Math.min(110, width);
+  const avatarAtRight = placement.side === 'left' ||
+    (placement.side !== 'right' && Math.abs(placement.x + width - avatarWidth / 2 - centerX) <
+      Math.abs(placement.x + avatarWidth / 2 - centerX));
+  const avatarCenterX = avatarAtRight
+    ? placement.x + width - avatarWidth / 2
+    : placement.x + avatarWidth / 2;
+
+  return {
+    x: placement.x,
+    y: placement.y,
+    side: placement.side,
+    avatarAtRight,
+    facing: centerX >= avatarCenterX ? 'right' : 'left',
+  };
+}
+
+export function GuideCharacter({ initialState = 'greeting', onOpenMobileNavigation, onCloseMobileNavigation }) {
   const reduceMotion = useReducedMotion();
   const location = useLocation();
   const navigate = useNavigate();
@@ -172,15 +251,26 @@ export function GuideCharacter({ initialState = 'greeting' }) {
   const [activeWalkthrough, setActiveWalkthrough] = useState(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [targetRect, setTargetRect] = useState(null);
+  const [lastGuideTargetRect, setLastGuideTargetRect] = useState(null);
+  const [guideSize, setGuideSize] = useState({ width: 430, height: 520 });
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== 'undefined' ? window.innerWidth : 1280,
     height: typeof window !== 'undefined' ? window.innerHeight : 800,
   }));
+  const guideRef = useRef(null);
 
-  const isCompactViewport = viewport.width < 1024;
+  const isMinimized = state === 'minimized';
+  const isNarrowViewport = viewport.width < 640;
   const accessibleSections = useMemo(() => getAccessibleSections(session), [session]);
   const currentStep = activeWalkthrough?.steps?.[stepIndex] || null;
-  const walkTimerRef = useRef(null);
+  const effectiveTargetRect = activeWalkthrough && currentStep ? targetRect : null;
+  const placementTargetRect = activeWalkthrough
+    ? effectiveTargetRect || lastGuideTargetRect
+    : null;
+  const guidePlacement = useMemo(
+    () => getGuidePlacement(placementTargetRect, viewport, guideSize, isNarrowViewport),
+    [guideSize, isNarrowViewport, placementTargetRect, viewport],
+  );
 
   useEffect(() => {
     const updateViewport = () => {
@@ -191,53 +281,170 @@ export function GuideCharacter({ initialState = 'greeting' }) {
     return () => window.removeEventListener('resize', updateViewport);
   }, []);
 
-  useEffect(() => () => window.clearTimeout(walkTimerRef.current), []);
+  useEffect(() => {
+    if (isMinimized) return undefined;
+    const element = guideRef.current;
+    if (!element) return undefined;
+
+    const measure = () => {
+      const nextSize = { width: element.offsetWidth, height: element.offsetHeight };
+      if (!nextSize.width || !nextSize.height) return;
+      setGuideSize((previous) => (
+        previous.width === nextSize.width && previous.height === nextSize.height
+          ? previous
+          : nextSize
+      ));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [isMinimized]);
 
   // Re-measure target element whenever walkthrough step or route changes
   // Note: AppShell uses AnimatePresence mode="wait" (~220ms), so also re-measure after transition settles
-  const locateTarget = useCallback(() => {
+  const locateTarget = useCallback((ensureVisible = false) => {
     if (!currentStep?.targetId) {
       setTargetRect(null);
       return;
     }
-    const el = document.querySelector(`[data-guide-id="${currentStep.targetId}"]`);
+    const el = findGuideTarget(currentStep.targetId);
     if (!el) {
       setTargetRect(null);
       return;
     }
-    const rect = el.getBoundingClientRect();
-    setTargetRect({
-      top: rect.top,
-      left: rect.left,
-      width: rect.width,
-      height: rect.height,
-      right: rect.right,
-      bottom: rect.bottom,
+    let rect = el.getBoundingClientRect();
+    const topInset = 88;
+    const bottomInset = Math.min(128, viewport.height * 0.24);
+    if (
+      ensureVisible === true &&
+      typeof el.scrollIntoView === 'function' &&
+      (rect.top < topInset ||
+        rect.bottom > viewport.height - bottomInset ||
+        rect.left < 4 ||
+        rect.right > viewport.width - 4)
+    ) {
+      const targetFitsHorizontally = rect.width <= viewport.width - 8;
+      el.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'center',
+        inline: targetFitsHorizontally ? 'center' : 'nearest',
+      });
+      rect = el.getBoundingClientRect();
+    }
+
+    const left = Math.max(4, Math.min(viewport.width - 4, rect.left));
+    const top = Math.max(4, Math.min(viewport.height - 4, rect.top));
+    const right = Math.max(left, Math.min(viewport.width - 4, rect.right));
+    const bottom = Math.max(top, Math.min(viewport.height - 4, rect.bottom));
+    const nextRect = {
+      top,
+      left,
+      width: right - left,
+      height: bottom - top,
+      right,
+      bottom,
+    };
+    setLastGuideTargetRect((previous) => (
+      areRectsEqual(previous, nextRect) ? previous : nextRect
+    ));
+    setTargetRect((previous) => {
+      return areRectsEqual(previous, nextRect) ? previous : nextRect;
     });
-  }, [currentStep]);
+  }, [currentStep, reduceMotion, viewport.height, viewport.width]);
 
   useEffect(() => {
     if (!activeWalkthrough || !currentStep) {
       return undefined;
     }
 
-    const raf = window.requestAnimationFrame(() => locateTarget());
-    const settleTimer = window.setTimeout(() => locateTarget(), 280);
-    window.addEventListener('resize', locateTarget);
-    window.addEventListener('scroll', locateTarget, true);
+    const targetObserver = typeof ResizeObserver === 'undefined'
+      ? null
+      : new ResizeObserver(() => locateTarget());
+    const targetMutationObserver = typeof MutationObserver === 'undefined'
+      ? null
+      : new MutationObserver(() => {
+        if (observeTarget()) {
+          targetMutationObserver.disconnect();
+          locateTarget(true);
+        }
+      });
+    const observeTarget = () => {
+      const target = findGuideTarget(currentStep.targetId);
+      if (target && targetObserver) {
+        targetObserver.disconnect();
+        targetObserver.observe(target);
+      }
+      return target;
+    };
+    const refreshTarget = () => {
+      locateTarget();
+      if (!observeTarget() && targetMutationObserver) {
+        targetMutationObserver.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['data-guide-id'],
+        });
+      }
+    };
+    let autoScrollTimer;
+    let isAutoScrolling = false;
+    const handleScroll = () => {
+      const target = findGuideTarget(currentStep.targetId);
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        const targetFitsViewport =
+          rect.width <= viewport.width - 8 &&
+          rect.height <= viewport.height - 88 - Math.min(128, viewport.height * 0.24);
+        const outsideComfortZone =
+          rect.top < 88 ||
+          rect.bottom > viewport.height - Math.min(128, viewport.height * 0.24) ||
+          rect.left < 4 ||
+          rect.right > viewport.width - 4;
+        if (targetFitsViewport && outsideComfortZone && !isAutoScrolling) {
+          isAutoScrolling = true;
+          locateTarget(true);
+          autoScrollTimer = window.setTimeout(() => {
+            isAutoScrolling = false;
+          }, 600);
+          return;
+        }
+        if (!outsideComfortZone) {
+          isAutoScrolling = false;
+          window.clearTimeout(autoScrollTimer);
+        }
+      }
+      locateTarget();
+    };
+    const raf = window.requestAnimationFrame(() => {
+      locateTarget(true);
+      refreshTarget();
+    });
+    const settleTimer = window.setTimeout(refreshTarget, 400);
+    window.addEventListener('resize', refreshTarget);
+    window.addEventListener('scroll', handleScroll, true);
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearTimeout(settleTimer);
-      window.removeEventListener('resize', locateTarget);
-      window.removeEventListener('scroll', locateTarget, true);
+      window.clearTimeout(autoScrollTimer);
+      targetObserver?.disconnect();
+      targetMutationObserver?.disconnect();
+      window.removeEventListener('resize', refreshTarget);
+      window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [activeWalkthrough, currentStep, location.pathname, locateTarget]);
-
-  const effectiveTargetRect = activeWalkthrough && currentStep ? targetRect : null;
+  }, [activeWalkthrough, currentStep, location.pathname, locateTarget, viewport.height, viewport.width]);
 
   const startSectionTour = (section) => {
     if (!section?.tourSteps?.length) return;
     const firstStep = section.tourSteps[0];
+    setLastGuideTargetRect(null);
+    setTargetRect(null);
     setActiveWalkthrough({
       id: section.id,
       title: section.title,
@@ -247,34 +454,29 @@ export function GuideCharacter({ initialState = 'greeting' }) {
     if (firstStep?.route && location.pathname !== firstStep.route) {
       navigate(firstStep.route);
     }
-    if (reduceMotion || isCompactViewport) {
-      setState('explaining');
-      return;
+    if (firstStep.targetId?.startsWith('nav-') && viewport.width < 1024) {
+      onOpenMobileNavigation?.();
+    } else {
+      onCloseMobileNavigation?.();
     }
-    setState('walking');
-    window.clearTimeout(walkTimerRef.current);
-    walkTimerRef.current = window.setTimeout(() => {
-      setState('pointing');
-    }, 550);
+    setState('pointing');
   };
 
   const goToStep = (nextIdx) => {
     if (!activeWalkthrough) return;
     const step = activeWalkthrough.steps[nextIdx];
     if (!step) return;
+    setTargetRect(null);
     setStepIndex(nextIdx);
     if (step.route && location.pathname !== step.route) {
       navigate(step.route);
     }
-    if (reduceMotion || isCompactViewport) {
-      setState('explaining');
-      return;
+    if (step.targetId?.startsWith('nav-') && viewport.width < 1024) {
+      onOpenMobileNavigation?.();
+    } else {
+      onCloseMobileNavigation?.();
     }
-    setState('walking');
-    window.clearTimeout(walkTimerRef.current);
-    walkTimerRef.current = window.setTimeout(() => {
-      setState('pointing');
-    }, 500);
+    setState('pointing');
   };
 
   const handleNext = () => {
@@ -297,16 +499,9 @@ export function GuideCharacter({ initialState = 'greeting' }) {
     setTargetRect(null);
     setPanelView('home');
     setAnswerState(null);
-    if (reduceMotion || isCompactViewport) {
-      setState('greeting');
-      return;
-    }
-    setState('returning');
-    window.clearTimeout(walkTimerRef.current);
-    walkTimerRef.current = window.setTimeout(() => {
-      setState('greeting');
-    }, 500);
-  }, [isCompactViewport, reduceMotion]);
+    setState('greeting');
+    onCloseMobileNavigation?.();
+  }, [onCloseMobileNavigation]);
 
   useEffect(() => {
     if (!activeWalkthrough) return undefined;
@@ -359,28 +554,9 @@ export function GuideCharacter({ initialState = 'greeting' }) {
     );
   }
 
-  // Always compute concrete numeric coordinates so Framer Motion never interpolates to 'auto'
-  const isWalkingToTarget = Boolean(
-    activeWalkthrough && effectiveTargetRect && !isCompactViewport && !reduceMotion,
-  );
-
-  const dockEdge = isCompactViewport ? 16 : 24;
-  let charLeft = Math.max(16, viewport.width - 76 - dockEdge);
-  let charTop = Math.max(16, viewport.height - 96 - dockEdge);
-  let facing = 'left';
-
-  if (isWalkingToTarget && effectiveTargetRect) {
-    const placeRight = effectiveTargetRect.right + 104 < viewport.width;
-    charLeft = placeRight
-      ? Math.min(viewport.width - 96, Math.max(16, effectiveTargetRect.right + 14))
-      : Math.max(16, Math.min(viewport.width - 96, effectiveTargetRect.left - 86));
-    charTop = Math.min(viewport.height - 116, Math.max(20, effectiveTargetRect.top - 4));
-    facing = placeRight ? 'left' : 'right';
-  }
-
-  // Keep speech bubble strictly inside viewport bounds
-  const placeBubbleBelow = isWalkingToTarget && charTop < 290;
-  const bubbleAlignRight = !isWalkingToTarget || charLeft > viewport.width - 360;
+  const isTouring = Boolean(activeWalkthrough);
+  const avatarAtRight = isTouring && guidePlacement.avatarAtRight;
+  const facing = guidePlacement.facing || 'left';
   const isPanelOpen =
     state === 'greeting' ||
     state === 'pointing' ||
@@ -393,47 +569,80 @@ export function GuideCharacter({ initialState = 'greeting' }) {
       {activeWalkthrough && effectiveTargetRect ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed z-[44] rounded-[14px] border-2 border-[var(--accent-yellow)] bg-[var(--accent-yellow)]/10 transition-all duration-300"
+          data-guide-highlight
+          className="pointer-events-none fixed z-[55] rounded-[14px] border-2 border-[var(--accent-yellow)] bg-[var(--accent-yellow)]/10 shadow-[0_0_0_9999px_rgba(15,23,42,0.22)] transition-all duration-300"
           style={{
             top: Math.max(4, effectiveTargetRect.top - 4),
             left: Math.max(4, effectiveTargetRect.left - 4),
-            width: Math.min(viewport.width - 8, effectiveTargetRect.width + 8),
-            height: Math.min(viewport.height - 8, effectiveTargetRect.height + 8),
+            width: Math.max(
+              0,
+              Math.min(viewport.width - 4, effectiveTargetRect.right + 4) -
+                Math.max(4, effectiveTargetRect.left - 4),
+            ),
+            height: Math.max(
+              0,
+              Math.min(viewport.height - 4, effectiveTargetRect.bottom + 4) -
+                Math.max(4, effectiveTargetRect.top - 4),
+            ),
           }}
         />
       ) : null}
 
       <motion.aside
+        ref={guideRef}
         aria-label="SpaceFlow workspace guide"
-        className="pointer-events-none fixed z-40"
-        style={{ right: dockEdge, bottom: dockEdge }}
+        data-guide-placement={guidePlacement.side}
+        className="pointer-events-none fixed left-0 top-0 z-[60]"
         initial={false}
-        animate={
-          isWalkingToTarget
-            ? {
-                x: charLeft - (viewport.width - dockEdge - 76),
-                y: charTop - (viewport.height - dockEdge - 96),
-              }
-            : { x: 0, y: 0 }
-        }
-        transition={{ type: 'spring', stiffness: 170, damping: 22 }}
+        animate={{ x: guidePlacement.x, y: guidePlacement.y }}
+        transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 82, damping: 22, mass: 0.85 }}
       >
         <div
           className={`relative flex ${
-            placeBubbleBelow ? 'flex-col-reverse' : 'flex-col'
-          } ${bubbleAlignRight ? 'items-end' : 'items-start'}`}
+            isTouring
+              ? isNarrowViewport
+                ? 'flex-col items-stretch gap-2'
+                : 'flex-row items-center gap-2'
+              : 'flex-col items-end'
+          }`}
         >
           <AnimatePresence>
             {isPanelOpen && (
               <motion.div
-                initial={reduceMotion ? false : { opacity: 0, y: placeBubbleBelow ? -8 : 8, scale: 0.96 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={reduceMotion ? false : { opacity: 0, y: placeBubbleBelow ? -6 : 6, scale: 0.96 }}
+                exit={reduceMotion ? false : { opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: reduceMotion ? 0 : 0.2 }}
                 className={`pointer-events-auto ${
-                  placeBubbleBelow ? 'mt-2.5' : 'mb-2.5'
-                } max-h-[min(430px,calc(100vh-140px))] w-[min(330px,calc(100vw-32px))] overflow-y-auto rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-lift`}
+                  isTouring
+                    ? `relative max-h-[min(430px,calc(100dvh-24px))] overflow-x-hidden overflow-y-auto rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-lift ${
+                      isNarrowViewport
+                        ? 'max-h-[min(330px,calc(100dvh-140px))] w-[min(330px,calc(100vw-24px))]'
+                        : 'w-[min(330px,calc(100vw-448px))]'
+                    } ${
+                      isNarrowViewport
+                        ? guidePlacement.side === 'top' ? 'order-1' : 'order-2'
+                        : avatarAtRight ? 'order-1' : 'order-2'
+                    }`
+                    : 'mb-2.5 max-h-[min(430px,calc(100dvh-140px))] w-[min(330px,calc(100vw-32px))] overflow-y-auto rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-lift'
+                }`}
               >
+                {isTouring ? (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute h-3 w-3 rotate-45 border-[var(--border)] bg-[var(--surface)] ${
+                      isNarrowViewport
+                        ? guidePlacement.side === 'top'
+                          ? 'bottom-1.5 left-1/2 border-b border-r'
+                          : 'left-1/2 top-1.5 border-l border-t'
+                        : `top-1/2 -translate-y-1/2 ${
+                          avatarAtRight
+                            ? 'right-1.5 border-r border-t'
+                            : 'left-1.5 border-b border-l'
+                        }`
+                    }`}
+                  />
+                ) : null}
                 {/* Header */}
                 <div className="flex items-start justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--brand-primary)]">
@@ -449,6 +658,7 @@ export function GuideCharacter({ initialState = 'greeting' }) {
                       setAnswerState(null);
                       setPanelView('home');
                       setState('minimized');
+                      onCloseMobileNavigation?.();
                     }}
                     aria-label="Close guide"
                     className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--brand-pale)] hover:text-[var(--text-primary)]"
@@ -732,7 +942,25 @@ export function GuideCharacter({ initialState = 'greeting' }) {
             )}
           </AnimatePresence>
 
-          <div className="pointer-events-auto flex items-end gap-1.5">
+          <div
+            className={`pointer-events-auto flex items-end gap-1.5 ${
+              isTouring
+                ? isNarrowViewport
+                  ? guidePlacement.side === 'top' ? 'order-2 self-end' : 'order-1 self-start'
+                  : avatarAtRight ? 'order-2' : 'order-1'
+                : ''
+            }`}
+            style={isTouring && isNarrowViewport && effectiveTargetRect
+              ? {
+                marginLeft: clamp(
+                  effectiveTargetRect.left + effectiveTargetRect.width / 2 -
+                    guidePlacement.x - 55,
+                  0,
+                  Math.max(0, guideSize.width - 110),
+                ),
+              }
+              : undefined}
+          >
             <button
               type="button"
               onClick={() => {
@@ -740,6 +968,7 @@ export function GuideCharacter({ initialState = 'greeting' }) {
                 setAnswerState(null);
                 setPanelView('home');
                 setState('minimized');
+                onCloseMobileNavigation?.();
               }}
               aria-label="Minimize SpaceFlow guide"
               title="Minimize guide"
@@ -765,7 +994,7 @@ export function GuideCharacter({ initialState = 'greeting' }) {
               <CharacterSvg
                 state={state}
                 facing={facing}
-                reduceMotion={reduceMotion || isCompactViewport}
+                reduceMotion={reduceMotion}
               />
             </button>
           </div>

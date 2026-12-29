@@ -262,7 +262,7 @@ function WorkspaceDashboard() {
 
   return (
     <motion.div initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="pb-28 sm:pb-24">
-      <header className="workspace-dashboard-header flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <header data-guide-id="dashboard-overview" className="workspace-dashboard-header flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-balance text-3xl font-extrabold tracking-[-0.04em] text-navy-900 sm:text-[36px]">Workspace overview</h1>
           <p className="mt-2 text-sm leading-6 text-ink-500">Review today&apos;s bookings, open spaces, and weekly availability.</p>
@@ -273,18 +273,18 @@ function WorkspaceDashboard() {
         </div>
       </header>
 
-      <section className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Workspace statistics">{stats.map((stat, index) => <StatCard key={stat.id} stat={stat} index={index} reduceMotion={reduceMotion} />)}</section>
+      <section data-guide-id="dashboard-summary" className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Workspace statistics">{stats.map((stat, index) => <StatCard key={stat.id} stat={stat} index={index} reduceMotion={reduceMotion} />)}</section>
 
       {isPlatform ? (
         <div className="mt-6"><PlatformOverview data={data} /></div>
       ) : (
         <>
-          <div className="mt-6 grid items-stretch gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div data-guide-id="dashboard-main" className="mt-6 grid items-stretch gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
             <WeeklyCalendar events={data.calendarEvents || []} weekDate={weekDate} referenceDate={referenceDate} resources={calendarResources} view={calendarView} onViewChange={setCalendarView} onPeriodChange={changePeriod} onDaySelect={selectDay} />
             <QuickBook data={data.quickBook} resourceCount={calendarResources.length} onChange={(changes) => { if (changes.date) setQuickBookDate(changes.date); if (changes.duration) setDuration(changes.duration); if (changes.capacity) setCapacity(changes.capacity); }} onBook={openReservation} />
           </div>
 
-          <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(320px,0.82fr)_minmax(0,1.65fr)]">
+          <div data-guide-id="dashboard-activity" className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(320px,0.82fr)_minmax(0,1.65fr)]">
             <TodaySchedule items={data.todaySchedule || []} referenceDate={referenceDate} reduceMotion={reduceMotion} />
             <PopularSpaces spaces={data.popularSpaces || []} quickBook={data.quickBook} onBook={openReservation} reduceMotion={reduceMotion} />
           </div>

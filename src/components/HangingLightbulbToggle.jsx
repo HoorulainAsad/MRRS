@@ -28,7 +28,7 @@ function applyThemeToDom(isDark) {
   }
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', isDark ? '#0A1A20' : '#F6F4EF');
+    metaTheme.setAttribute('content', isDark ? '#191714' : '#F6F4EF');
   }
 }
 
@@ -132,12 +132,12 @@ export function HangingLightbulbToggle() {
         >
           <defs>
             <radialGradient id="sf-pendant-glow" cx="50%" cy="25%" r="65%">
-              <stop offset="0%" stopColor="#F2C94C" stopOpacity="0.48" />
-              <stop offset="100%" stopColor="#F2C94C" stopOpacity="0" />
+              <stop offset="0%" stopColor={isDark ? '#D9B65E' : '#F2C94C'} stopOpacity="0.48" />
+              <stop offset="100%" stopColor={isDark ? '#D9B65E' : '#F2C94C'} stopOpacity="0" />
             </radialGradient>
             <linearGradient id="sf-shade-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={isDark ? '#21424E' : '#365D70'} />
-              <stop offset="100%" stopColor={isDark ? '#10262E' : '#254454'} />
+              <stop offset="0%" stopColor={isDark ? '#5E4932' : '#365D70'} />
+              <stop offset="100%" stopColor={isDark ? '#302A23' : '#254454'} />
             </linearGradient>
           </defs>
 
@@ -176,7 +176,7 @@ export function HangingLightbulbToggle() {
           <path
             d="M17.5 48H26.5L36 66C36.3 66.6 35.8 67.2 35.1 67.2H8.9C8.2 67.2 7.7 66.6 8 66L17.5 48Z"
             fill="url(#sf-shade-grad)"
-            stroke={isDark ? '#A4CBD8' : '#254454'}
+            stroke={isDark ? '#E4C69A' : '#254454'}
             strokeWidth="1.3"
           />
 
@@ -194,9 +194,9 @@ export function HangingLightbulbToggle() {
           {/* Glowing bulb peeking under shade */}
           <path
             d="M16.8 67.2C16.8 70.2 19.1 72.4 22 72.4C24.9 72.4 27.2 70.2 27.2 67.2H16.8Z"
-            fill="#F2C94C"
+            fill={isDark ? '#D9B65E' : '#F2C94C'}
             fillOpacity={isDark ? '0.65' : '1'}
-            stroke={isDark ? '#F2C94C' : '#E5B935'}
+            stroke={isDark ? '#D9B65E' : '#E5B935'}
             strokeWidth="1"
           />
         </svg>

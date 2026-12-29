@@ -244,6 +244,7 @@ export function MobileSidebar({ onClose, onLogout }) {
                       <NavLink
                         to={route.path}
                         onClick={onClose}
+                        data-guide-id={`nav-${route.path}`}
                         className={`relative flex h-12 items-center gap-3 rounded-[12px] px-3.5 text-[15px] transition-colors ${
                           active
                             ? 'bg-[var(--brand-soft)] font-semibold text-[var(--brand-deep)]'

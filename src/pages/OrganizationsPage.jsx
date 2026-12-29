@@ -137,7 +137,7 @@ export function OrganizationsPage() {
   return (
     <div className="space-y-6 pb-10">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div data-guide-id="organizations-overview" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -178,7 +178,7 @@ export function OrganizationsPage() {
       ) : null}
 
       {/* Search, Filter & Sort Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+      <div data-guide-id="organizations-filters" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" />
           <input
@@ -218,7 +218,7 @@ export function OrganizationsPage() {
       </div>
 
       {/* Companies Table */}
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+      <div data-guide-id="organizations-list" className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-line bg-[var(--background)] text-xs font-bold uppercase tracking-[0.12em] text-ink-500">

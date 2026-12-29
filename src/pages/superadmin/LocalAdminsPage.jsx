@@ -111,7 +111,7 @@ export function LocalAdminsPage() {
 
   return (
     <div className="space-y-6 pb-10">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div data-guide-id="local-admins-overview" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]">
             <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function LocalAdminsPage() {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft sm:flex-row sm:items-center">
+      <div data-guide-id="local-admins-filters" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" />
           <input
@@ -177,7 +177,7 @@ export function LocalAdminsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft lg:col-span-2">
+        <div data-guide-id="local-admins-list" className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft lg:col-span-2">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-left text-sm">
               <thead className="border-b border-line bg-[var(--background)] text-xs font-bold uppercase tracking-[0.12em] text-ink-500">
@@ -254,7 +254,7 @@ export function LocalAdminsPage() {
         </div>
 
         {/* Assignment History */}
-        <section className="rounded-2xl border border-line bg-white p-5 shadow-soft">
+        <section data-guide-id="local-admins-history" className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <h2 className="text-base font-bold text-navy-900">Assignment History</h2>
           <p className="text-xs text-ink-500">Audit trail of company admin assignments</p>
           <ul className="mt-4 space-y-3 text-xs">

@@ -51,7 +51,7 @@ export function WorkflowsPage() {
   return (
     <div className="space-y-8 pb-12">
       {/* Header */}
-      <div>
+      <div data-guide-id="workflows-overview">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-50 px-2.5 py-1 text-xs font-semibold text-sage-800 ring-1 ring-inset ring-sage-200">
             <GitBranch className="h-3.5 w-3.5 text-sage-600" />
@@ -67,7 +67,7 @@ export function WorkflowsPage() {
       </div>
 
       {/* Preset Workflow Chains Overview */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div data-guide-id="workflows-models" className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-3xl border border-line bg-white p-6 shadow-soft">
           <div className="flex items-center gap-3">
             <div className="grid h-10 w-10 place-items-center rounded-2xl bg-sage-100 text-sage-800">
@@ -106,7 +106,7 @@ export function WorkflowsPage() {
       </div>
 
       {/* Resource Policy Assignment Table */}
-      <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+      <div data-guide-id="workflows-mappings" className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-navy-900">
             Resource Policy Mappings

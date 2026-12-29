@@ -35,7 +35,7 @@ export function PlatformSettingsPage() {
 
   return (
     <div className="space-y-6 pb-10">
-      <div>
+      <div data-guide-id="platform-settings-overview">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]">
           <Settings className="h-3.5 w-3.5" aria-hidden="true" />
           Platform Settings
@@ -61,7 +61,7 @@ export function PlatformSettingsPage() {
         </div>
       ) : null}
 
-      <form onSubmit={handleSave} className="max-w-2xl space-y-5 rounded-2xl border border-line bg-white p-6 shadow-soft">
+      <form data-guide-id="platform-settings-form" onSubmit={handleSave} className="max-w-2xl space-y-5 rounded-2xl border border-line bg-white p-6 shadow-soft">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-semibold text-navy-900">Platform Name *</label>
@@ -108,7 +108,7 @@ export function PlatformSettingsPage() {
           />
         </div>
 
-        <div className="space-y-3 border-t border-line pt-4">
+        <div data-guide-id="platform-settings-policies" className="space-y-3 border-t border-line pt-4">
           <label className="flex items-center gap-3 text-xs font-medium text-navy-900">
             <input
               type="checkbox"

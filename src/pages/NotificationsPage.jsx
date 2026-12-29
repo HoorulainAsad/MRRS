@@ -58,7 +58,7 @@ export function NotificationsPage() {
   return (
     <div className="space-y-8 pb-12">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div data-guide-id="notifications-overview" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-50 px-2.5 py-1 text-xs font-semibold text-sage-800 ring-1 ring-inset ring-sage-200">
@@ -92,7 +92,7 @@ export function NotificationsPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-guide-id="notifications-filters" className="flex flex-wrap items-center gap-2">
         {[
           { id: 'all', label: `All Updates (${notifications.length})` },
           { id: 'unread', label: `Unread (${unreadCount})` },
@@ -114,7 +114,7 @@ export function NotificationsPage() {
       </div>
 
       {/* Notifications List */}
-      <div className="space-y-3">
+      <div data-guide-id="notifications-list" className="space-y-3">
         {filteredList.map((item) => {
           const isUnread = !item.readAt;
           const isEmail = item.channel === 'email_request';

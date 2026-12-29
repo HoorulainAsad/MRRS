@@ -95,7 +95,11 @@ export function AppShell() {
         </div>
       </div>
 
-      <GuideCharacter role={getPrimaryRole(session)} />
+      <GuideCharacter
+        role={getPrimaryRole(session)}
+        onOpenMobileNavigation={() => setMobileOpen(true)}
+        onCloseMobileNavigation={() => setMobileOpen(false)}
+      />
 
       {/* Mobile drawer */}
       <AnimatePresence>

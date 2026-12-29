@@ -46,7 +46,7 @@ export function ProfilePage() {
       </div>
 
       {/* Main Card */}
-      <div className="rounded-3xl border border-line bg-white p-8 shadow-soft">
+      <div data-guide-id="profile-identity" className="rounded-3xl border border-line bg-white p-8 shadow-soft">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-8">
           <div className="flex items-center gap-5">
             <div className="grid h-16 w-16 place-items-center rounded-3xl bg-sage-700 text-white text-2xl font-bold shadow-md shadow-sage-900/10">
@@ -72,7 +72,7 @@ export function ProfilePage() {
         </div>
 
         {/* Profile Details Grid */}
-        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+        <div data-guide-id="profile-access" className="mt-8 grid gap-6 sm:grid-cols-2">
           <div className="rounded-2xl border border-line/60 bg-mist-50/50 p-5">
             <span className="text-xs font-bold uppercase tracking-wider text-ink-400">
               Current Organization
@@ -117,7 +117,7 @@ export function ProfilePage() {
         </div>
 
         {/* Granted Permissions List */}
-        <div className="mt-8 pt-6 border-t border-line">
+        <div data-guide-id="profile-permissions" className="mt-8 pt-6 border-t border-line">
           <h3 className="text-sm font-bold text-navy-900">Active Permissions</h3>
           <p className="text-xs text-ink-500 mt-0.5">
             System actions enabled for your current role and scope.

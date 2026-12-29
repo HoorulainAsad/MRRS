@@ -102,22 +102,40 @@ export function LandingFooterCompact({ onNavigateSection }) {
   return (
     <footer className="sf-compact-footer" aria-label="SpaceFlow footer">
       <div className="sf-compact-footer-inner">
+        <div className="sf-compact-footer-promo">
+          <div className="sf-compact-footer-promo-copy">
+            <span className="sf-compact-footer-eyebrow">SpaceFlow for teams</span>
+            <h2>Make room for better work.</h2>
+            <p>
+              Find the right room or desk, see what is available, and keep every reservation in sync.
+            </p>
+          </div>
+          <div className="sf-compact-footer-promo-actions">
+            <button
+              type="button"
+              onClick={() => onNavigateSection?.('capabilities')}
+              className="sf-compact-footer-primary"
+            >
+              Explore SpaceFlow
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateSection?.('login')}
+              className="sf-compact-footer-secondary"
+            >
+              Open workspace
+            </button>
+          </div>
+          <span className="sf-compact-footer-promo-orbit" aria-hidden="true" />
+        </div>
+
         <div className="sf-compact-footer-top">
           <motion.div className="sf-compact-brand" {...reveal(0)}>
             <Logo className="sf-compact-mark" />
             <p className="sf-compact-brand-note">
               Calm, intentional scheduling for shared rooms, desks, and team spaces.
             </p>
-            <div className="sf-compact-cta-row">
-              <button
-                type="button"
-                onClick={() => onNavigateSection?.('login')}
-                className="sf-compact-cta-btn"
-              >
-                Open Workspace
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
             <BotanicalSprig />
           </motion.div>
 

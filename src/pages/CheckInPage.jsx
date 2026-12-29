@@ -67,7 +67,7 @@ export function CheckInPage() {
   return (
     <div className="space-y-8 pb-12">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div data-guide-id="checkin-overview" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-50 px-2.5 py-1 text-xs font-semibold text-sage-800 ring-1 ring-inset ring-sage-200">
@@ -102,6 +102,7 @@ export function CheckInPage() {
           return (
             <motion.div
               key={res.id}
+              data-guide-id="checkin-bookings"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               className={`relative overflow-hidden rounded-3xl border p-6 shadow-soft transition-all ${
@@ -211,7 +212,7 @@ export function CheckInPage() {
       </div>
 
       {checkInList.length === 0 && (
-        <div className="rounded-3xl border border-line bg-white p-12 text-center shadow-soft">
+        <div data-guide-id="checkin-bookings" className="rounded-3xl border border-line bg-white p-12 text-center shadow-soft">
           <MapPin className="mx-auto h-12 w-12 text-ink-300" />
           <h3 className="mt-3 text-base font-bold text-navy-900">
             No reservations scheduled for today

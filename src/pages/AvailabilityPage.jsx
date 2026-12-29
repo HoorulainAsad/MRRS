@@ -451,7 +451,7 @@ export function AvailabilityPage() {
   return (
     <div className="pb-10">
       {/* Page header */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div data-guide-id="availability-overview" className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Availability Calendar</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">View and book available rooms across your workspace.</p>
@@ -467,7 +467,7 @@ export function AvailabilityPage() {
       </div>
 
       {/* Controls bar */}
-      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-soft">
+      <div data-guide-id="availability-controls" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-soft">
         {/* Nav */}
         <div className="flex items-center gap-1">
           <button
@@ -530,7 +530,7 @@ export function AvailabilityPage() {
       </div>
 
       {/* Calendar grid */}
-      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-soft">
+      <div data-guide-id="availability-calendar" className="overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-soft">
         {view === 'day' && (
           <DayGrid
             date={anchor}

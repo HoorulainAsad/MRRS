@@ -97,6 +97,7 @@ export function ReservationsPage() {
         </div>
         <button
           type="button"
+          data-guide-id="reservation-create-button"
           onClick={() => setNewDialog({})}
           className="inline-flex items-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--action-primary-hover)]"
         >
@@ -106,7 +107,7 @@ export function ReservationsPage() {
       </div>
 
       {/* Filters bar */}
-      <div className="mb-4 flex flex-wrap gap-3 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-soft">
+      <div data-guide-id="reservation-filters" className="mb-4 flex flex-wrap gap-3 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-soft">
         <div className="relative min-w-[200px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
           <input
@@ -136,7 +137,7 @@ export function ReservationsPage() {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-soft">
+      <div data-guide-id="reservation-list" className="overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-soft">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[var(--border)] text-sm">
             <thead className="bg-[var(--background)]">

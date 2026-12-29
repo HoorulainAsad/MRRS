@@ -133,7 +133,7 @@ export function SpaceInventoryPage() {
 
   return (
     <div className="space-y-6 pb-10">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div data-guide-id="inventory-overview" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-secondary)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]">
             <Boxes className="h-3.5 w-3.5" aria-hidden="true" />
@@ -173,7 +173,7 @@ export function SpaceInventoryPage() {
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft sm:flex-row sm:items-center">
+      <div data-guide-id="inventory-filters" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-soft sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-500" />
           <input
@@ -215,7 +215,7 @@ export function SpaceInventoryPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div data-guide-id="inventory-grid" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((sp) => (
           <article key={sp.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-soft">
             <div>

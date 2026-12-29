@@ -96,7 +96,7 @@ function WorkspaceReportsPage() {
   return (
     <div className="space-y-8 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div data-guide-id="reports-overview" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-50 px-2.5 py-1 text-xs font-semibold text-sage-800 ring-1 ring-inset ring-sage-200">
@@ -123,7 +123,7 @@ function WorkspaceReportsPage() {
       </div>
 
       {/* KPI Stats */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div data-guide-id="reports-metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">
           Average Utilization
@@ -170,7 +170,7 @@ function WorkspaceReportsPage() {
       </div>
 
       {/* Report Section Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-guide-id="reports-tabs" className="flex flex-wrap items-center gap-2">
         {[
           { id: 'utilization', label: 'Space Utilization Rates' },
           { id: 'overrides', label: `Override Audit History (${overrideLogs.length})` },
@@ -192,7 +192,7 @@ function WorkspaceReportsPage() {
 
       {/* Space Utilization Table */}
       {activeTab === 'utilization' && (
-        <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+        <div data-guide-id="reports-details" className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
           <div className="border-b border-line px-6 py-4">
             <h2 className="text-base font-bold text-navy-900">
               Space Capacity & Occupancy Rates
@@ -250,7 +250,7 @@ function WorkspaceReportsPage() {
 
       {/* Override Audit Log */}
       {activeTab === 'overrides' && (
-        <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+        <div data-guide-id="reports-details" className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
           <div className="border-b border-line px-6 py-4">
             <h2 className="text-base font-bold text-navy-900">
               Mandatory Priority Override Audit Ledger
@@ -310,7 +310,7 @@ function WorkspaceReportsPage() {
 
       {/* Consumables Inventory Report */}
       {activeTab === 'consumables' && (
-        <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+        <div data-guide-id="reports-details" className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
           <div className="border-b border-line px-6 py-4">
             <h2 className="text-base font-bold text-navy-900">
               Consumable Resource Consumption & Stock

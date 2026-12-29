@@ -158,7 +158,7 @@ export function ApprovalsPage() {
       </div>
 
       {/* Metrics Row */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div data-guide-id="approval-metrics" className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-line bg-white p-5 shadow-soft">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">
@@ -206,7 +206,7 @@ export function ApprovalsPage() {
       </div>
 
       {/* Controls & Filter Tabs */}
-      <div className="flex flex-col gap-4 rounded-3xl border border-line bg-white p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
+      <div data-guide-id="approval-filters" className="flex flex-col gap-4 rounded-3xl border border-line bg-white p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 rounded-2xl bg-mist-100 p-1">
           <button
             onClick={() => setActiveTab('actionable')}
@@ -254,7 +254,7 @@ export function ApprovalsPage() {
       </div>
 
       {/* Requests List */}
-      <div className="space-y-4">
+      <div data-guide-id="approval-requests" className="space-y-4">
         {filteredList.map((res) => {
           const resource = resources.get(res.resourceId);
           const requester = users.get(res.requesterId);

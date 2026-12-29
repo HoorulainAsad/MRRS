@@ -134,7 +134,7 @@ export function RolesPage() {
   return (
     <div className="space-y-8 pb-12">
       {/* Header */}
-      <div>
+      <div data-guide-id="roles-overview">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-50 px-2.5 py-1 text-xs font-semibold text-sage-800 ring-1 ring-inset ring-sage-200">
             <ShieldCheck className="h-3.5 w-3.5 text-sage-600" />
@@ -150,7 +150,7 @@ export function RolesPage() {
       </div>
 
       {/* Info Notice */}
-      <div className="rounded-3xl border border-sage-200 bg-sage-50/50 p-5 flex items-start gap-4">
+      <div data-guide-id="roles-scope" className="rounded-3xl border border-sage-200 bg-sage-50/50 p-5 flex items-start gap-4">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-sage-100 text-sage-800">
           <Info className="h-5 w-5" />
         </div>
@@ -165,7 +165,7 @@ export function RolesPage() {
       </div>
 
       {/* Permission Matrix Table */}
-      <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+      <div data-guide-id="roles-matrix" className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
         <div className="border-b border-line px-6 py-4">
           <h2 className="text-base font-bold text-navy-900">
             Official SRS Role & Permission Matrix

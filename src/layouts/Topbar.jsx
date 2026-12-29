@@ -261,6 +261,7 @@ export function Topbar({ onOpenMobile, triggerRef }) {
             <button
               ref={notificationRef}
               type="button"
+              data-guide-id="topbar-notifications"
               onClick={() => setOpenMenu((menu) => menu === 'notifications' ? null : 'notifications')}
               className="relative grid h-10 w-10 place-items-center rounded-[10px] text-[var(--text-muted)] transition-colors hover:bg-[var(--brand-pale)] hover:text-[var(--brand-deep)]"
               aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
@@ -319,6 +320,7 @@ export function Topbar({ onOpenMobile, triggerRef }) {
             <button
               ref={profileRef}
               type="button"
+              data-guide-id="topbar-profile-menu"
               onClick={() => setOpenMenu((menu) => menu === 'profile' ? null : 'profile')}
               className="flex min-h-11 max-w-44 items-center gap-2.5 rounded-[12px] px-2 py-1 transition-colors hover:bg-[var(--brand-pale)] xl:max-w-56"
               aria-label={`Open profile menu for ${session.user.name}`}

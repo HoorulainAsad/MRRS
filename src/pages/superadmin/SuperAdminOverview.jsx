@@ -74,7 +74,7 @@ export function SuperAdminOverview() {
   return (
     <div className="superadmin-page space-y-8 pb-12">
       {/* Header */}
-      <div className="superadmin-hero flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+      <div data-guide-id="dashboard-overview" className="superadmin-hero flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
         <div className="min-w-0">
           <h1 className="text-[clamp(1.75rem,2.5vw,2.25rem)] font-semibold tracking-tight">
             Platform administration
@@ -102,7 +102,7 @@ export function SuperAdminOverview() {
       </div>
 
       {/* Primary KPI Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div data-guide-id="dashboard-summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Registered Companies"
           value={stats.totalCompanies}
@@ -135,7 +135,7 @@ export function SuperAdminOverview() {
       </div>
 
       {/* Inventory Allocation Bar + Company-wise Distribution */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div data-guide-id="dashboard-main" className="grid gap-6 lg:grid-cols-12">
         <section className="platform-section rounded-xl border border-[var(--surface-secondary)] bg-white p-7 shadow-[0_4px_6px_-1px_rgb(var(--text-primary-rgb) / 0.05)] transition-shadow hover:shadow-[0_10px_20px_-8px_rgb(var(--text-primary-rgb) / 0.12)] lg:col-span-8">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -258,7 +258,7 @@ export function SuperAdminOverview() {
       </div>
 
       {/* Recent Registrations, Allocations & Activity Timeline */}
-      <section className="platform-activity-board overflow-hidden rounded-2xl border border-[var(--surface-secondary)] bg-white shadow-[0_8px_24px_-14px_rgb(var(--text-primary-rgb) / 0.28)]" aria-label="Recent platform updates">
+      <section data-guide-id="dashboard-activity" className="platform-activity-board overflow-hidden rounded-2xl border border-[var(--surface-secondary)] bg-white shadow-[0_8px_24px_-14px_rgb(var(--text-primary-rgb) / 0.28)]" aria-label="Recent platform updates">
         <div className="grid divide-y divide-[var(--border)] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         <section className="p-6">
           <div className="flex items-center justify-between">

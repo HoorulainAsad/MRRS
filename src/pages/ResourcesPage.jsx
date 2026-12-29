@@ -151,7 +151,7 @@ export function ResourcesPage() {
   return (
     <div className="pb-10">
       {/* Header */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div data-guide-id="resources-overview" className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Spaces & Rooms</h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">{displayed.length} space{displayed.length !== 1 ? 's' : ''} found</p>
@@ -167,7 +167,7 @@ export function ResourcesPage() {
       </div>
 
       {/* Filters */}
-      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-soft">
+      <div data-guide-id="resources-filters" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-white px-4 py-3 shadow-soft">
         <div className="relative min-w-[200px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" aria-hidden="true" />
           <input
@@ -197,7 +197,7 @@ export function ResourcesPage() {
       </div>
 
       {/* Grid of room cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div data-guide-id="resources-grid" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {displayed.length === 0 && (
           <div className="col-span-full rounded-xl border border-[var(--border)] bg-white px-4 py-10 text-center shadow-soft">
             <Building2 className="mx-auto h-8 w-8 text-[var(--border-strong)]" aria-hidden="true" />

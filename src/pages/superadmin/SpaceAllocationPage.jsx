@@ -136,11 +136,11 @@ export function SpaceAllocationPage() {
       ) : null}
 
       {/* Allocation Workflow Card */}
-      <form onSubmit={handleConfirmAllocation} className="rounded-2xl border border-line bg-white p-6 shadow-soft">
+      <form data-guide-id="allocation-workflow" onSubmit={handleConfirmAllocation} className="rounded-2xl border border-line bg-white p-6 shadow-soft">
         <h2 className="text-base font-bold text-navy-900">New Space Allocation Workflow</h2>
         <div className="mt-4 grid gap-6 lg:grid-cols-3">
           {/* Step 1: Select Active Company */}
-          <div className="space-y-3">
+          <div data-guide-id="allocation-company" className="space-y-3">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
               1. Select Active Company
             </p>
@@ -174,7 +174,7 @@ export function SpaceAllocationPage() {
           </div>
 
           {/* Step 2: Select Available Central Spaces */}
-          <div className="space-y-3">
+          <div data-guide-id="allocation-spaces" className="space-y-3">
             <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
               2. Select Available Spaces ({availableSpaces.length})
             </p>
@@ -213,7 +213,7 @@ export function SpaceAllocationPage() {
           </div>
 
           {/* Step 3: Review & Confirm */}
-          <div className="flex flex-col justify-between space-y-3">
+          <div data-guide-id="allocation-confirm" className="flex flex-col justify-between space-y-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                 3. Review &amp; Confirm
@@ -248,7 +248,7 @@ export function SpaceAllocationPage() {
       </form>
 
       {/* Allocation Records Table */}
-      <div className="rounded-2xl border border-line bg-white shadow-soft">
+      <div data-guide-id="allocation-history" className="rounded-2xl border border-line bg-white shadow-soft">
         <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-bold text-navy-900">Allocation Records &amp; History</h2>
           <div className="flex flex-wrap items-center gap-2">
